@@ -257,7 +257,7 @@ function WebBuilderSection() {
         className="pointer-events-none absolute end-0 top-1/2 hidden size-[620px] -translate-y-1/2 glow [--glow:#3b2a8f30] [--glow-spread:260px] dark:block"
       />
 
-      <div className="relative mx-auto flex max-w-[1541px] flex-col items-center gap-12 lg:flex-row lg:gap-16">
+      <div className="relative mx-auto flex max-w-[1296px] flex-col items-center gap-14 lg:flex-row lg:gap-24">
         {/* RTL: the copy comes first and so sits on the right. */}
         <div className="flex w-full max-w-[560px] flex-col gap-7 lg:w-[480px] lg:shrink-0">
           <div data-reveal>
