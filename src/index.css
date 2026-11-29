@@ -787,3 +787,26 @@ html:not(.dark) .on-brand .composer-chip:hover {
   0%, 100% { translate: 0 0; }
   50%      { translate: 0 -8em; }
 }
+
+/* Platform visual: the three stat cards bob gently, out of step (each card
+   sets a negative delay), and a step's check pops in when it completes. The
+   cards keep their tilt because the float uses `translate`, not `transform`.
+   Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-float {
+    animation: pv-float 4.8s ease-in-out infinite;
+  }
+  .pv-pop {
+    animation: pv-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+}
+
+@keyframes pv-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -9em; }
+}
+
+@keyframes pv-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
