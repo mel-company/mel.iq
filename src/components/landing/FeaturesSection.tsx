@@ -138,7 +138,18 @@ function FeaturesSection() {
                     replaced element, so insets alone do not stretch it — it
                     keeps its intrinsic aspect and slides out past the bezel. */}
                 <div className="absolute inset-[1.64%_4.53%] overflow-hidden rounded-[9%_/_4.5%]">
-                  <picture>
+                  <picture className="contents dark:hidden">
+                    <source type="image/webp" srcSet="/images/landing/features-phone-screen-light.webp" />
+                    <img
+                      src="/images/landing/features-phone-screen-light.webp"
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover object-top"
+                    />
+                  </picture>
+                  <picture className="hidden dark:contents">
                     <source type="image/webp" srcSet="/images/landing/features-phone-screen.webp" />
                     <img
                       src="/images/landing/features-phone-screen.webp"

@@ -85,7 +85,21 @@ function PlatformSection() {
         </div>
 
         <div data-reveal="zoom" className="w-full shrink-0 lg:w-[50%]">
-          <picture>
+          <picture className="dark:hidden">
+            <source type="image/webp" srcSet="/images/landing/platform-phones-light.webp" />
+            <img
+              src="/images/landing/platform-phones-light.webp"
+              alt=""
+              aria-hidden
+              width={844}
+              height={657}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="pointer-events-none block h-auto w-full select-none"
+            />
+          </picture>
+          <picture className="hidden dark:block">
             <source type="image/webp" srcSet="/images/landing/platform-phones.webp" />
             <img
               src="/images/landing/platform-phones.webp"

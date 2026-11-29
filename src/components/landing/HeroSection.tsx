@@ -89,7 +89,25 @@ function HeroSection() {
           {/* The float lives on the image, not the revealing wrapper: the two
               would otherwise both be animating `translate`.
               WebP + srcset keep the LCP candidate under ~25KB on mobile. */}
-          <picture>
+          <picture className="dark:hidden">
+            <source
+              type="image/webp"
+              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 840w"
+              sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+            />
+            <img
+              src="/images/landing/hero-phone-light.webp"
+              alt=""
+              aria-hidden
+              width={658}
+              height={781}
+              fetchPriority="high"
+              decoding="async"
+              draggable={false}
+              className="animate-drift pointer-events-none block h-auto w-full select-none"
+            />
+          </picture>
+          <picture className="hidden dark:block">
             <source
               type="image/webp"
               srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"

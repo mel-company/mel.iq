@@ -124,7 +124,25 @@ function AppDownloadSection() {
           className="w-full max-w-[420px] shrink-0 lg:w-[42%] lg:max-w-[560px]"
           style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
         >
-          <picture>
+          <picture className="dark:hidden">
+            <source
+              type="image/webp"
+              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 840w"
+              sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+            />
+            <img
+              src="/images/landing/hero-phone-light.webp"
+              alt=""
+              aria-hidden
+              width={658}
+              height={781}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="animate-drift pointer-events-none block h-auto w-full select-none"
+            />
+          </picture>
+          <picture className="hidden dark:block">
             <source
               type="image/webp"
               srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"
