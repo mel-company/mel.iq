@@ -45,7 +45,7 @@ const ACTIVE_DARK =
 /**
  * The «M» mark. Light mode on the white bar uses the Figma light logo (ink
  * with the cyan accents); over the hero's wash and in dark the same artwork
- * in white. Both are cropped to the glyph, 52px wide on desktop as in Figma.
+ * in white. Both are cropped to the glyph: 40px on desktop (Figma has 52, which Ali found too big).
  */
 function BrandMark({ overHero, className }: { overHero: boolean; className: string }) {
   return (
@@ -243,7 +243,7 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="flex size-24 shrink-0 items-center justify-center"
           >
-            <BrandMark overHero={overHero} className="size-[52px]" />
+            <BrandMark overHero={overHero} className="size-10" />
           </Link>
 
           {NAV_ITEMS.map((item, i) => (
@@ -284,7 +284,7 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="shrink-0"
           >
-            <BrandMark overHero={overHero} className="h-7 w-auto" />
+            <BrandMark overHero={overHero} className="h-6 w-auto" />
           </Link>
         </div>
       </div>
