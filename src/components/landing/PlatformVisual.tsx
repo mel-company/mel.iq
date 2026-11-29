@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import LightDashboard from "./LightDashboard";
+import DashboardScreen from "./DashboardScreen";
 
 const ASSETS = "/images/landing/platform";
 
@@ -151,10 +151,10 @@ const STEP_MS = 1300;
 /**
  * The Figma "Hero visual (live build demo)" (1173:6969, 662×637) for the
  * platform section: the merchant dashboard in a browser window, the AI
- * build-steps card, and three tilted stat cards. Drawn in HTML over the
- * dashboard screenshot, sized in `em` against 1/662 of the box's width so it
- * scales from a phone to the desktop column. Light mode draws the
- * dashboard in code as a light screen (`LightDashboard`), with white cards.
+ * build-steps card, and three tilted stat cards. The dashboard is drawn in
+ * code (`DashboardScreen`, both themes) so its charts can animate. Sized in
+ * `em` against 1/662 of the box's width so it scales from a phone to the
+ * desktop column.
  */
 function PlatformVisual() {
   const root = useRef<HTMLDivElement>(null);
@@ -223,28 +223,12 @@ function PlatformVisual() {
             <span className="w-[38.3em]" />
           </div>
           <div className="relative flex-1 overflow-hidden bg-[#eef1f8] dark:bg-[#0a0e27]">
-            {/* Light: the dashboard redrawn in code as a light screen. */}
             <div
-              className="absolute dark:hidden"
+              className="absolute"
               style={{ left: "-0.5em", top: "3.2em", width: "646.7em" }}
             >
-              <LightDashboard />
+              <DashboardScreen />
             </div>
-            <img
-              src={`${ASSETS}/dashboard-1300.webp`}
-              srcSet={`${ASSETS}/dashboard-650.webp 650w, ${ASSETS}/dashboard-1300.webp 1300w`}
-              sizes="(min-width: 1024px) 650px, 100vw"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute hidden max-w-none object-cover dark:block"
-              style={{
-                left: "-0.5em",
-                top: "3.2em",
-                width: "646.7em",
-                height: "398.6em",
-              }}
-            />
           </div>
         </div>
 
