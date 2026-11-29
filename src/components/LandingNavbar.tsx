@@ -161,8 +161,8 @@ function LandingNavbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  // True while the menu is open and through its 0.32s close, so the panel
-  // stays drawn while it slides away and the bar's ground does not pop in
+  // True while the menu is open and through its 0.46s close, so the panel
+  // stays drawn while it shrinks away and the bar's ground does not pop in
   // over it.
   const [menuShown, setMenuShown] = useState(false);
   useEffect(() => {
@@ -170,7 +170,7 @@ function LandingNavbar() {
       setMenuShown(true);
       return;
     }
-    const t = window.setTimeout(() => setMenuShown(false), 320);
+    const t = window.setTimeout(() => setMenuShown(false), 460);
     return () => window.clearTimeout(t);
   }, [mobileOpen]);
   const overHero = location.pathname === "/" && !scrolled && !menuShown;

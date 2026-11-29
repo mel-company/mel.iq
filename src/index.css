@@ -893,23 +893,27 @@ html:not(.dark) .on-brand .composer-chip:hover {
 }
 .mobile-menu.is-closing {
   visibility: visible;
-  animation: mobile-menu-close 0.32s cubic-bezier(0.4, 0, 0.6, 1) both;
+  animation: mobile-menu-close 0.46s cubic-bezier(0.55, 0, 0.25, 1) both;
 }
 @keyframes mobile-menu-open {
   from { clip-path: circle(0px at calc(100% - 38px) 32px); }
-  to { clip-path: circle(120vmax at calc(100% - 38px) 32px); }
+  to { clip-path: circle(142% at calc(100% - 38px) 32px); }
 }
+/* 142% of the circle's reference length is the panel's full diagonal, so the
+   close starts exactly at the panel's far corner and shrinks from the first
+   frame instead of spending its opening frames off-panel. */
 @keyframes mobile-menu-close {
-  from { translate: 0 0; opacity: 1; }
-  to { translate: 0 -24px; opacity: 0; }
+  from { clip-path: circle(142% at calc(100% - 38px) 32px); }
+  to { clip-path: circle(0px at calc(100% - 38px) 32px); }
 }
 .mobile-menu-item {
   opacity: 0;
   translate: 0 18px;
 }
 .mobile-menu.is-closing .mobile-menu-item {
-  opacity: 1;
-  translate: 0 0;
+  opacity: 0;
+  translate: 0 -8px;
+  transition: opacity 0.2s ease, translate 0.3s ease;
 }
 .mobile-menu.is-open .mobile-menu-item {
   opacity: 1;
