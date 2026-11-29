@@ -555,7 +555,7 @@ function PricingSection() {
           <div
             role="tablist"
             aria-label="مدة الاشتراك"
-            className="flex max-w-full flex-wrap justify-center rounded-full bg-slate p-1 dark:bg-[#131331]"
+            className="flex max-w-full flex-wrap justify-center rounded-full bg-white p-1 shadow-[0_6px_24px_rgba(30,30,90,0.08)] dark:bg-[#131331] dark:shadow-none"
           >
             {PERIODS.map((option) => (
               <button
