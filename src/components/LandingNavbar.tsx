@@ -71,7 +71,12 @@ function navItemHref(item: NavItem): string {
   return `/${item.hash}`;
 }
 
-function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
+function AuthActions({ onNavigate, inMenu = false }: { onNavigate?: () => void; inMenu?: boolean }) {
+  // On the phone menu's brand panel the hairline outline disappears, so the
+  // outlined buttons get a white edge and a soft white fill there.
+  const outline = inMenu
+    ? "border-white/30 bg-white/10 text-white hover:bg-white/15"
+    : "border-hairline text-frost hover:bg-glass";
   const { user, loading } = useAuth();
   const storefrontUrl = useStorefrontUrl();
   const { hasStore, loading: storesLoading } = useHasStore();
@@ -89,7 +94,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={onNavigate}
-            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-hairline px-4 text-base text-frost transition-colors hover:bg-glass sm:w-[187px]"
+            className={`flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border ${outline} px-4 text-base transition-colors sm:w-[187px]`}
           >
             <ExternalLink size={16} />
             زيارة متجري
@@ -134,7 +139,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         to="/login"
         onClick={onNavigate}
-        className="flex h-15 w-full items-center justify-center rounded-[18px] border border-hairline px-4 text-base text-frost transition-colors hover:bg-glass sm:w-[187px]"
+        className={`flex h-15 w-full items-center justify-center rounded-[18px] border ${outline} px-4 text-base transition-colors sm:w-[187px]`}
       >
         تسجيل الدخول
       </Link>
@@ -240,6 +245,7 @@ function LandingNavbar() {
     // labels unreadable. The bar therefore carries the page ground at low
     // opacity plus a blur — near-invisible over the hero, legible everywhere
     // else.
+    <>
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b px-4 transition-colors duration-300 sm:px-6 lg:px-17.25 ${
         mobileOpen
@@ -320,20 +326,35 @@ function LandingNavbar() {
         </div>
       </div>
 
-      {/* Phone menu: a full-screen brand panel that opens as a circle from
-          the burger (top right in RTL), with the links rising in one by one.
-          Always mounted, so it can animate closed as well as open. */}
+    </header>
+
+      {/* Phone menu: a brand panel dropping from the top, opening as a circle
+          from the burger (top right in RTL), with the links rising in one by
+          one. Always mounted, so it can animate closed as well as open. It
+          sits outside the header (below it, z-40): the closed bar has a
+          backdrop filter in dark, which would otherwise clip this fixed panel
+          to the bar while it animates shut. */}
+      {/* The page behind dims; tapping it closes the menu. */}
+      <div
+        aria-hidden
+        onClick={() => setMobileOpen(false)}
+        className={`fixed inset-0 z-40 bg-[#05041a]/55 transition-opacity duration-500 lg:hidden ${
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
       <div
         id="mobile-menu"
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
-        className={`mobile-menu brand-band fixed inset-0 flex flex-col overflow-y-auto px-6 pt-24 pb-8 dark:bg-[#05041a] lg:hidden ${
+        className={`mobile-menu brand-band fixed inset-x-0 top-0 z-40 overflow-hidden rounded-b-[32px] shadow-[0_24px_60px_rgba(5,4,26,0.45)] dark:bg-[#05041a] lg:hidden ${
           mobileOpen ? "is-open" : ""
         }`}
       >
         <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-[420px] glow [--glow:#00b7ff40] [--glow-spread:180px]" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 size-[460px] glow [--glow:#7d26f755] [--glow-spread:200px]" />
 
+        {/* Fits its content, up to 85% of the screen, then scrolls. */}
+        <div className="relative flex max-h-[85svh] flex-col overflow-y-auto px-6 pt-20 pb-6">
         <nav className="relative flex flex-col">
           {NAV_ITEMS.map((item, i) => (
             <Link
@@ -342,13 +363,13 @@ function LandingNavbar() {
               onClick={handleNavigate(i, item)}
               aria-current={i === activeIndex ? "true" : undefined}
               style={{ "--i": i } as React.CSSProperties}
-              className="mobile-menu-item group flex items-center gap-4 border-b border-white/12 py-4"
+              className="mobile-menu-item group flex items-center gap-4 border-b border-white/12 py-3.5"
             >
               <span dir="ltr" className="w-7 text-sm font-medium tabular-nums text-white/45">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span
-                className={`flex-1 text-[28px] leading-tight transition-colors ${
+                className={`flex-1 text-[26px] leading-tight transition-colors ${
                   i === activeIndex ? "font-bold text-white" : "text-white/70 group-hover:text-white"
                 }`}
               >
@@ -364,14 +385,14 @@ function LandingNavbar() {
         </nav>
 
         <div
-          className="mobile-menu-item relative mt-auto flex flex-col gap-3 pt-10"
+          className="mobile-menu-item relative mt-6 flex flex-col gap-3"
           style={{ "--i": NAV_ITEMS.length } as React.CSSProperties}
         >
-          <AuthActions onNavigate={() => setMobileOpen(false)} />
-          <p dir="ltr" className="mt-2 text-center text-xs text-white/45">mel.iq</p>
+          <AuthActions inMenu onNavigate={() => setMobileOpen(false)} />
+        </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }
 
