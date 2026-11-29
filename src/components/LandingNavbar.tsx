@@ -161,7 +161,18 @@ function LandingNavbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const overHero = location.pathname === "/" && !scrolled && !mobileOpen;
+  // The bar keeps its "on the menu" look until the panel has finished
+  // closing (the circle has left the bar by ~0.3s), or its ground pops in over the shrinking panel.
+  const [menuShown, setMenuShown] = useState(false);
+  useEffect(() => {
+    if (mobileOpen) {
+      setMenuShown(true);
+      return;
+    }
+    const t = window.setTimeout(() => setMenuShown(false), 320);
+    return () => window.clearTimeout(t);
+  }, [mobileOpen]);
+  const overHero = location.pathname === "/" && !scrolled && !menuShown;
 
   // The phone menu covers the page: lock its scroll and close on Escape.
   useEffect(() => {
@@ -248,13 +259,14 @@ function LandingNavbar() {
     <>
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b px-4 transition-colors duration-300 sm:px-6 lg:px-17.25 ${
-        mobileOpen
-          ? // The open phone menu paints the whole screen; the bar sits on it.
-            // No backdrop filter here, or the fixed menu would size to the bar.
+        menuShown
+          ? // The open phone menu covers the page; the bar sits on it.
             "on-brand border-transparent bg-transparent"
-          : `dark:border-white/6 dark:bg-ink/70 dark:backdrop-blur-xl ${
-              overHero ? "on-brand border-transparent bg-transparent" : "border-hairline bg-white"
-            }`
+          : overHero
+            ? // At the top of the landing page the bar has no ground in
+              // either theme, just the links over the hero.
+              "on-brand border-transparent bg-transparent"
+            : "border-hairline bg-white dark:border-white/6 dark:bg-ink/70 dark:backdrop-blur-xl"
       }`}
     >
       <div className="mx-auto flex max-w-400 items-center justify-between">
@@ -300,7 +312,7 @@ function LandingNavbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             className={`relative flex size-11 items-center justify-center rounded-full border transition-colors duration-300 ${
-              mobileOpen ? "border-white/30 bg-white/12 text-white" : "border-hairline text-frost"
+              menuShown ? "border-white/30 bg-white/12 text-white" : "border-hairline text-frost"
             }`}
           >
             {/* Two bars that cross into an X; the lower one is shorter. */}
@@ -321,7 +333,7 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="shrink-0"
           >
-            <BrandMark overHero={overHero || mobileOpen} className="h-6 w-auto" />
+            <BrandMark overHero={overHero || menuShown} className="h-6 w-auto" />
           </Link>
         </div>
       </div>
