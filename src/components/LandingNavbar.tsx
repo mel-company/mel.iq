@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ExternalLink, LayoutDashboard, Menu, Sparkle, X } from "./icons";
+import { ArrowUpLeft, ExternalLink, LayoutDashboard, Sparkle } from "./icons";
 import { useAuth } from "../contexts/AuthContext";
 import { useStorefrontUrl } from "../hooks/useStorefrontUrl";
 import { useHasStore } from "../hooks/useHasStore";
@@ -158,6 +158,20 @@ function LandingNavbar() {
   }, []);
   const overHero = location.pathname === "/" && !scrolled && !mobileOpen;
 
+  // The phone menu covers the page: lock its scroll and close on Escape.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
   // Which section is in view on `/`.
   useEffect(() => {
     // On a route of its own (/pricing, /contact), highlight its item.
@@ -227,10 +241,14 @@ function LandingNavbar() {
     // opacity plus a blur — near-invisible over the hero, legible everywhere
     // else.
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b px-4 transition-colors duration-300 dark:border-white/6 dark:bg-ink/70 dark:backdrop-blur-xl sm:px-6 lg:px-17.25 ${
-        overHero
-          ? "on-brand border-transparent bg-transparent"
-          : "border-hairline bg-white"
+      className={`fixed inset-x-0 top-0 z-50 border-b px-4 transition-colors duration-300 sm:px-6 lg:px-17.25 ${
+        mobileOpen
+          ? // The open phone menu paints the whole screen; the bar sits on it.
+            // No backdrop filter here, or the fixed menu would size to the bar.
+            "on-brand border-transparent bg-transparent"
+          : `dark:border-white/6 dark:bg-ink/70 dark:backdrop-blur-xl ${
+              overHero ? "on-brand border-transparent bg-transparent" : "border-hairline bg-white"
+            }`
       }`}
     >
       <div className="mx-auto flex max-w-400 items-center justify-between">
@@ -268,15 +286,28 @@ function LandingNavbar() {
         </div>
 
         {/* Mobile bar. */}
-        <div className="flex h-16 w-full items-center justify-between lg:hidden">
+        <div className="relative z-10 flex h-16 w-full items-center justify-between lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
-            aria-label="القائمة"
+            aria-label={mobileOpen ? "إغلاق القائمة" : "القائمة"}
             aria-expanded={mobileOpen}
-            className="p-2 text-frost/80 transition-colors hover:text-frost"
+            aria-controls="mobile-menu"
+            className={`relative flex size-11 items-center justify-center rounded-full border transition-colors duration-300 ${
+              mobileOpen ? "border-white/30 bg-white/12 text-white" : "border-hairline text-frost"
+            }`}
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            {/* Two bars that cross into an X; the lower one is shorter. */}
+            <span
+              className={`absolute h-[2px] w-5 rounded-full bg-current transition-transform duration-300 ease-out ${
+                mobileOpen ? "rotate-45" : "-translate-y-[4px]"
+              }`}
+            />
+            <span
+              className={`absolute h-[2px] rounded-full bg-current transition-all duration-300 ease-out ${
+                mobileOpen ? "w-5 -rotate-45" : "w-3 translate-x-[4px] translate-y-[4px]"
+              }`}
+            />
           </button>
           <Link
             to="/"
@@ -284,32 +315,62 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="shrink-0"
           >
-            <BrandMark overHero={overHero} className="h-6 w-auto" />
+            <BrandMark overHero={overHero || mobileOpen} className="h-6 w-auto" />
           </Link>
         </div>
       </div>
 
-      {mobileOpen && (
-        <nav className="mx-auto mb-4 mt-2 flex max-w-400 flex-col gap-1 rounded-3xl border border-hairline bg-white p-4 shadow-sm dark:bg-ink/90 dark:shadow-none dark:backdrop-blur-xl lg:hidden">
+      {/* Phone menu: a full-screen brand panel that opens as a circle from
+          the burger (top right in RTL), with the links rising in one by one.
+          Always mounted, so it can animate closed as well as open. */}
+      <div
+        id="mobile-menu"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+        className={`mobile-menu brand-band fixed inset-0 flex flex-col overflow-y-auto px-6 pt-24 pb-8 dark:bg-[#05041a] lg:hidden ${
+          mobileOpen ? "is-open" : ""
+        }`}
+      >
+        <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-[420px] glow [--glow:#00b7ff40] [--glow-spread:180px]" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 size-[460px] glow [--glow:#7d26f755] [--glow-spread:200px]" />
+
+        <nav className="relative flex flex-col">
           {NAV_ITEMS.map((item, i) => (
             <Link
               key={item.label}
               to={navItemHref(item)}
               onClick={handleNavigate(i, item)}
-              className={`text-nav rounded-xl px-3 py-2.5 transition-colors ${
-                i === activeIndex
-                  ? "bg-glass-strong text-frost"
-                  : "text-frost/55 hover:bg-glass hover:text-frost"
-              }`}
+              aria-current={i === activeIndex ? "true" : undefined}
+              style={{ "--i": i } as React.CSSProperties}
+              className="mobile-menu-item group flex items-center gap-4 border-b border-white/12 py-4"
             >
-              {item.label}
+              <span dir="ltr" className="w-7 text-sm font-medium tabular-nums text-white/45">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span
+                className={`flex-1 text-[28px] leading-tight transition-colors ${
+                  i === activeIndex ? "font-bold text-white" : "text-white/70 group-hover:text-white"
+                }`}
+              >
+                {item.label}
+              </span>
+              {i === activeIndex ? (
+                <span className="size-2 rounded-full bg-[#33c5ff] shadow-[0_0_12px_#33c5ff]" />
+              ) : (
+                <ArrowUpLeft size={20} className="text-white/40 transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover:text-white" />
+              )}
             </Link>
           ))}
-          <div className="mt-2 flex flex-col gap-2 border-t border-hairline pt-3">
-            <AuthActions onNavigate={() => setMobileOpen(false)} />
-          </div>
         </nav>
-      )}
+
+        <div
+          className="mobile-menu-item relative mt-auto flex flex-col gap-3 pt-10"
+          style={{ "--i": NAV_ITEMS.length } as React.CSSProperties}
+        >
+          <AuthActions onNavigate={() => setMobileOpen(false)} />
+          <p dir="ltr" className="mt-2 text-center text-xs text-white/45">mel.iq</p>
+        </div>
+      </div>
     </header>
   );
 }
