@@ -161,15 +161,16 @@ function LandingNavbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  // The bar keeps its "on the menu" look until the panel has finished
-  // closing (the circle has left the bar by ~0.3s), or its ground pops in over the shrinking panel.
+  // True while the menu is open and through its 0.46s close, so the panel
+  // stays drawn while it shrinks away and the bar's ground does not pop in
+  // over it.
   const [menuShown, setMenuShown] = useState(false);
   useEffect(() => {
     if (mobileOpen) {
       setMenuShown(true);
       return;
     }
-    const t = window.setTimeout(() => setMenuShown(false), 320);
+    const t = window.setTimeout(() => setMenuShown(false), 460);
     return () => window.clearTimeout(t);
   }, [mobileOpen]);
   const overHero = location.pathname === "/" && !scrolled && !menuShown;
@@ -350,7 +351,7 @@ function LandingNavbar() {
       <div
         aria-hidden
         onClick={() => setMobileOpen(false)}
-        className={`fixed inset-0 z-40 bg-[#05041a]/55 transition-opacity duration-500 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-[#05041a]/55 transition-opacity duration-300 lg:hidden ${
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -359,7 +360,7 @@ function LandingNavbar() {
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
         className={`mobile-menu brand-band fixed inset-x-0 top-0 z-40 overflow-hidden rounded-b-[32px] shadow-[0_24px_60px_rgba(5,4,26,0.45)] dark:bg-[#05041a] lg:hidden ${
-          mobileOpen ? "is-open" : ""
+          mobileOpen ? "is-open" : menuShown ? "is-closing" : ""
         }`}
       >
         <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-[420px] glow [--glow:#00b7ff40] [--glow-spread:180px]" />
