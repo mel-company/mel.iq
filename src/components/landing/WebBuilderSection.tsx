@@ -19,6 +19,15 @@ const FEATURES = [
   },
 ];
 
+/** Spots in the editor screenshot that carry the store's brand colour, in
+ *  the mockup's 744-wide units. */
+const BRAND_SPOTS = [
+  { left: 47, top: 186, width: 461, height: 124, radius: 10 }, // hero banner
+  { left: 46, top: 152, width: 50, height: 19, radius: 5 }, // cart button
+  { left: 491, top: 152, width: 18, height: 18, radius: 4 }, // store logo
+  { left: 705, top: 159, width: 17, height: 16, radius: 3 }, // primary colour
+];
+
 /**
  * The Figma "Builder demo" (744×616): the editor window, exported from the
  * frame's own layers, with the floating «published» card, the dragged
@@ -60,24 +69,49 @@ function EditorMockup() {
           className="absolute inset-x-0 top-[6.49%] hidden h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)] dark:block"
         />
 
-        {/* The section being dragged, with the visitor's cursor under it.
-            `.builder-drag` moves both together: pick up, drag down, drop. */}
-        <div className="builder-drag absolute inset-0">
+        {/* The store's brand colour, re-tinted as the cursor taps each
+            palette (see `.builder-hue`): banner, cart, logo, and the
+            primary colour swatch in the side panel. */}
+        {BRAND_SPOTS.map(({ left, top, width, height, radius }) => (
           <div
-            className="builder-drag-card absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
-            style={{ left: "302em", top: "335em" }}
-          >
-            <Percent
-              size="18em"
-              className="text-[#00a6e8] dark:text-[#33c5ff]"
-            />
-            <span style={{ fontSize: "14em" }}>قسم «العروض»</span>
-          </div>
-          <div
-            className="builder-drag-cursor absolute flex origin-top-left items-start"
-            style={{ left: "320em", top: "372em" }}
-            dir="ltr"
-          >
+            key={`${left}-${top}`}
+            className="builder-hue pointer-events-none absolute"
+            style={{
+              left: `${left}em`,
+              top: `${top}em`,
+              width: `${width}em`,
+              height: `${height}em`,
+              borderRadius: `${radius}em`,
+            }}
+          />
+        ))}
+        {/* The "selected" ring on the ready palettes. */}
+        <div
+          className="builder-ring pointer-events-none absolute rounded-[6em] border-[1.6em] border-[#33c5ff]"
+          style={{
+            left: "578em",
+            top: "260.5em",
+            width: "25em",
+            height: "21em",
+          }}
+        />
+
+        {/* The «العروض» section, picked up, as the design draws it. */}
+        <div
+          className="absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
+          style={{ left: "302em", top: "335em" }}
+        >
+          <Percent size="18em" className="text-[#00a6e8] dark:text-[#33c5ff]" />
+          <span style={{ fontSize: "14em" }}>قسم «العروض»</span>
+        </div>
+
+        {/* The visitor's cursor: from the section to the palettes and back. */}
+        <div
+          className="builder-cursor absolute"
+          style={{ left: "320em", top: "372em" }}
+          dir="ltr"
+        >
+          <div className="builder-cursor-press flex origin-top-left items-start">
             <svg
               viewBox="0 0 14 20"
               width="13.6em"

@@ -676,48 +676,60 @@ html:not(.dark) .on-brand .composer-chip:hover {
   box-shadow: inset 0 0 0 1px rgba(124, 116, 230, 0.35);
 }
 
-/* Web builder mockup: the visitor's cursor picks up the «العروض» section,
-   drags it down into place and drops it, then the loop starts again. The
-   offsets are in `em` because the mockup is sized against 1/744 of its
-   width. Off when the visitor asks for reduced motion. */
+/* Web builder mockup: the visitor's cursor taps a palette in the editor's
+   side panel and the store's brand colour (banner, cart, logo, primary
+   swatch) turns to it: purple, blue, green, then back to red. The colour is
+   a hue-rotate backdrop filter over those spots of the screenshot, so the
+   image itself never changes. Offsets are in `em` (1/744 of the mockup).
+   Off under reduced motion, where the static design shows. */
 @media (prefers-reduced-motion: no-preference) {
-  .builder-drag {
-    animation: builder-drag 7s cubic-bezier(0.55, 0, 0.3, 1) infinite;
+  .builder-hue {
+    animation: builder-hue 10s ease-in-out infinite;
   }
-  .builder-drag-card {
-    animation: builder-drag-card 7s ease-in-out infinite;
+  .builder-cursor {
+    animation: builder-cursor 10s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   }
-  .builder-drag-cursor {
-    animation: builder-drag-cursor 7s ease-in-out infinite;
+  .builder-cursor-press {
+    animation: builder-cursor-press 10s ease-in-out infinite;
+  }
+  .builder-ring {
+    animation: builder-ring 10s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   }
   .builder-float {
     animation: builder-float 5s ease-in-out infinite;
   }
 }
 
-@keyframes builder-drag {
-  0%, 12% { transform: translate(-90em, -150em); opacity: 0; }
-  16%     { transform: translate(-90em, -150em); opacity: 1; }
-  24%     { transform: translate(-90em, -150em); }
-  58%, 86% { transform: translate(0, 0); opacity: 1; }
-  94%, 100% { transform: translate(0, 0); opacity: 0; }
+@keyframes builder-hue {
+  0%, 17% { backdrop-filter: hue-rotate(0deg); }
+  20%, 31% { backdrop-filter: hue-rotate(-100deg); }
+  34%, 45% { backdrop-filter: hue-rotate(-140deg); }
+  48%, 59% { backdrop-filter: hue-rotate(-215deg); }
+  62%, 100% { backdrop-filter: hue-rotate(-360deg); }
 }
 
-/* Flat until picked up, tilted and lifted while it travels, flat again once
-   it lands. The card carries the design's -3deg tilt as `rotate`, so "flat"
-   here undoes it and "lifted" leaves it. */
-@keyframes builder-drag-card {
-  0%, 20% { transform: rotate(3deg) scale(1); }
-  26%, 54% { transform: rotate(0deg) scale(1.06); }
-  62%, 100% { transform: rotate(3deg) scale(1); }
+/* Tip of the cursor onto each swatch: purple, blue, green, red. */
+@keyframes builder-cursor {
+  0%, 6% { transform: translate(0, 0); }
+  16%, 20% { transform: translate(345em, -98em); }
+  30%, 34% { transform: translate(295em, -98em); }
+  44%, 48% { transform: translate(320em, -98em); }
+  58%, 62% { transform: translate(270em, -98em); }
+  76%, 100% { transform: translate(0, 0); }
 }
 
-/* A press on pick-up and a release on drop. */
-@keyframes builder-drag-cursor {
-  0%, 18% { transform: scale(1); }
-  21%     { transform: scale(0.86); }
-  24%, 58% { transform: scale(0.94); }
-  62%, 100% { transform: scale(1); }
+@keyframes builder-cursor-press {
+  0%, 16%, 18.5%, 30%, 32.5%, 44%, 46.5%, 58%, 60.5%, 100% { transform: scale(1); }
+  17%, 31%, 45%, 59% { transform: scale(0.82); }
+}
+
+/* The "selected" ring follows each tap. */
+@keyframes builder-ring {
+  0%, 17% { transform: translateX(0); }
+  18%, 31% { transform: translateX(75em); }
+  32%, 45% { transform: translateX(25em); }
+  46%, 59% { transform: translateX(50em); }
+  60%, 100% { transform: translateX(0); }
 }
 
 @keyframes builder-float {
