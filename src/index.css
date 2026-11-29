@@ -787,3 +787,87 @@ html:not(.dark) .on-brand .composer-chip:hover {
   0%, 100% { translate: 0 0; }
   50%      { translate: 0 -8em; }
 }
+
+/* Platform visual: the three stat cards bob gently, out of step (each card
+   sets a negative delay), and a step's check pops in when it completes. The
+   cards keep their tilt because the float uses `translate`, not `transform`.
+   Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-float {
+    animation: pv-float 4.8s ease-in-out infinite;
+  }
+  .pv-pop {
+    animation: pv-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+}
+
+@keyframes pv-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -9em; }
+}
+
+@keyframes pv-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Light dashboard charts in the platform visual: they draw in when the
+   visual scrolls into view, hold, fade and draw again every 9s. */
+.ld-line {
+  stroke-dasharray: 1 2;
+}
+.ld-ring {
+  stroke-dasharray: 0.746 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] .ld-line,
+  [data-live] .ld-ring {
+    animation: ld-draw 9s cubic-bezier(0.55, 0, 0.25, 1) infinite both;
+  }
+  [data-live] .ld-area,
+  [data-live] .ld-late {
+    animation: ld-fade 9s ease-out infinite both;
+  }
+  [data-live] .ld-late {
+    animation-delay: 1.2s;
+  }
+  [data-live] .ld-bar {
+    transform-origin: bottom;
+    animation: ld-grow-y 9s cubic-bezier(0.3, 1.4, 0.5, 1) infinite both;
+  }
+  [data-live] .ld-grow-x {
+    animation: ld-grow-x 9s cubic-bezier(0.3, 1, 0.4, 1) infinite both;
+  }
+  [data-live] .ld-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ld-dot 9s ease-out 0.4s infinite both;
+  }
+}
+@keyframes ld-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  18% { stroke-dashoffset: 0; }
+  93% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes ld-fade {
+  0%, 6% { opacity: 0; }
+  20%, 93% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes ld-grow-y {
+  0% { transform: scaleY(0); opacity: 1; }
+  12%, 93% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes ld-grow-x {
+  0% { transform: scaleX(0); opacity: 1; }
+  14%, 93% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes ld-dot {
+  0%, 16% { transform: scale(0); }
+  21% { transform: scale(1.35); }
+  25%, 93% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}

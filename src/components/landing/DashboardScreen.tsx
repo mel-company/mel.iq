@@ -19,16 +19,16 @@ import {
 } from "@hugeicons/core-free-icons";
 
 /**
- * The merchant dashboard the platform section shows, redrawn in code as a
- * light screen. Same layout, copy and numbers as the dark screenshot
- * (`dashboard-*.webp`), laid out in the screenshot's own pixels: the box is
+ * The merchant dashboard the platform section shows, drawn in code for both
+ * themes (light by default, `dark:` colours from the original dark
+ * screenshot) so its charts can animate. Laid out in the screenshot's own pixels: the box is
  * 2592×1590 `em`, with 1em = 1/2592 of its width. Font sizes sit on leaf
  * spans only (`T`), so they never compound.
  */
 
 const IMG = "/images/landing/platform";
-const INK = "text-[#141b34]";
-const MUTED = "text-[#8a93b5]";
+const INK = "text-[#141b34] dark:text-white";
+const MUTED = "text-[#8a93b5] dark:text-[#7880a8]";
 const UP = "text-[#00a07a]";
 const DOWN = "text-[#f0445b]";
 
@@ -62,7 +62,7 @@ function Card({
   const [x0, y0, x1, y1] = box;
   return (
     <div
-      className={`absolute overflow-hidden rounded-[34em] bg-white shadow-[0_2em_10em_rgba(20,27,52,0.05)] ring-[2em] ring-[#e9ecf5] ${className}`}
+      className={`absolute overflow-hidden rounded-[34em] bg-white shadow-[0_2em_10em_rgba(20,27,52,0.05)] ring-[2em] ring-[#e9ecf5] dark:bg-[#0a0d27] dark:shadow-none dark:ring-[#171d45] ${className}`}
       style={{ left: `${x0}em`, top: `${y0}em`, width: `${x1 - x0}em`, height: `${y1 - y0}em` }}
     >
       {children}
@@ -123,7 +123,7 @@ function RevenueCard() {
       </div>
       <div className="absolute flex gap-[14em]" style={{ left: "32em", top: "40em" }} dir="ltr">
         {["مبالغ الطلبات المعلقة", "مبالغ الطلبات المسلمة"].map((l) => (
-          <span key={l} className="flex flex-col items-end gap-[6em] rounded-[18em] bg-[#f3f5fb] px-[24em] py-[16em]">
+          <span key={l} className="flex flex-col items-end gap-[6em] rounded-[18em] bg-[#f3f5fb] px-[24em] dark:bg-[#141a3c] py-[16em]">
             <T s={18} className={MUTED}>{l}</T>
             <T s={22} className={`font-semibold ${INK}`}>120,123,151,000 د.ع</T>
           </span>
@@ -151,17 +151,17 @@ function RevenueCard() {
           </linearGradient>
         </defs>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <line key={i} x1="0" x2="1000" y1={i * 34} y2={i * 34} stroke="#eef0f6" strokeWidth="1" />
+          <line key={i} x1="0" x2="1000" y1={i * 34} y2={i * 34} stroke="#eef0f6" strokeWidth="1" className="dark:stroke-[#171d45]" />
         ))}
-        <path d={`${violet} L1000,240 L0,240Z`} fill="url(#ld-v)" />
-        <path d={`${cyan} L1000,240 L0,240Z`} fill="url(#ld-c)" />
-        <path d={violet} fill="none" stroke="#8b6cf6" strokeWidth="2.4" />
-        <path d={cyan} fill="none" stroke="#1ba9f5" strokeWidth="2.4" />
-        <line x1="560" x2="560" y1="98" y2="240" stroke="#141b34" strokeWidth="1.4" strokeDasharray="5 5" />
+        <path className="ld-area" d={`${violet} L1000,240 L0,240Z`} fill="url(#ld-v)" />
+        <path className="ld-area" d={`${cyan} L1000,240 L0,240Z`} fill="url(#ld-c)" />
+        <path className="ld-line" pathLength={1} d={violet} fill="none" stroke="#8b6cf6" strokeWidth="2.4" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.15s" }} d={cyan} fill="none" stroke="#1ba9f5" strokeWidth="2.4" />
+        <line className="ld-late dark:stroke-white/80" x1="560" x2="560" y1="98" y2="240" stroke="#141b34" strokeWidth="1.4" strokeDasharray="5 5" />
       </svg>
       {/* Tooltip on the July point. */}
       <div
-        className="absolute flex flex-col gap-[6em] rounded-[12em] bg-[#141b34] px-[14em] py-[10em] text-white"
+        className="ld-late absolute flex flex-col gap-[6em] rounded-[12em] bg-[#141b34] px-[14em] py-[10em] text-white dark:bg-white dark:text-[#141b34]"
         style={{ left: "636em", top: "200em" }}
         dir="ltr"
       >
@@ -189,8 +189,8 @@ function BestDayCard() {
         {bars.map((h, i) => (
           <span key={i} className="flex flex-col items-center gap-[8em]">
             <span
-              className={`w-[18em] rounded-[3em] ${i === 4 ? "bg-[#a587ff]" : "bg-[#e6e2f8]"}`}
-              style={{ height: `${h}em` }}
+              className={`ld-bar w-[18em] rounded-[3em] ${i === 4 ? "bg-[#a587ff] dark:bg-[#b082ff]" : "bg-[#e6e2f8] dark:bg-[#1d1b47]"}`}
+              style={{ height: `${h}em`, animationDelay: `${0.3 + i * 0.08}s` }}
             />
             <T s={15} className={i === 4 ? "font-bold text-[#8b6cf6]" : MUTED}>{"MTWTFSS"[i]}</T>
           </span>
@@ -217,9 +217,9 @@ function OrdersCard() {
             <stop offset="1" stopColor="#00c896" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <path d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14 L372,160 L0,160Z" fill="url(#ld-g)" />
-        <path d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14" fill="none" stroke="#00c896" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="372" cy="14" r="7" fill="#fff" stroke="#00c896" strokeWidth="4" />
+        <path className="ld-area" d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14 L372,160 L0,160Z" fill="url(#ld-g)" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.4s" }} d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14" fill="none" stroke="#00c896" strokeWidth="3" strokeLinejoin="round" />
+        <circle className="ld-dot" cx="372" cy="14" r="7" fill="#fff" stroke="#00c896" strokeWidth="4" />
       </svg>
     </Card>
   );
@@ -237,7 +237,7 @@ function ProductRow({ i, name, up, small = false }: { i: number; name: string; u
   return (
     <div className="flex items-center gap-[14em]">
       <T s={22} className="font-bold text-[#8b6cf6]">{i + 1}</T>
-      <img src={`${IMG}/p${i + 1}.webp`} alt="" className="size-[52em] rounded-[12em] ring-[2em] ring-[#eef0f6]" />
+      <img src={`${IMG}/p${i + 1}.webp`} alt="" className="size-[52em] rounded-[12em] ring-[2em] ring-[#eef0f6] dark:ring-[#171d45]" />
       <span className="flex flex-col items-start gap-[4em]">
         <T s={small ? 19 : 20} className={`whitespace-nowrap ${INK}`}>{name}</T>
         <span className="flex items-center gap-[10em]">
@@ -283,7 +283,7 @@ function CustomersCard() {
               <T s={19} className={`whitespace-nowrap ${INK}`}>{n}</T>
               <T s={16} className={MUTED} dir="ltr">{ph}</T>
             </span>
-            <span className="rounded-[10em] bg-[#f1edff] px-[12em] py-[4em] text-[#8b6cf6]">
+            <span className="rounded-[10em] bg-[#f1edff] px-[12em] py-[4em] text-[#8b6cf6] dark:bg-[#1c1a45] dark:text-[#a4a0d8]">
               <T s={17} dir="ltr">{d}</T>
             </span>
           </div>
@@ -309,7 +309,7 @@ function PaymentCard() {
             <stop offset="1" stopColor="#ffa53d" />
           </linearGradient>
         </defs>
-        <path d="M22,150 A128,128 0 0 1 278,150" fill="none" stroke="url(#ld-gauge)" strokeWidth="40" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.5s" }} d="M22,150 A128,128 0 0 1 278,150" fill="none" stroke="url(#ld-gauge)" strokeWidth="40" />
       </svg>
       <div className="absolute flex flex-col items-center" style={{ left: 0, right: 0, top: "195em" }}>
         <T s={36} className={`font-bold ${INK}`} dir="ltr">80%</T>
@@ -317,9 +317,9 @@ function PaymentCard() {
       </div>
       <div className="absolute flex flex-col gap-[22em]" style={{ left: "26em", right: "26em", top: "315em" }}>
         {[
-          ["دفع مباشر", "( كاش )", "1,145", "bg-[#e7f8f1] text-[#00a07a]", Money03Icon],
-          ["عند الاستلام", "( كاش )", "813", "bg-[#fff4dc] text-[#e59a00]", DeliveryBox01Icon],
-          ["كي كارد", "( دفع الكتروني )", "813", "bg-[#fff4dc] text-[#e59a00]", CreditCardIcon],
+          ["دفع مباشر", "( كاش )", "1,145", "bg-[#e7f8f1] text-[#00a07a] dark:bg-[#00c896]/15 dark:text-[#2ee6b3]", Money03Icon],
+          ["عند الاستلام", "( كاش )", "813", "bg-[#fff4dc] text-[#e59a00] dark:bg-[#ffb84d]/15 dark:text-[#ffc35c]", DeliveryBox01Icon],
+          ["كي كارد", "( دفع الكتروني )", "813", "bg-[#fff4dc] text-[#e59a00] dark:bg-[#ffb84d]/15 dark:text-[#ffc35c]", CreditCardIcon],
         ].map(([a, b, n, c, ic]) => (
           <div key={a as string} className="flex items-center gap-[10em]">
             <span className={`flex size-[34em] items-center justify-center rounded-[10em] ${c}`}>
@@ -373,10 +373,28 @@ function StatusCard() {
         ))}
       </div>
       <svg viewBox="0 0 260 260" className="absolute" style={{ left: "26em", top: "30em", width: "260em", height: "260em" }}>
-        <circle cx="130" cy="130" r={r} fill="none" stroke="#f1f3f9" strokeWidth="34" />
-        {seg(0, 0.62, "#00c896")}
-        {seg(0.625, 0.24, "#ff9b3d")}
-        {seg(0.87, 0.125, "#f0445b")}
+        <defs>
+          <mask id="ld-donut">
+            <circle
+              className="ld-line"
+              pathLength={1}
+              style={{ animationDelay: "0.6s" }}
+              cx="130"
+              cy="130"
+              r={r}
+              fill="none"
+              stroke="#fff"
+              strokeWidth="36"
+              transform="rotate(-90 130 130)"
+            />
+          </mask>
+        </defs>
+        <circle cx="130" cy="130" r={r} fill="none" stroke="#f1f3f9" strokeWidth="34" className="dark:stroke-[#13193b]" />
+        <g mask="url(#ld-donut)">
+          {seg(0, 0.62, "#00c896")}
+          {seg(0.625, 0.24, "#ff9b3d")}
+          {seg(0.87, 0.125, "#f0445b")}
+        </g>
       </svg>
     </Card>
   );
@@ -392,9 +410,9 @@ function RevenueStoreCard() {
         </span>
         <T s={38} className={`font-bold ${INK}`}>120,123,151,000 د.ع</T>
         <T s={17} className={MUTED}>ايرادات الشهر الماضي</T>
-        <T s={20} className="text-[#5b6694]">120,123,151,000 د.ع</T>
-        <span className="mt-[4em] flex h-[30em] w-full items-center rounded-[10em] bg-[#f1f3f9] p-[6em]" dir="ltr">
-          <span className="ms-auto h-full w-[52%] rounded-[8em] bg-[#00c896]" />
+        <T s={20} className="text-[#5b6694] dark:text-[#a4b1fa]">120,123,151,000 د.ع</T>
+        <span className="mt-[4em] flex h-[30em] w-full items-center rounded-[10em] bg-[#f1f3f9] p-[6em] dark:bg-[#141a3c]" dir="ltr">
+          <span className="ld-grow-x ms-auto h-full w-[52%] origin-right rounded-[8em] bg-[#00c896]" style={{ animationDelay: "0.7s" }} />
         </span>
       </div>
     </Card>
@@ -408,7 +426,7 @@ function SalesReadingCard() {
         <T s={26} className={`font-bold ${INK}`}>قراءة عمليات البيع</T>
       </div>
       <svg viewBox="0 0 250 80" className="absolute" style={{ left: "24em", top: "90em", width: "250em", height: "80em" }}>
-        <path d="M2,40 C30,5 50,5 70,30 S110,60 130,40 S170,10 190,25 S230,70 248,78" fill="none" stroke="#f0445b" strokeWidth="2.5" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.7s" }} d="M2,40 C30,5 50,5 70,30 S110,60 130,40 S170,10 190,25 S230,70 248,78" fill="none" stroke="#f0445b" strokeWidth="2.5" />
       </svg>
       <div className="absolute flex flex-col items-start gap-[4em]" style={{ right: "26em", top: "180em" }}>
         <T s={15} className={MUTED}>الحالة العامة</T>
@@ -449,7 +467,7 @@ function PlanCard() {
         <T s={22}>يوم</T>
       </div>
       <span className="absolute h-[10em] overflow-hidden rounded-full bg-white/40" style={{ left: "40em", top: "228em", width: "200em" }}>
-        <span className="absolute inset-y-0 left-0 w-[80%] rounded-full bg-white/80" />
+        <span className="ld-grow-x absolute inset-y-0 left-0 w-[80%] origin-left rounded-full bg-white/80" style={{ animationDelay: "0.8s" }} />
       </span>
     </div>
   );
@@ -465,8 +483,20 @@ function CategoriesCard() {
             <ProductRow i={i} {...p} small />
             <span className="relative flex size-[70em] items-center justify-center">
               <svg viewBox="0 0 70 70" className="absolute inset-0">
-                <circle cx="35" cy="35" r="30" fill="none" stroke="#f1edff" strokeWidth="7" />
-                <circle cx="35" cy="35" r="30" fill="none" stroke="#a587ff" strokeWidth="7" strokeDasharray="141 189" transform="rotate(-90 35 35)" strokeLinecap="round" />
+                <circle cx="35" cy="35" r="30" fill="none" stroke="#f1edff" strokeWidth="7" className="dark:stroke-[#2a2358]" />
+                <circle
+                  className="ld-ring"
+                  pathLength={1}
+                  style={{ animationDelay: `${0.8 + i * 0.1}s` }}
+                  cx="35"
+                  cy="35"
+                  r="30"
+                  fill="none"
+                  stroke="#a587ff"
+                  strokeWidth="7"
+                  transform="rotate(-90 35 35)"
+                  strokeLinecap="round"
+                />
               </svg>
               <T s={17} className={INK} dir="ltr">25%</T>
             </span>
@@ -486,14 +516,14 @@ function SupportCard() {
         <T s={28} className={`font-bold ${INK}`}>تقارير الدعم</T>
       </div>
       <div className="absolute flex items-center gap-[18em]" style={{ left: "26em", top: "36em" }}>
-        <span className="flex items-center gap-[6em]"><span className="size-[12em] rounded-full bg-[#e6e2f8]" /><T s={16} className={MUTED}>طلب الدعم</T></span>
+        <span className="flex items-center gap-[6em]"><span className="size-[12em] rounded-full bg-[#e6e2f8] dark:bg-[#2a2358]" /><T s={16} className={MUTED}>طلب الدعم</T></span>
         <span className="flex items-center gap-[6em]"><span className="size-[12em] rounded-full bg-[#00c896]" /><T s={16} className={MUTED}>تم حل المشكلة</T></span>
       </div>
       <div className="absolute flex items-end gap-[16em]" style={{ left: "90em", bottom: "60em" }} dir="ltr">
         {solved.map((h, i) => (
           <span key={i} className="flex items-end gap-[6em]">
-            <span className="w-[16em] rounded-[4em] bg-[#00c896]" style={{ height: `${h}em` }} />
-            <span className="w-[16em] rounded-[4em] bg-[#ebe8f8]" style={{ height: `${asked[i]}em` }} />
+            <span className="ld-bar w-[16em] rounded-[4em] bg-[#00c896]" style={{ height: `${h}em`, animationDelay: `${0.5 + i * 0.07}s` }} />
+            <span className="ld-bar w-[16em] rounded-[4em] bg-[#ebe8f8] dark:bg-[#1f1a49]" style={{ height: `${asked[i]}em`, animationDelay: `${0.55 + i * 0.07}s` }} />
           </span>
         ))}
       </div>
@@ -529,8 +559,8 @@ function CouponsCard() {
             </span>
             <span className="flex w-[220em] flex-col items-end gap-[6em]">
               <T s={20} className={INK}>152</T>
-              <span className="flex h-[9em] w-full overflow-hidden rounded-full bg-[#f1f3f9]" dir="ltr">
-                <span className="ms-auto h-full w-[48%] rounded-full bg-[#00c896]" />
+              <span className="flex h-[9em] w-full overflow-hidden rounded-full bg-[#f1f3f9] dark:bg-[#141a3c]" dir="ltr">
+                <span className="ld-grow-x ms-auto h-full w-[48%] origin-right rounded-full bg-[#00c896]" style={{ animationDelay: `${0.9 + i * 0.1}s` }} />
               </span>
             </span>
             <span className="flex flex-1 flex-col items-end gap-[2em]">
@@ -569,7 +599,7 @@ const NAV: [string, { label: string; icon: typeof PackageIcon; active?: boolean 
 function Sidebar() {
   return (
     <div className="absolute flex flex-col" style={{ left: "2205em", top: "25em", width: "362em", bottom: "18em" }}>
-      <div className="flex h-[85em] items-center gap-[16em] rounded-[24em] bg-white px-[22em] ring-[2em] ring-[#e9ecf5]">
+      <div className="flex h-[85em] items-center gap-[16em] rounded-[24em] bg-white px-[22em] ring-[2em] ring-[#e9ecf5] dark:bg-[#0f1538] dark:ring-[#1a2150]">
         <img src="/images/landing/mel-mark.svg" alt="" className="size-[58em] rounded-full bg-gradient-to-br from-[#4f60fa] to-[#00b7ff] p-[12em]" />
         <span className="flex flex-1 flex-col items-start">
           <T s={22} className={`font-bold ${INK}`} dir="ltr">mel.iq</T>
@@ -588,14 +618,14 @@ function Sidebar() {
                   active ? "bg-gradient-to-l from-[#a587ff] to-[#7aa2ff] text-white" : INK
                 }`}
               >
-                <HugeiconsIcon icon={icon} style={{ width: "30em", height: "30em" }} className={active ? "" : "text-[#5b6694]"} />
+                <HugeiconsIcon icon={icon} style={{ width: "30em", height: "30em" }} className={active ? "" : "text-[#5b6694] dark:text-[#a4b1fa]"} />
                 <T s={24} className="font-medium">{label}</T>
               </span>
             ))}
           </div>
         ))}
       </div>
-      <div className="mt-auto flex h-[90em] items-center gap-[16em] rounded-[24em] bg-white px-[20em] ring-[2em] ring-[#e9ecf5]">
+      <div className="mt-auto flex h-[90em] items-center gap-[16em] rounded-[24em] bg-white px-[20em] ring-[2em] ring-[#e9ecf5] dark:bg-[#0f1538] dark:ring-[#1a2150]">
         <span className="flex size-[60em] items-center justify-center rounded-full bg-gradient-to-br from-[#33c5ff] to-[#b282ff] text-white">
           <T s={20} className="font-bold" dir="ltr">MA</T>
         </span>
@@ -603,29 +633,29 @@ function Sidebar() {
           <T s={20} className={`font-bold ${INK}`}>محمد علي يوسف</T>
           <T s={17} className="text-[#7d6bf0]">مدير النظام</T>
         </span>
-        <span className="flex size-[48em] items-center justify-center rounded-[12em] bg-[#f1f3f9]">
-          <HugeiconsIcon icon={ArrowDown01Icon} className="text-[#5b6694]" style={{ width: "22em", height: "22em" }} />
+        <span className="flex size-[48em] items-center justify-center rounded-[12em] bg-[#f1f3f9] dark:bg-[#141a3c]">
+          <HugeiconsIcon icon={ArrowDown01Icon} className="text-[#5b6694] dark:text-[#a4b1fa]" style={{ width: "22em", height: "22em" }} />
         </span>
       </div>
     </div>
   );
 }
 
-function LightDashboard() {
+function DashboardScreen() {
   return (
     <div className="[container-type:inline-size]">
       <div
         dir="rtl"
-        className="relative aspect-[2592/1590] w-full overflow-hidden bg-[#eef1f8] font-[inherit]"
+        className="relative aspect-[2592/1590] w-full overflow-hidden bg-[#eef1f8] font-[inherit] dark:bg-[#0a0d27]"
         style={{ fontSize: "calc(100cqw / 2592)" }}
       >
         <div
-          className="absolute rounded-[44em] bg-[#f7f8fc]"
+          className="absolute rounded-[44em] bg-[#f7f8fc] dark:bg-[#13193b]"
           style={{ left: "25em", top: "25em", width: "2127em", bottom: "18em" }}
         />
         <div className="absolute flex items-center gap-[22em]" style={{ right: "470em", top: "56em" }}>
-          <span className="flex size-[56em] items-center justify-center rounded-[14em] bg-white ring-[2em] ring-[#e9ecf5]">
-            <HugeiconsIcon icon={DashboardSpeed02Icon} className="text-[#5b6694]" style={{ width: "30em", height: "30em" }} />
+          <span className="flex size-[56em] items-center justify-center rounded-[14em] bg-white ring-[2em] ring-[#e9ecf5] dark:bg-[#0f1538] dark:ring-[#1a2150]">
+            <HugeiconsIcon icon={DashboardSpeed02Icon} className="text-[#5b6694] dark:text-[#a4b1fa]" style={{ width: "30em", height: "30em" }} />
           </span>
           <span className="flex flex-col items-start gap-[4em]">
             <T s={38} className={`font-bold ${INK}`}>لوحة التحكم</T>
@@ -651,4 +681,4 @@ function LightDashboard() {
   );
 }
 
-export default LightDashboard;
+export default DashboardScreen;
