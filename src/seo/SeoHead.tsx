@@ -97,9 +97,14 @@ function SeoHead({
     upsertMeta("name", "twitter:title", ogTitle || title);
     upsertMeta("name", "twitter:description", description);
     upsertMeta("name", "twitter:image", image);
+    upsertMeta("property", "og:image:alt", ogTitle || title);
 
+    // Drop the previous page's JSON-LD on client-side navigation, so the
+    // landing FAQ schema does not stay on /pricing and the like.
     if (schemas.length > 0) {
       upsertJsonLd("mel-seo-jsonld", schemas.length === 1 ? schemas[0] : schemas);
+    } else {
+      document.getElementById("mel-seo-jsonld")?.remove();
     }
   }, [title, description, path, ogTitle, ogType, image, noindex, schemas]);
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { PRIVACY_PAGE } from "../seo/pages";
 
 type Lang = "ar" | "en";
 
@@ -334,8 +335,8 @@ function PrivacyPolicy() {
 
   useEffect(() => {
     document.title = isAr
-      ? "سياسة الخصوصية | MEL"
-      : "Privacy Policy | MEL";
+      ? PRIVACY_PAGE.title
+      : "Privacy Policy | Mel IQ";
   }, [isAr]);
 
   return (

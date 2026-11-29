@@ -11,6 +11,12 @@ import { useAuth } from "./contexts/AuthContext";
 import { Toaster } from "./components/ui/sonner";
 import { SEO_TOPIC_SLUGS } from "./seo/topics";
 import SeoHead from "./seo/SeoHead";
+import {
+  CONTACT_PAGE,
+  PRICING_PAGE,
+  PRIVACY_PAGE,
+  TERMS_PAGE,
+} from "./seo/pages";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 
 // Heavy / rarely-hit routes stay out of the landing bundle so Slow-4G mobile
@@ -146,11 +152,7 @@ function App() {
             path="/pricing"
             element={
               <MarketingShell>
-                <SeoHead
-                  title="الباقات والأسعار | ميل IQ"
-                  description="قارن باقات ميل لإنشاء متجرك الإلكتروني في العراق: الأسعار بالدينار، حدود كل باقة، ومزايا الذكاء الاصطناعي والشحن والدفع."
-                  path="/pricing"
-                />
+                <SeoHead {...PRICING_PAGE} />
                 <Pricing />
               </MarketingShell>
             }
@@ -159,11 +161,7 @@ function App() {
             path="/contact"
             element={
               <MarketingShell>
-                <SeoHead
-                  title="تواصل معنا | دعم Mel IQ"
-                  description="تواصل مع فريق ميل في العراق للمساعدة في إطلاق متجرك الإلكتروني أو أسئلة الباقات والدعم."
-                  path="/contact"
-                />
+                <SeoHead {...CONTACT_PAGE} />
                 <Contact />
               </MarketingShell>
             }
@@ -181,6 +179,7 @@ function App() {
             path="/privacy-policy"
             element={
               <MarketingShell>
+                <SeoHead {...PRIVACY_PAGE} />
                 <PrivacyPolicy />
               </MarketingShell>
             }
@@ -189,6 +188,7 @@ function App() {
             path="/terms-of-use"
             element={
               <MarketingShell>
+                <SeoHead {...TERMS_PAGE} />
                 <TermsOfUse />
               </MarketingShell>
             }
@@ -217,6 +217,14 @@ function App() {
             path="/templates"
             element={
               <>
+                {/* Old demo page with made-up prices: kept reachable but out
+                    of search results. */}
+                <SeoHead
+                  title="القوالب | ميل IQ"
+                  description="قوالب ميل للمتاجر."
+                  path="/templates"
+                  noindex
+                />
                 <Navbar />
                 <Templates />
               </>
@@ -226,6 +234,12 @@ function App() {
             path="*"
             element={
               <>
+                <SeoHead
+                  title="الصفحة غير موجودة | ميل IQ"
+                  description="الصفحة التي تبحث عنها غير موجودة."
+                  path={pathname}
+                  noindex
+                />
                 <Navbar />
                 <NotFound />
               </>
