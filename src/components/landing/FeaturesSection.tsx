@@ -54,7 +54,7 @@ function FeatureCard({ feature, delay = 0 }: { feature: Feature; delay?: number 
       data-reveal
       // `items-start` puts the icon plate on the right under RTL, which is
       // where the frame has it on all four cards.
-      className="card-hover relative flex flex-col items-start gap-7 overflow-hidden rounded-[32px] border border-hairline p-[30px] text-right hover:border-brand-secondary/30"
+      className="mel-panel card-hover relative flex flex-col items-start gap-7 overflow-hidden rounded-[32px] border border-hairline p-[30px] text-right hover:border-brand-secondary/30"
       style={{
         backgroundImage: PANEL_BACKGROUND,
         "--reveal-delay": `${delay}ms`,
@@ -84,7 +84,7 @@ function FeaturesSection() {
     <section id="features" className="relative overflow-hidden px-4 py-20 sm:px-6 lg:py-24">
       <div
         aria-hidden
-        className="pointer-events-none absolute start-1/2 top-1/3 size-[700px] -translate-x-1/2 glow [--glow:#2b15664f] [--glow-spread:340px]"
+        className="pointer-events-none absolute start-1/2 top-1/3 hidden size-[700px] -translate-x-1/2 glow dark:block [--glow:#2b15664f] [--glow-spread:340px]"
       />
 
       <div className="relative mx-auto flex max-w-[1320px] flex-col gap-10">
@@ -138,7 +138,18 @@ function FeaturesSection() {
                     replaced element, so insets alone do not stretch it — it
                     keeps its intrinsic aspect and slides out past the bezel. */}
                 <div className="absolute inset-[1.64%_4.53%] overflow-hidden rounded-[9%_/_4.5%]">
-                  <picture>
+                  <picture className="contents dark:hidden">
+                    <source type="image/webp" srcSet="/images/landing/features-phone-screen-light.webp" />
+                    <img
+                      src="/images/landing/features-phone-screen-light.webp"
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover object-top"
+                    />
+                  </picture>
+                  <picture className="hidden dark:contents">
                     <source type="image/webp" srcSet="/images/landing/features-phone-screen.webp" />
                     <img
                       src="/images/landing/features-phone-screen.webp"

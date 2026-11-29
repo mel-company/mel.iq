@@ -41,7 +41,7 @@ function SiteFooter() {
   };
 
   return (
-    <footer className="bg-gradient-to-b from-ink to-ink-panel px-6 py-14 dark:from-[#03010f] dark:to-[#11054d] lg:px-24">
+    <footer className="bg-gradient-to-b from-white from-20% to-[#eeeaff] px-6 py-14 dark:from-[#03010f] dark:to-[#11054d] lg:px-24">
       <div className="mx-auto max-w-[1541px]">
         <div data-reveal className="flex flex-col items-center gap-4">
           <Link to="/" className="flex items-center gap-5" aria-label="ميل — الصفحة الرئيسية">

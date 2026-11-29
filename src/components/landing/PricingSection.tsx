@@ -295,13 +295,13 @@ function PlanCard({
   const ctaLabel =
     plan.ctaLabel ?? (plan.contactOnly ? "اطلب عرضاً" : "ابدأ الآن");
   const ctaClass = plan.featured
-    ? "relative inline-flex items-center rounded-full bg-gradient-to-b from-[#343754]/60 via-[#aab1ec]/60 to-[#343754]/60 p-px shadow-[0_0_16px_rgba(52,92,232,0.6)] transition-shadow hover:shadow-[0_0_24px_rgba(52,92,232,0.85)]"
+    ? "relative inline-flex items-center rounded-full bg-white/35 p-px shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-shadow dark:bg-transparent dark:bg-gradient-to-b dark:from-[#343754]/60 dark:via-[#aab1ec]/60 dark:to-[#343754]/60 dark:shadow-[0_0_16px_rgba(52,92,232,0.6)] dark:hover:shadow-[0_0_24px_rgba(52,92,232,0.85)]"
     : "relative inline-flex items-center rounded-full bg-gradient-to-b from-[#4d4d4d] via-white to-transparent p-px shadow-[0_0_16px_rgba(57,115,233,0.25)] transition-opacity hover:opacity-90";
   const ctaInner = (
     <span
       className={`flex items-center gap-[13px] rounded-full px-7 py-2.5 text-base leading-6 text-frost ${
         plan.featured
-          ? "bg-gradient-to-l from-[#4f60f9] to-[#7569ff]"
+          ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
           : "bg-ink-panel dark:bg-[#00031c]"
       }`}
     >
@@ -318,15 +318,17 @@ function PlanCard({
         plan.featured
           ? // A thick gradient frame: the wash is the element's own background
             // and the near-black ground is inset over it.
-            "card-hover relative flex h-full flex-col rounded-3xl bg-gradient-to-b from-[#463bbf] via-[#9c96e3] to-[#463bbf] p-1"
+            // Light: the Figma's violet -> cyan frame under a deep drop shadow.
+            "card-hover relative flex h-full flex-col rounded-3xl bg-[linear-gradient(119deg,#b282ff_14%,#33c5ff_86%)] p-1 shadow-[0_24px_30px_rgba(79,18,184,0.35)] dark:bg-transparent dark:bg-gradient-to-b dark:from-[#463bbf] dark:via-[#9c96e3] dark:to-[#463bbf] dark:shadow-none"
           : // The side cards' 1px frame runs dark at the edges and lilac at
             // the middle.
-            "card-hover relative flex h-full flex-col rounded-3xl bg-gradient-to-r from-[#1b1841] via-[#a68cf0] to-[#1b1841] p-px"
+            // the middle; in light it fades from the panel to violet.
+            "card-hover relative flex h-full flex-col rounded-3xl bg-gradient-to-r from-[#f5f6fa] via-[#7d26f7] to-[#f5f6fa] p-px dark:from-[#1b1841] dark:via-[#a68cf0] dark:to-[#1b1841]"
       }`}
     >
       <div
-        className={`flex min-h-0 flex-1 flex-col gap-12 rounded-[20px] bg-ink-raised px-8 pt-8 dark:bg-[#06051e] ${
-          plan.featured ? "pb-10" : "pb-8"
+        className={`flex min-h-0 flex-1 flex-col gap-12 rounded-[20px] px-8 pt-8 dark:bg-[#06051e] ${
+          plan.featured ? "brand-band on-brand pb-10" : "bg-ink-panel pb-8"
         }`}
       >
         <div className="flex flex-col gap-6 text-right">
@@ -345,7 +347,9 @@ function PlanCard({
           ) : null}
           <div
             className={`h-px w-full bg-gradient-to-l from-transparent to-transparent ${
-              plan.featured ? "via-[#3f48d9]" : "via-[#9262ad]"
+              plan.featured
+                ? "via-white/50 dark:via-[#3f48d9]"
+                : "via-[#82529d] dark:via-[#9262ad]"
             }`}
           />
         </div>

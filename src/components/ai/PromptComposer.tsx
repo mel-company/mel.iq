@@ -1670,7 +1670,7 @@ export default function PromptComposer() {
 
   return (
     <div className="w-full">
-      <div className="mx-auto w-full max-w-[791px] rounded-[32px] border border-hairline p-3 backdrop-blur-[50px] transition-colors focus-within:border-brand-primary/25">
+      <div className="composer-shell mx-auto w-full max-w-[791px] rounded-[32px] border border-hairline p-3 backdrop-blur-[50px] transition-colors focus-within:border-brand-primary/25">
         <div className="flex flex-col gap-3 rounded-3xl p-3 text-right">
           <textarea
             ref={promptInput}
@@ -1685,7 +1685,7 @@ export default function PromptComposer() {
             }}
             rows={3}
             placeholder="اوصف متجرك… مثال: متجر لبيع الأجهزة الإلكترونية والهواتف الذكية في بغداد، بألوان زرقاء عصرية"
-            className="min-h-[117px] w-full resize-none rounded-[18px] bg-glass p-[18px] text-frost placeholder:text-dim focus:outline-none"
+            className="composer-field min-h-[117px] w-full resize-none rounded-[18px] bg-glass p-[18px] text-frost placeholder:text-dim focus:outline-none"
           />
 
           {/* Only shown as the limit gets close — a counter on every short
@@ -1802,7 +1802,7 @@ export default function PromptComposer() {
                   <div
                     role="menu"
                     aria-label="نوع المرفق"
-                    className="absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-hairline bg-ink-raised p-1 shadow-2xl dark:bg-[#241f56]"
+                    className="off-brand absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-hairline bg-ink-raised p-1 shadow-2xl dark:bg-[#241f56]"
                   >
                     <AttachOption
                       icon={<ImagePlus size={16} />}
@@ -1869,7 +1869,7 @@ export default function PromptComposer() {
                 prompt.trim().length < PROMPT_MIN_LENGTH ||
                 prompt.length > PROMPT_MAX_LENGTH
               }
-              className="inline-flex cursor-pointer py-2.5 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-violet to-brand-indigo ps-3 pe-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="composer-submit inline-flex cursor-pointer py-2.5 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-violet to-brand-indigo ps-3 pe-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <span className="flex size-7 items-center justify-center rounded-full bg-white/20">
                 {busy ? (
@@ -1904,7 +1904,7 @@ export default function PromptComposer() {
               setPrompt(starter);
               promptInput.current?.focus();
             }}
-            className="rounded-xl border border-hairline px-4 py-2.5 text-xs text-frost transition-colors hover:border-brand-primary/30 hover:bg-glass"
+            className="composer-chip rounded-xl border border-hairline px-4 py-2.5 text-xs text-frost transition-colors hover:border-brand-primary/30 hover:bg-glass"
           >
             {starter}
           </button>

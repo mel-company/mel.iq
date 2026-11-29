@@ -34,7 +34,13 @@ function FaqSection() {
                 key={item.question}
                   data-reveal
                   style={{ "--reveal-delay": `${i * 60}ms` } as React.CSSProperties}
-                  className="overflow-hidden rounded-[14px] bg-ink-panel transition-colors hover:bg-slate/60 dark:hover:bg-[#0a0524]"
+                  // Light: a faint row on a hairline, and the open row takes
+                  // the brand wash. Dark keeps its flat panel either way.
+                  className={`overflow-hidden rounded-[18px] transition-colors dark:rounded-[14px] dark:bg-ink-panel dark:ring-0 dark:hover:bg-[#0a0524] ${
+                    isOpen
+                      ? "brand-band on-brand"
+                      : "bg-[rgba(4,17,28,0.03)] ring-1 ring-inset ring-[rgba(10,15,41,0.1)] hover:bg-[rgba(4,17,28,0.05)]"
+                  }`}
                 >
                   <h3>
                     <button
@@ -48,7 +54,7 @@ function FaqSection() {
                     >
                       <span
                         aria-hidden
-                        className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-hairline text-frost transition-colors duration-300"
+                        className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-glass-strong text-frost transition-colors duration-300 dark:border dark:border-hairline dark:bg-transparent"
                       >
                         {isOpen ? <Minus size={24} /> : <Plus size={24} />}
                       </span>

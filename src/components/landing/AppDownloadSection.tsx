@@ -71,9 +71,9 @@ function AppDownloadSection() {
   return (
     <section
       id="download"
-      className="relative overflow-hidden px-4 py-20 sm:px-6 lg:py-24"
+      className="brand-band on-brand relative overflow-hidden px-4 py-20 sm:px-6 lg:py-24"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden dark:block">
         <div className="absolute start-1/2 top-0 h-[420px] w-[70%] -translate-x-1/2 glow [--glow:#2a116340] [--glow-spread:300px]" />
         <div className="absolute -end-20 bottom-0 h-[360px] w-[45%] glow [--glow:#1d105242] [--glow-spread:280px]" />
       </div>
@@ -124,7 +124,25 @@ function AppDownloadSection() {
           className="w-full max-w-[420px] shrink-0 lg:w-[42%] lg:max-w-[560px]"
           style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
         >
-          <picture>
+          <picture className="dark:hidden">
+            <source
+              type="image/webp"
+              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w"
+              sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+            />
+            <img
+              src="/images/landing/hero-phone-light.webp"
+              alt=""
+              aria-hidden
+              width={658}
+              height={781}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="animate-drift pointer-events-none block h-auto w-full select-none"
+            />
+          </picture>
+          <picture className="hidden dark:block">
             <source
               type="image/webp"
               srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"

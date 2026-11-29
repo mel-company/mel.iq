@@ -42,7 +42,7 @@ function AboutSection() {
   return (
     <section id="about" className="relative overflow-hidden px-4 py-20 sm:px-6 lg:py-28">
       {/* Concentric rings and a violet bloom, both painted behind the copy. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden items-center justify-center dark:flex">
         {[1725, 1562, 1398, 1210, 1007].map((size) => (
           <div
             key={size}
@@ -96,7 +96,7 @@ function AboutSection() {
           </span>
         </Link>
 
-        <dl className="grid w-full max-w-[1212px] grid-cols-1 gap-y-10 rounded-[32px] bg-white/[0.03] py-6 sm:grid-cols-3 sm:gap-y-0">
+        <dl className="grid w-full max-w-[1212px] grid-cols-1 gap-y-10 rounded-[32px] bg-ink-panel py-6 ring-1 ring-inset ring-hairline dark:bg-white/[0.03] dark:ring-0 sm:grid-cols-3 sm:gap-y-0">
           {STATS.map((stat, i) => (
             <div
               key={stat.figure}

@@ -16,12 +16,12 @@ function Flank({ side }: { side: "start" | "end" }) {
       <span
         className={`h-px w-full bg-gradient-to-r ${
           side === "start"
-            ? "from-[#4f60fa]/70 to-transparent"
-            : "from-transparent to-[#4f60fa]/70"
+            ? "from-[#7d26f7]/60 to-transparent dark:from-[#4f60fa]/70"
+            : "from-transparent to-[#7d26f7]/60 dark:to-[#4f60fa]/70"
         }`}
       />
       <span
-        className={`absolute size-[5px] rounded-full bg-[#4f60fa] blur-[1px] ${
+        className={`absolute size-[5px] rounded-full bg-[#7d26f7] blur-[1px] dark:bg-[#4f60fa] ${
           side === "start" ? "start-0" : "end-0"
         }`}
       />
