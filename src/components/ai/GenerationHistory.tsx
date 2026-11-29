@@ -39,7 +39,7 @@ const STATUS: Record<
   GenerationHistoryItem["status"],
   { label: string; className: string }
 > = {
-  PENDING: { label: "قيد الانتظار", className: "bg-white/8 text-white/60" },
+  PENDING: { label: "قيد الانتظار", className: "bg-frost/8 text-dim" },
   RUNNING: { label: "جاري الإنشاء", className: "bg-brand-primary/10 text-brand-primary" },
   SUCCEEDED: { label: "مكتمل", className: "bg-mint/10 text-mint" },
   FAILED: { label: "فشل", className: "bg-red-500/10 text-red-400" },
@@ -231,7 +231,7 @@ export default function GenerationHistory() {
                 </p>
 
                 {item.status === "FAILED" && item.error && (
-                  <p className="flex items-start gap-1.5 text-xs leading-5 text-red-300/80">
+                  <p className="flex items-start gap-1.5 text-xs leading-5 text-red-500 dark:text-red-300/80">
                     <AlertCircle size={12} className="mt-0.5 shrink-0" />
                     <span className="line-clamp-2">{item.error}</span>
                   </p>
@@ -293,7 +293,7 @@ export default function GenerationHistory() {
                         type="button"
                         onClick={() => setConfirmingId(item.id)}
                         disabled={busy}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 py-2.5 text-xs text-white/70 transition-colors hover:bg-white/5 disabled:opacity-40"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-hairline px-3 py-2.5 text-xs text-ash transition-colors hover:bg-frost/5 disabled:opacity-40"
                       >
                         <RotateCcw size={13} />
                         استعادة
@@ -327,7 +327,7 @@ export default function GenerationHistory() {
                       <button
                         type="button"
                         onClick={() => setConfirmingId(null)}
-                        className="rounded-xl border border-white/15 px-3 py-2.5 text-xs text-white/70 transition-colors hover:bg-white/5"
+                        className="rounded-xl border border-hairline px-3 py-2.5 text-xs text-ash transition-colors hover:bg-frost/5"
                       >
                         إلغاء
                       </button>
@@ -350,7 +350,7 @@ export default function GenerationHistory() {
               onClick={() => step("prev")}
               disabled={reach.atStart}
               aria-label="السابق"
-              className="flex size-11 items-center justify-center rounded-full border border-hairline text-white transition-colors hover:bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent"
+              className="flex size-11 items-center justify-center rounded-full border border-hairline text-frost transition-colors hover:bg-frost/5 disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronRight size={20} />
             </button>
@@ -359,7 +359,7 @@ export default function GenerationHistory() {
               onClick={() => step("next")}
               disabled={reach.atEnd}
               aria-label="التالي"
-              className="flex size-11 items-center justify-center rounded-full border border-hairline text-white transition-colors hover:bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent"
+              className="flex size-11 items-center justify-center rounded-full border border-hairline text-frost transition-colors hover:bg-frost/5 disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronLeft size={20} />
             </button>
