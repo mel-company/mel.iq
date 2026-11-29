@@ -187,7 +187,7 @@ function PlatformVisual() {
   }, [live]);
 
   return (
-    <div ref={root} className="[container-type:inline-size]">
+    <div ref={root} data-live={live || undefined} className="[container-type:inline-size]">
       <div
         aria-hidden
         className="relative aspect-[662/637] w-full"

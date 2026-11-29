@@ -153,15 +153,15 @@ function RevenueCard() {
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <line key={i} x1="0" x2="1000" y1={i * 34} y2={i * 34} stroke="#eef0f6" strokeWidth="1" />
         ))}
-        <path d={`${violet} L1000,240 L0,240Z`} fill="url(#ld-v)" />
-        <path d={`${cyan} L1000,240 L0,240Z`} fill="url(#ld-c)" />
-        <path d={violet} fill="none" stroke="#8b6cf6" strokeWidth="2.4" />
-        <path d={cyan} fill="none" stroke="#1ba9f5" strokeWidth="2.4" />
-        <line x1="560" x2="560" y1="98" y2="240" stroke="#141b34" strokeWidth="1.4" strokeDasharray="5 5" />
+        <path className="ld-area" d={`${violet} L1000,240 L0,240Z`} fill="url(#ld-v)" />
+        <path className="ld-area" d={`${cyan} L1000,240 L0,240Z`} fill="url(#ld-c)" />
+        <path className="ld-line" pathLength={1} d={violet} fill="none" stroke="#8b6cf6" strokeWidth="2.4" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.15s" }} d={cyan} fill="none" stroke="#1ba9f5" strokeWidth="2.4" />
+        <line className="ld-late" x1="560" x2="560" y1="98" y2="240" stroke="#141b34" strokeWidth="1.4" strokeDasharray="5 5" />
       </svg>
       {/* Tooltip on the July point. */}
       <div
-        className="absolute flex flex-col gap-[6em] rounded-[12em] bg-[#141b34] px-[14em] py-[10em] text-white"
+        className="ld-late absolute flex flex-col gap-[6em] rounded-[12em] bg-[#141b34] px-[14em] py-[10em] text-white"
         style={{ left: "636em", top: "200em" }}
         dir="ltr"
       >
@@ -189,8 +189,8 @@ function BestDayCard() {
         {bars.map((h, i) => (
           <span key={i} className="flex flex-col items-center gap-[8em]">
             <span
-              className={`w-[18em] rounded-[3em] ${i === 4 ? "bg-[#a587ff]" : "bg-[#e6e2f8]"}`}
-              style={{ height: `${h}em` }}
+              className={`ld-bar w-[18em] rounded-[3em] ${i === 4 ? "bg-[#a587ff]" : "bg-[#e6e2f8]"}`}
+              style={{ height: `${h}em`, animationDelay: `${0.3 + i * 0.08}s` }}
             />
             <T s={15} className={i === 4 ? "font-bold text-[#8b6cf6]" : MUTED}>{"MTWTFSS"[i]}</T>
           </span>
@@ -217,9 +217,9 @@ function OrdersCard() {
             <stop offset="1" stopColor="#00c896" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <path d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14 L372,160 L0,160Z" fill="url(#ld-g)" />
-        <path d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14" fill="none" stroke="#00c896" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="372" cy="14" r="7" fill="#fff" stroke="#00c896" strokeWidth="4" />
+        <path className="ld-area" d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14 L372,160 L0,160Z" fill="url(#ld-g)" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.4s" }} d="M0,105 L30,103 L95,40 L160,128 L230,95 L300,99 L372,14" fill="none" stroke="#00c896" strokeWidth="3" strokeLinejoin="round" />
+        <circle className="ld-dot" cx="372" cy="14" r="7" fill="#fff" stroke="#00c896" strokeWidth="4" />
       </svg>
     </Card>
   );
@@ -309,7 +309,7 @@ function PaymentCard() {
             <stop offset="1" stopColor="#ffa53d" />
           </linearGradient>
         </defs>
-        <path d="M22,150 A128,128 0 0 1 278,150" fill="none" stroke="url(#ld-gauge)" strokeWidth="40" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.5s" }} d="M22,150 A128,128 0 0 1 278,150" fill="none" stroke="url(#ld-gauge)" strokeWidth="40" />
       </svg>
       <div className="absolute flex flex-col items-center" style={{ left: 0, right: 0, top: "195em" }}>
         <T s={36} className={`font-bold ${INK}`} dir="ltr">80%</T>
@@ -373,10 +373,28 @@ function StatusCard() {
         ))}
       </div>
       <svg viewBox="0 0 260 260" className="absolute" style={{ left: "26em", top: "30em", width: "260em", height: "260em" }}>
+        <defs>
+          <mask id="ld-donut">
+            <circle
+              className="ld-line"
+              pathLength={1}
+              style={{ animationDelay: "0.6s" }}
+              cx="130"
+              cy="130"
+              r={r}
+              fill="none"
+              stroke="#fff"
+              strokeWidth="36"
+              transform="rotate(-90 130 130)"
+            />
+          </mask>
+        </defs>
         <circle cx="130" cy="130" r={r} fill="none" stroke="#f1f3f9" strokeWidth="34" />
-        {seg(0, 0.62, "#00c896")}
-        {seg(0.625, 0.24, "#ff9b3d")}
-        {seg(0.87, 0.125, "#f0445b")}
+        <g mask="url(#ld-donut)">
+          {seg(0, 0.62, "#00c896")}
+          {seg(0.625, 0.24, "#ff9b3d")}
+          {seg(0.87, 0.125, "#f0445b")}
+        </g>
       </svg>
     </Card>
   );
@@ -394,7 +412,7 @@ function RevenueStoreCard() {
         <T s={17} className={MUTED}>ايرادات الشهر الماضي</T>
         <T s={20} className="text-[#5b6694]">120,123,151,000 د.ع</T>
         <span className="mt-[4em] flex h-[30em] w-full items-center rounded-[10em] bg-[#f1f3f9] p-[6em]" dir="ltr">
-          <span className="ms-auto h-full w-[52%] rounded-[8em] bg-[#00c896]" />
+          <span className="ld-grow-x ms-auto h-full w-[52%] origin-right rounded-[8em] bg-[#00c896]" style={{ animationDelay: "0.7s" }} />
         </span>
       </div>
     </Card>
@@ -408,7 +426,7 @@ function SalesReadingCard() {
         <T s={26} className={`font-bold ${INK}`}>قراءة عمليات البيع</T>
       </div>
       <svg viewBox="0 0 250 80" className="absolute" style={{ left: "24em", top: "90em", width: "250em", height: "80em" }}>
-        <path d="M2,40 C30,5 50,5 70,30 S110,60 130,40 S170,10 190,25 S230,70 248,78" fill="none" stroke="#f0445b" strokeWidth="2.5" />
+        <path className="ld-line" pathLength={1} style={{ animationDelay: "0.7s" }} d="M2,40 C30,5 50,5 70,30 S110,60 130,40 S170,10 190,25 S230,70 248,78" fill="none" stroke="#f0445b" strokeWidth="2.5" />
       </svg>
       <div className="absolute flex flex-col items-start gap-[4em]" style={{ right: "26em", top: "180em" }}>
         <T s={15} className={MUTED}>الحالة العامة</T>
@@ -449,7 +467,7 @@ function PlanCard() {
         <T s={22}>يوم</T>
       </div>
       <span className="absolute h-[10em] overflow-hidden rounded-full bg-white/40" style={{ left: "40em", top: "228em", width: "200em" }}>
-        <span className="absolute inset-y-0 left-0 w-[80%] rounded-full bg-white/80" />
+        <span className="ld-grow-x absolute inset-y-0 left-0 w-[80%] origin-left rounded-full bg-white/80" style={{ animationDelay: "0.8s" }} />
       </span>
     </div>
   );
@@ -466,7 +484,19 @@ function CategoriesCard() {
             <span className="relative flex size-[70em] items-center justify-center">
               <svg viewBox="0 0 70 70" className="absolute inset-0">
                 <circle cx="35" cy="35" r="30" fill="none" stroke="#f1edff" strokeWidth="7" />
-                <circle cx="35" cy="35" r="30" fill="none" stroke="#a587ff" strokeWidth="7" strokeDasharray="141 189" transform="rotate(-90 35 35)" strokeLinecap="round" />
+                <circle
+                  className="ld-ring"
+                  pathLength={1}
+                  style={{ animationDelay: `${0.8 + i * 0.1}s` }}
+                  cx="35"
+                  cy="35"
+                  r="30"
+                  fill="none"
+                  stroke="#a587ff"
+                  strokeWidth="7"
+                  transform="rotate(-90 35 35)"
+                  strokeLinecap="round"
+                />
               </svg>
               <T s={17} className={INK} dir="ltr">25%</T>
             </span>
@@ -492,8 +522,8 @@ function SupportCard() {
       <div className="absolute flex items-end gap-[16em]" style={{ left: "90em", bottom: "60em" }} dir="ltr">
         {solved.map((h, i) => (
           <span key={i} className="flex items-end gap-[6em]">
-            <span className="w-[16em] rounded-[4em] bg-[#00c896]" style={{ height: `${h}em` }} />
-            <span className="w-[16em] rounded-[4em] bg-[#ebe8f8]" style={{ height: `${asked[i]}em` }} />
+            <span className="ld-bar w-[16em] rounded-[4em] bg-[#00c896]" style={{ height: `${h}em`, animationDelay: `${0.5 + i * 0.07}s` }} />
+            <span className="ld-bar w-[16em] rounded-[4em] bg-[#ebe8f8]" style={{ height: `${asked[i]}em`, animationDelay: `${0.55 + i * 0.07}s` }} />
           </span>
         ))}
       </div>
@@ -530,7 +560,7 @@ function CouponsCard() {
             <span className="flex w-[220em] flex-col items-end gap-[6em]">
               <T s={20} className={INK}>152</T>
               <span className="flex h-[9em] w-full overflow-hidden rounded-full bg-[#f1f3f9]" dir="ltr">
-                <span className="ms-auto h-full w-[48%] rounded-full bg-[#00c896]" />
+                <span className="ld-grow-x ms-auto h-full w-[48%] origin-right rounded-full bg-[#00c896]" style={{ animationDelay: `${0.9 + i * 0.1}s` }} />
               </span>
             </span>
             <span className="flex flex-1 flex-col items-end gap-[2em]">
