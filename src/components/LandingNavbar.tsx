@@ -101,7 +101,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             to="/dashboard"
             onClick={onNavigate}
-            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
+            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-origin-border bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
           >
             <LayoutDashboard size={16} />
             لوحة التحكم
@@ -111,7 +111,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
             to="/"
             state={FOCUS_PROMPT_STATE}
             onClick={onNavigate}
-            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
+            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-origin-border bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
           >
             <Sparkle size={16} />
             أنشئ متجرك
@@ -127,7 +127,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         to="/checkout"
         onClick={onNavigate}
-        className="flex h-15 w-full items-center justify-center rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
+        className="flex h-15 w-full items-center justify-center rounded-[18px] border border-white/15 bg-origin-border bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
       >
         أنشئ حساب الآن
       </Link>
