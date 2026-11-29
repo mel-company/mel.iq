@@ -8,8 +8,8 @@ export type FillSegment = { text: string; className?: string };
  * frame to `--fill` (0…1) on the wrapper; each word's opacity is derived from
  * it in CSS, so React never re-renders while scrolling.
  *
- * The fill starts when the block's top reaches 85% of the viewport and is
- * complete when its bottom reaches 55%. Reduced motion shows it fully filled.
+ * The fill starts when the block's top reaches 90% of the viewport and is
+ * complete when its bottom reaches 40%, easing between scroll steps. Reduced motion shows it fully filled.
  */
 function ScrollFillText({
   paragraphs,
@@ -28,21 +28,33 @@ function ScrollFillText({
       el.style.setProperty("--fill", "1");
       return;
     }
+    // `target` follows the scroll; `shown` eases toward it every frame, so a
+    // wheel step that jumps 100px still fills in as a smooth sweep.
     let frame = 0;
-    const update = () => {
-      frame = 0;
+    let target = 0;
+    let shown = 0;
+    const measure = () => {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      const start = vh * 0.85;
-      const end = vh * 0.55;
+      const start = vh * 0.9;
+      const end = vh * 0.4;
       // Progress runs from top-at-start to bottom-at-end.
       const p = (start - r.top) / (start - end + r.height);
-      el.style.setProperty("--fill", String(Math.min(Math.max(p, 0), 1)));
+      target = Math.min(Math.max(p, 0), 1);
+    };
+    const tick = () => {
+      shown += (target - shown) * 0.08;
+      if (Math.abs(target - shown) < 0.0005) shown = target;
+      el.style.setProperty("--fill", shown.toFixed(4));
+      frame = shown === target ? 0 : requestAnimationFrame(tick);
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      measure();
+      if (!frame) frame = requestAnimationFrame(tick);
     };
-    update();
+    measure();
+    shown = target;
+    el.style.setProperty("--fill", shown.toFixed(4));
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
