@@ -1,6 +1,7 @@
 import { ArrowUpLeft } from "../icons";
 import { Link } from "react-router-dom";
 import SectionEyebrow from "./SectionEyebrow";
+import ScrollFillText from "./ScrollFillText";
 
 /**
  * In RTL reading order, which is the reverse of how the Figma frame lays the
@@ -59,28 +60,31 @@ function AboutSection() {
             <SectionEyebrow>تعرف عن ميل</SectionEyebrow>
           </div>
 
-          <div
-            data-reveal
+          <ScrollFillText
             className="max-w-[1181px] text-center"
-            style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-          >
-            <p className="text-prose-lg">
-              <span className="text-[1.35em] font-bold text-frost">
-                تأسست ميل.IQ برؤية بسيطة,
-              </span>{" "}
-              جعل أدوات الأعمال القوية في متناول الجميع، بغض النظر عن حجمهم أو
-              ميزانيتهم.
-            </p>
-            <p className="text-prose-lg mt-2 text-justify">
-              بدأنا كفريق صغير من المطورين والمصممين المتحمسين الذين كانوا
-              محبطين من تعقيد وتكلفة الحلول الموجودة. اليوم، نمونا لتصبح منصة
-              موثوقة تخدم آلاف العملاء في جميع أنحاء العالم. التزامنا بالابتكار
-              ورضا العملاء والتحسين المستمر جعلنا رائدين في صناعتنا. نتطور
-              باستمرار، نضيف ميزات جديدة، ونحسن خدماتنا بناءً على ملاحظات
-              مجتمعنا الرائع. انضم إلينا في هذه الرحلة واختبر الفرق الذي يمكن أن
-              تحدثه mel.iq لعملك.
-            </p>
-          </div>
+            paragraphs={[
+              {
+                className: "text-prose-lg",
+                segments: [
+                  { text: "تأسست ميل.IQ برؤية بسيطة,", className: "text-[1.35em] font-bold text-frost" },
+                  { text: "جعل أدوات الأعمال القوية في متناول الجميع، بغض النظر عن حجمهم أو ميزانيتهم." },
+                ],
+              },
+              {
+                className: "text-prose-lg mt-2 text-justify",
+                segments: [
+                  {
+                    text:
+                      "بدأنا كفريق صغير من المطورين والمصممين المتحمسين الذين كانوا محبطين من تعقيد وتكلفة الحلول الموجودة. " +
+                      "اليوم، نمونا لتصبح منصة موثوقة تخدم آلاف العملاء في جميع أنحاء العالم. " +
+                      "التزامنا بالابتكار ورضا العملاء والتحسين المستمر جعلنا رائدين في صناعتنا. " +
+                      "نتطور باستمرار، نضيف ميزات جديدة، ونحسن خدماتنا بناءً على ملاحظات مجتمعنا الرائع. " +
+                      "انضم إلينا في هذه الرحلة واختبر الفرق الذي يمكن أن تحدثه mel.iq لعملك.",
+                  },
+                ],
+              },
+            ]}
+          />
         </div>
 
         <Link
