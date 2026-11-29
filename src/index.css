@@ -875,6 +875,7 @@ html:not(.dark) .on-brand .composer-chip:hover {
 /* ScrollFillText: each word goes from faint to full as `--fill` passes its
    place in the text, so the fill sweeps across in reading order. */
 .scroll-fill-word {
-  opacity: calc(0.18 + 0.82 * clamp(0, var(--fill) * (var(--words) + 4) - var(--i), 1));
-  transition: opacity 0.12s linear;
+  /* A soft edge: each word ramps up over the next 10 words' worth of fill,
+     so a line brightens gradually rather than snapping on. */
+  opacity: calc(0.18 + 0.82 * clamp(0, (var(--fill) * (var(--words) + 10) - var(--i)) / 10, 1));
 }
