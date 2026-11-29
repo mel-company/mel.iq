@@ -17,6 +17,7 @@ const AboutSection = lazy(() => import("../components/landing/AboutSection"));
 const BenefitsSection = lazy(() => import("../components/landing/BenefitsSection"));
 const PlatformSection = lazy(() => import("../components/landing/PlatformSection"));
 const FeaturesSection = lazy(() => import("../components/landing/FeaturesSection"));
+const WebBuilderSection = lazy(() => import("../components/landing/WebBuilderSection"));
 const ProductShowcase = lazy(() => import("../components/landing/ProductShowcase"));
 const PricingSection = lazy(() => import("../components/landing/PricingSection"));
 const FaqSection = lazy(() => import("../components/landing/FaqSection"));
@@ -73,6 +74,7 @@ function Landing() {
           <BenefitsSection />
           <PlatformSection />
           <FeaturesSection />
+          <WebBuilderSection />
           {/* <ProductShowcase /> */}
           <AppDownloadSection />
           <PricingSection />
