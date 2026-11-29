@@ -19,6 +19,16 @@ const FEATURES = [
   },
 ];
 
+/** Spots in the editor screenshot that carry the store's brand colour, in
+ *  the mockup's 744-wide units. */
+const BRAND_SPOTS = [
+  { left: 47, top: 186, width: 461, height: 124, radius: 10 }, // hero banner
+  { left: 46, top: 152, width: 50, height: 19, radius: 5 }, // cart button
+  { left: 491, top: 152, width: 18, height: 18, radius: 4 }, // store logo
+  { left: 705, top: 159, width: 17, height: 16, radius: 3 }, // primary colour
+  { left: 47, top: 404, width: 461, height: 54, radius: 10 }, // added offers strip
+];
+
 /**
  * The Figma "Builder demo" (744×616): the editor window, exported from the
  * frame's own layers, with the floating «published» card, the dragged
@@ -60,48 +70,164 @@ function EditorMockup() {
           className="absolute inset-x-0 top-[6.49%] hidden h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)] dark:block"
         />
 
-        {/* The section being dragged, with the visitor's cursor under it. */}
+        {/* 2. The hero title, retyped. Painted in the banner's own red so it
+            covers the old title, and placed before the colour spots so it
+            is re-tinted with the banner. */}
         <div
-          className="absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
+          className="builder-title pointer-events-none absolute flex items-center justify-start overflow-hidden rounded-[4em] bg-[linear-gradient(90deg,#ec4c45,#e52c46)] ps-[8em] [mask-image:linear-gradient(90deg,transparent,#000_22%)]"
+          style={{
+            left: "352em",
+            top: "211em",
+            width: "146em",
+            height: "32em",
+          }}
+        >
+          <span
+            className="builder-title-type font-bold whitespace-nowrap text-white"
+            style={{ fontSize: "19em", lineHeight: 1.6 }}
+          >
+            عروض الأسبوع
+          </span>
+        </div>
+
+        {/* 1. The section the drag adds: an offers strip where the brands
+            row was. */}
+        <div
+          className="builder-section pointer-events-none absolute flex origin-top items-center justify-between rounded-[10em] bg-[linear-gradient(90deg,#ff7a3d,#e8304a)] px-[16em]"
+          style={{ left: "47em", top: "404em", width: "461em", height: "54em" }}
+        >
+          <span className="rounded-[7em] bg-white px-[12em] py-[5em] font-bold text-[#e8304a]">
+            <span style={{ fontSize: "11em" }}>تسوّق العروض</span>
+          </span>
+          <span className="flex flex-col items-end text-white">
+            <span
+              className="font-bold"
+              style={{ fontSize: "15em", lineHeight: 1.3 }}
+            >
+              عروض الأسبوع
+            </span>
+            <span style={{ fontSize: "10em", lineHeight: 1.3 }}>
+              خصم 20٪ على الفواكه والخضار
+            </span>
+          </span>
+        </div>
+
+        {/* 3. The store's brand colour, re-tinted as the cursor taps each
+            palette (see `.builder-hue`). */}
+        {BRAND_SPOTS.map(({ left, top, width, height, radius }) => (
+          <div
+            key={`${left}-${top}`}
+            className="builder-hue pointer-events-none absolute"
+            style={{
+              left: `${left}em`,
+              top: `${top}em`,
+              width: `${width}em`,
+              height: `${height}em`,
+              borderRadius: `${radius}em`,
+            }}
+          />
+        ))}
+        {/* The "selected" ring on the ready palettes. */}
+        <div
+          className="builder-ring pointer-events-none absolute rounded-[6em] border-[1.6em] border-[#33c5ff]"
+          style={{
+            left: "578em",
+            top: "260.5em",
+            width: "25em",
+            height: "21em",
+          }}
+        />
+
+        {/* Where the dragged section will land. */}
+        <div
+          className="builder-slot pointer-events-none absolute rounded-[10em] border-[1.4em] border-dashed border-[#00a6e8] bg-[#33c5ff]/12"
+          style={{ left: "47em", top: "404em", width: "461em", height: "54em" }}
+        />
+
+        {/* The text being edited: a selection frame and a small toolbar. */}
+        <div className="builder-edit pointer-events-none absolute inset-0">
+          <div
+            className="absolute rounded-[5em] border-[1.4em] border-dashed border-[#33c5ff]"
+            style={{
+              left: "349em",
+              top: "208em",
+              width: "152em",
+              height: "38em",
+            }}
+          />
+          <div
+            className="absolute flex items-center gap-[10em] rounded-[8em] bg-[#0a0e27] px-[10em] py-[5em] text-white shadow-[0_8em_18em_rgba(3,3,20,0.35)]"
+            style={{ left: "405em", top: "180em" }}
+            dir="ltr"
+          >
+            <span className="font-black" style={{ fontSize: "11em" }}>
+              B
+            </span>
+            <span className="italic" style={{ fontSize: "11em" }}>
+              I
+            </span>
+            <span className="h-[12em] w-[1em] bg-white/25" />
+            <span style={{ fontSize: "10em" }}>24</span>
+            <span className="size-[10em] rounded-full bg-white ring-[1.5em] ring-[#33c5ff]" />
+          </div>
+        </div>
+
+        {/* The «العروض» section the cursor picks up and drags. */}
+        <div
+          className="builder-chip absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
           style={{ left: "302em", top: "335em" }}
         >
           <Percent size="18em" className="text-[#00a6e8] dark:text-[#33c5ff]" />
           <span style={{ fontSize: "14em" }}>قسم «العروض»</span>
         </div>
+
+        {/* The visitor's cursor. */}
         <div
-          className="absolute flex items-start"
+          className="builder-cursor absolute"
           style={{ left: "320em", top: "372em" }}
           dir="ltr"
         >
-          <svg viewBox="0 0 14 20" width="13.6em" height="20em" className="shrink-0">
-            <path
-              d="M1 1v16.5l4.6-4.4 3.1 6.4 2.6-1.3-3-6.3H14L1 1Z"
-              fill="#33c5ff"
-              stroke="#0a0e27"
-              strokeWidth="1"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span
-            className="rounded-full bg-[#33c5ff] px-[10em] py-[4em] font-bold leading-normal text-[#0a0e27]"
-          >
-            <span style={{ fontSize: "12em" }}>أنت</span>
-          </span>
+          <div className="builder-cursor-press flex origin-top-left items-start">
+            <svg
+              viewBox="0 0 14 20"
+              width="13.6em"
+              height="20em"
+              className="shrink-0"
+            >
+              <path
+                d="M1 1v16.5l4.6-4.4 3.1 6.4 2.6-1.3-3-6.3H14L1 1Z"
+                fill="#33c5ff"
+                stroke="#0a0e27"
+                strokeWidth="1"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="rounded-full bg-[#33c5ff] px-[10em] py-[4em] font-bold leading-normal text-[#0a0e27]">
+              <span style={{ fontSize: "12em" }}>أنت</span>
+            </span>
+          </div>
         </div>
 
         {/* «متجرك منشور الآن»: the store going live, off the window's corner. */}
         <div
-          className="absolute flex rotate-5 items-center gap-[12em] rounded-[20em] bg-white py-[14em] ps-[14em] pe-[18em] shadow-[0_16em_32em_rgba(40,50,110,0.18)] dark:border-[1em] dark:border-[#00dfa8]/50 dark:bg-[#1a1f45]/96 dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
-          style={{ left: "-30em", top: "496em" }}
+          className="builder-float absolute flex rotate-5 items-center gap-[12em] rounded-[20em] bg-white py-[14em] ps-[14em] pe-[18em] shadow-[0_16em_32em_rgba(40,50,110,0.18)] dark:border-[1em] dark:border-[#00dfa8]/50 dark:bg-[#1a1f45]/96 dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
+          style={{ left: "14em", top: "496em" }}
         >
           <span className="flex size-[44em] shrink-0 items-center justify-center rounded-[14em] bg-[#00b88a]/12 text-[#00a07a] dark:bg-[#00dfa8]/15 dark:text-[#00dfa8]">
             <Globe02 size="22em" />
           </span>
           <span className="flex flex-col items-end gap-[2em] whitespace-nowrap text-right">
-            <span className="font-bold text-[#101530] dark:text-white" style={{ fontSize: "15em" }}>
+            <span
+              className="font-bold text-[#101530] dark:text-white"
+              style={{ fontSize: "15em" }}
+            >
               متجرك منشور الآن
             </span>
-            <span className="text-[#00a07a] dark:text-[#00dfa8]" style={{ fontSize: "13em" }} dir="ltr">
+            <span
+              className="text-[#00a07a] dark:text-[#00dfa8]"
+              style={{ fontSize: "13em" }}
+              dir="ltr"
+            >
               albaraka.mel.iq
             </span>
           </span>
@@ -163,7 +289,11 @@ function WebBuilderSection() {
                 key={title}
                 data-reveal
                 className="flex items-start gap-4 py-1.5"
-                style={{ "--reveal-delay": `${180 + i * 60}ms` } as React.CSSProperties}
+                style={
+                  {
+                    "--reveal-delay": `${180 + i * 60}ms`,
+                  } as React.CSSProperties
+                }
               >
                 {/* Light: a soft white fill on the wash, no outline. Dark: a
                     violet-edged tile as the dark frame draws it. */}
