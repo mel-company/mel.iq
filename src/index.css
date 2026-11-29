@@ -7,24 +7,25 @@
  * Light values align with dashboard chrome (`#f5f6fd` / `#0b1020`).
  */
 :root {
-  /* Clean paper light — readable on phones without muddy overlays. */
-  --mel-ink: #fafbff;
+  /* Light values follow the Figma "Website Light" frame: white grounds,
+     #f5f6fa panels behind #e5e8ed hairlines, ink #04111c on slate #3b4656. */
+  --mel-ink: #ffffff;
   --mel-ink-raised: #ffffff;
-  --mel-ink-panel: #f3f5fb;
-  --mel-slate: #e8eaf2;
+  --mel-ink-panel: #f5f6fa;
+  --mel-slate: #e5e8ed;
   --mel-eyebrow: #5c66d4;
-  --mel-prose: #5f657c;
-  --mel-frost: #151a2c;
-  --mel-ash: #7a8094;
-  --mel-hairline: #e8eaf2;
-  --mel-muted: #5f657c;
+  --mel-prose: #3b4656;
+  --mel-frost: #04111c;
+  --mel-ash: #3b4656;
+  --mel-hairline: #e5e8ed;
+  --mel-muted: #6c809d;
   --mel-field: #ffffff;
-  --mel-field-line: #e4e6ef;
-  --mel-dim: #8b91a5;
+  --mel-field-line: #e5e8ed;
+  --mel-dim: #6c809d;
   --mel-line: #d5d8e4;
-  --mel-lede: rgba(21, 26, 44, 0.7);
-  --mel-glass: rgba(21, 26, 44, 0.035);
-  --mel-glass-strong: rgba(21, 26, 44, 0.06);
+  --mel-lede: #3b4656;
+  --mel-glass: rgba(4, 17, 28, 0.03);
+  --mel-glass-strong: rgba(4, 17, 28, 0.06);
 }
 
 .dark {
@@ -545,4 +546,74 @@ section[id] {
   .disclosure {
     transition: none;
   }
+}
+/* ---------------------------------------------------------------------------
+ * Brand bands (light mode only)
+ *
+ * The light Figma frame paints the hero, the full-width feature bands, the
+ * featured price card and the open FAQ row in one indigo -> blue wash with a
+ * cyan bloom top-right and a violet one bottom-left. Dark mode keeps its own
+ * grounds, so every rule here is scoped to `html:not(.dark)`.
+ *
+ * `.on-brand` re-points the colour tokens at white for anything sitting on
+ * that wash (and on the navbar while it floats over the hero). Utilities read
+ * `var(--color-*)` where they are used, so redefining them on the band is
+ * enough. `.off-brand` restores the page tokens for a light popover that
+ * opens inside a band.
+ * ------------------------------------------------------------------------ */
+html:not(.dark) .brand-band {
+  background:
+    linear-gradient(180deg, rgba(6, 2, 25, 0.35) 0%, rgba(6, 2, 25, 0) 40%),
+    radial-gradient(55% 45% at 85% 0%, rgba(0, 183, 255, 0.45) 0%, rgba(0, 183, 255, 0) 100%),
+    radial-gradient(60% 55% at 0% 80%, rgba(125, 38, 247, 0.6) 0%, rgba(125, 38, 247, 0) 100%),
+    linear-gradient(110deg, #4a12b8 11%, #3b3fd6 48%, #0a8bd4 85%);
+}
+
+html:not(.dark) .on-brand {
+  --color-frost: #ffffff;
+  --color-lede: rgba(255, 255, 255, 0.85);
+  --color-prose: rgba(255, 255, 255, 0.82);
+  --color-ash: rgba(255, 255, 255, 0.75);
+  --color-muted: rgba(255, 255, 255, 0.75);
+  --color-dim: rgba(255, 255, 255, 0.65);
+  --color-eyebrow: #ffffff;
+  --color-hairline: rgba(255, 255, 255, 0.18);
+  --color-slate: rgba(255, 255, 255, 0.18);
+  --color-glass: rgba(255, 255, 255, 0.1);
+  --color-glass-strong: rgba(255, 255, 255, 0.16);
+  --color-field: rgba(255, 255, 255, 0.1);
+  --color-field-line: rgba(255, 255, 255, 0.18);
+  --color-ink-panel: rgba(255, 255, 255, 0.08);
+}
+
+html:not(.dark) .on-brand .off-brand {
+  --color-frost: var(--mel-frost);
+  --color-lede: var(--mel-lede);
+  --color-prose: var(--mel-prose);
+  --color-ash: var(--mel-ash);
+  --color-muted: var(--mel-muted);
+  --color-dim: var(--mel-dim);
+  --color-eyebrow: var(--mel-eyebrow);
+  --color-hairline: var(--mel-hairline);
+  --color-slate: var(--mel-slate);
+  --color-glass: var(--mel-glass);
+  --color-glass-strong: var(--mel-glass-strong);
+  --color-field: var(--mel-field);
+  --color-field-line: var(--mel-field-line);
+  --color-ink-panel: var(--mel-ink-panel);
+}
+
+/* The flat card ground the light frame uses where dark mode draws a sheen. */
+html:not(.dark) .mel-panel {
+  background-image: none !important;
+  background-color: rgba(245, 246, 250, 0.55);
+}
+
+/* Section eyebrows read in slate on white and in white on a band. */
+html:not(.dark) .text-eyebrow-label {
+  color: #3b4656;
+}
+
+html:not(.dark) .on-brand .text-eyebrow-label {
+  color: #ffffff;
 }

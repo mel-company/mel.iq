@@ -175,7 +175,7 @@ function ContactSection() {
           <form
             onSubmit={handleSubmit}
             data-reveal
-            className="relative flex flex-1 flex-col gap-4 rounded-[18px] p-6 sm:p-8"
+            className="mel-panel relative flex flex-1 flex-col gap-4 rounded-[18px] p-6 sm:p-8"
             style={{ backgroundImage: PANEL }}
           >
             <div className="flex w-full flex-col pb-2 text-right">
@@ -276,7 +276,7 @@ function ContactSection() {
             <button
               type="submit"
               disabled={isPending}
-              className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-gradient-to-l from-brand-violet to-brand-indigo px-3.5 py-4 text-[15px] font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-[14px] bg-gradient-to-l from-[#00b7ff] to-[#7d26f7] px-3.5 py-4 dark:from-brand-violet dark:to-brand-indigo text-[15px] font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending ? "جاري الإرسال…" : "إرسال الرسالة"}
               {isPending ? (
@@ -297,7 +297,7 @@ function ContactSection() {
                   key={channel.title}
                   href={channel.href}
                   data-reveal
-                  className="card-hover flex items-center gap-4 rounded-[18px] p-5 text-right"
+                  className="mel-panel card-hover flex items-center gap-4 rounded-[18px] p-5 text-right"
                   style={{
                     backgroundImage: PANEL,
                     "--reveal-delay": `${120 + i * 100}ms`,

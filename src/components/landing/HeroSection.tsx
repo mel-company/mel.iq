@@ -29,14 +29,14 @@ function ComposerFallback() {
  */
 function HeroSection() {
   return (
-    <section className="relative px-4 pb-16 pt-36 lg:pb-20 lg:pt-48">
+    <section className="brand-band on-brand relative px-4 pb-16 pt-36 lg:pb-20 lg:pt-48">
       {/* The grounds the Figma frame paints behind the hero: a deep indigo
           wash off the left shoulder and a violet bloom behind the composer. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block"
       >
-        {/* Soft lilac wash in light; original indigo blooms only in dark. */}
+        {/* Dark only: light mode paints the brand wash on the section. */}
         <div className="animate-bloom absolute -start-1/4 top-0 size-[780px] glow [--glow:#4f60f914] [--glow-spread:280px] dark:[--glow:#1b114791] dark:[--glow-spread:320px]" />
         <div
           className="animate-bloom absolute start-1/2 top-1/3 size-[620px] -translate-x-1/2 glow [--glow:#b282ff10] [--glow-spread:260px] dark:[--glow:#3b2a8f38] dark:[--glow-spread:300px]"

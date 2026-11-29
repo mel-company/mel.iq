@@ -65,7 +65,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             to="/dashboard"
             onClick={onNavigate}
-            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
+            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
           >
             <LayoutDashboard size={16} />
             لوحة التحكم
@@ -75,7 +75,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
             to="/"
             state={FOCUS_PROMPT_STATE}
             onClick={onNavigate}
-            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
+            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
           >
             <Sparkle size={16} />
             أنشئ متجرك
@@ -91,7 +91,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         to="/checkout"
         onClick={onNavigate}
-        className="flex h-15 w-full items-center justify-center rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
+        className="flex h-15 w-full items-center justify-center rounded-[18px] border border-white/15 bg-[linear-gradient(90deg,#7d26f7_0%,#00b7ff_100%)] dark:bg-[linear-gradient(90deg,#4f60f9_0%,#7569ff_100%)] px-4 text-base font-bold text-white transition-opacity hover:opacity-90 sm:w-[187px]"
       >
         أنشئ حساب الآن
       </Link>
@@ -110,6 +110,17 @@ function LandingNavbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  // On the landing page the bar floats over the hero's brand wash until the
+  // page scrolls, then takes the white ground (light mode only).
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const overHero = location.pathname === "/" && !scrolled && !mobileOpen;
 
   // Which section is in view on `/`. On `/contact`, highlight تواصل معنا.
   useEffect(() => {
@@ -175,7 +186,13 @@ function LandingNavbar() {
     // labels unreadable. The bar therefore carries the page ground at low
     // opacity plus a blur — near-invisible over the hero, legible everywhere
     // else.
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-hairline bg-white px-4 dark:border-white/6 dark:bg-ink/70 dark:backdrop-blur-xl sm:px-6 lg:px-17.25">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b px-4 transition-colors duration-300 dark:border-white/6 dark:bg-ink/70 dark:backdrop-blur-xl sm:px-6 lg:px-17.25 ${
+        overHero
+          ? "on-brand border-transparent bg-transparent"
+          : "border-hairline bg-white"
+      }`}
+    >
       <div className="mx-auto flex max-w-400 items-center justify-between">
         {/* Desktop. RTL flow puts the first child on the right, which is where
             the design places the nav items and the logo. */}
@@ -193,7 +210,7 @@ function LandingNavbar() {
               aria-hidden
               width={52}
               height={52}
-              className="size-[52px] brightness-0 dark:brightness-100"
+              className={`size-[52px] dark:brightness-100 ${overHero ? "" : "brightness-0"}`}
             />
           </Link>
 
@@ -240,7 +257,7 @@ function LandingNavbar() {
               aria-hidden
               width={36}
               height={36}
-              className="size-9 brightness-0 dark:brightness-100"
+              className={`size-9 dark:brightness-100 ${overHero ? "" : "brightness-0"}`}
             />
           </Link>
         </div>

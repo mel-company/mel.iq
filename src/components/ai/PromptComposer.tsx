@@ -1802,7 +1802,7 @@ export default function PromptComposer() {
                   <div
                     role="menu"
                     aria-label="نوع المرفق"
-                    className="absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-hairline bg-ink-raised p-1 shadow-2xl dark:bg-[#241f56]"
+                    className="off-brand absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-hairline bg-ink-raised p-1 shadow-2xl dark:bg-[#241f56]"
                   >
                     <AttachOption
                       icon={<ImagePlus size={16} />}
