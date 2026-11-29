@@ -30,10 +30,10 @@ function PricingClosingCta() {
   ].filter(Boolean) as string[];
 
   return (
-    <section className="px-4 pb-20 pt-8 sm:px-6 lg:pb-28">
+    <section className="px-4 pb-16 pt-4 sm:px-6 sm:pt-8 lg:pb-28">
       <div
         data-reveal
-        className="relative mx-auto flex max-w-[1280px] flex-col items-center gap-7 overflow-hidden rounded-[28px] border-[1.5px] border-[#00b7ff]/70 bg-white px-5 py-12 text-center sm:px-10 lg:rounded-[36px] lg:px-20 lg:py-18 dark:border-[#4f60fa]/45 dark:bg-[#05011a]"
+        className="relative mx-auto flex max-w-[1280px] flex-col items-center gap-5 overflow-hidden rounded-[28px] border-[1.5px] border-[#00b7ff]/70 bg-white px-3 py-10 sm:gap-7 text-center sm:px-10 lg:rounded-[36px] lg:px-20 lg:py-18 dark:border-[#4f60fa]/45 dark:bg-[#05011a]"
       >
         {/* Two soft blooms, cyan off the top corner and violet off the
             opposite foot, as radial gradients (never a large CSS blur). */}
@@ -49,10 +49,10 @@ function PricingClosingCta() {
         <p className="relative bg-gradient-to-l from-[#00b7ff] to-[#7d26f7] bg-clip-text text-xl font-bold text-transparent lg:text-2xl">
           بأقل من خمس دقائق
         </p>
-        <h2 className="relative text-3xl font-bold text-frost lg:text-5xl">
+        <h2 className="relative text-[28px] leading-tight font-bold sm:text-3xl text-frost lg:text-5xl">
           متجرك على بُعد جملة واحدة
         </h2>
-        <p className="relative max-w-[640px] text-base leading-[30px] text-frost/80 lg:text-lg">
+        <p className="relative max-w-[640px] px-2 text-base leading-7 sm:leading-[30px] text-frost/80 lg:text-lg">
           صِفه الآن، وشاهد ميل يبنيه. عدّله بنفسك، وابدأ البيع اليوم.
         </p>
 

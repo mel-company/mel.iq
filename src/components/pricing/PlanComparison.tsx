@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import SectionEyebrow from "../landing/SectionEyebrow";
 import InstitutionRequestModal from "../landing/InstitutionRequestModal";
@@ -243,7 +243,7 @@ function CellValue({ value, onBrand }: { value: Cell; onBrand?: boolean }) {
   if (value === false) return <No onBrand={onBrand} />;
   return (
     <span
-      className={`text-center text-[11px] font-medium leading-tight sm:text-sm ${
+      className={`text-center text-sm font-medium leading-tight ${
         onBrand ? "text-white" : "text-frost"
       }`}
     >
@@ -252,15 +252,39 @@ function CellValue({ value, onBrand }: { value: Cell; onBrand?: boolean }) {
   );
 }
 
-/** The three plan columns share one width so the highlight lines up. */
-const PLAN_COL = "w-[21.33%] sm:w-[200px] xl:w-[287px]";
+type PlanKey = "enterprise" | "grow" | "basic";
+
+/** Column order from the start edge, as the Figma table has it. */
+const PLAN_ORDER: PlanKey[] = ["enterprise", "grow", "basic"];
+
 /**
- * Phones get all four columns at once, narrow. From `sm` the table keeps its
- * full width and scrolls sideways under feature names pinned at the start
- * edge, until `xl` where it fits.
+ * A plan column. Phones show one plan at a time, picked with the tabs above
+ * the table, at 42% of the width; from `sm` all three sit side by side.
+ */
+const planCol = (shown: boolean) =>
+  `${shown ? "table-cell" : "hidden"} w-[42%] sm:table-cell sm:w-[200px] xl:w-[287px]`;
+/**
+ * From `sm` the table keeps its full width and scrolls sideways under feature
+ * names pinned at the start edge, until `xl` where it fits.
  */
 const FEATURE_COL =
-  "w-[36%] ps-2 sm:sticky sm:start-0 sm:z-[1] sm:w-[190px] sm:bg-white sm:ps-4 sm:dark:bg-ink xl:static xl:w-[380px] xl:bg-transparent! xl:ps-7 xl:dark:bg-transparent!";
+  "w-[58%] ps-3 sm:sticky sm:start-0 sm:z-[1] sm:w-[190px] sm:bg-white sm:ps-4 sm:dark:bg-ink xl:static xl:w-[380px] xl:bg-transparent! xl:ps-7 xl:dark:bg-transparent!";
+
+/** True from Tailwind's `sm` breakpoint up. */
+function useWide() {
+  const query = "(min-width: 640px)";
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setWide(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  return wide;
+}
 
 function GhostButton({
   children,
@@ -272,7 +296,7 @@ function GhostButton({
   onClick?: () => void;
 }) {
   const className =
-    "inline-flex h-9 items-center whitespace-nowrap rounded-full border border-[#0a0f29]/22 px-2.5 text-xs sm:h-11 sm:px-5.5 sm:text-sm font-medium text-frost transition-colors hover:bg-[#04111c]/5 dark:border-white/20 dark:hover:bg-white/6";
+    "inline-flex h-10 items-center whitespace-nowrap rounded-full border border-[#0a0f29]/22 px-4 text-sm font-medium text-frost transition-colors hover:bg-[#04111c]/5 sm:h-11 sm:px-5.5 dark:border-white/20 dark:hover:bg-white/6";
   return to ? (
     <Link to={to} className={className}>
       {children}
@@ -284,14 +308,20 @@ function GhostButton({
   );
 }
 
+const WASH_BUTTON =
+  "inline-flex h-10 items-center whitespace-nowrap rounded-full bg-white px-4 text-sm font-medium text-[#4a12b8] shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-opacity hover:opacity-90 sm:h-11 sm:px-5.5 dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-white dark:shadow-[0_0_16px_rgba(52,92,232,0.6)]";
+
 /**
  * «قارن بين الباقات»: every line the plan cards list, side by side, with the
  * featured plan's column drawn on the brand wash (Figma 1173:11082 light,
- * 912:2878 dark).
+ * 912:2878 dark). On phones the plans are tabs: one plan's column at a time,
+ * on the wash, beside the feature names.
  */
 function PlanComparison() {
   const { basicRow, growRow } = usePlanRows();
   const [institutionOpen, setInstitutionOpen] = useState(false);
+  const [picked, setPicked] = useState<PlanKey>("grow");
+  const wide = useWide();
 
   const monthly = (row: any, code: "BASIC" | "PLUS") =>
     Number(row?.monthly_price) > 0
@@ -314,6 +344,48 @@ function PlanComparison() {
         ? `أول ${freeMonths} أشهر مجاناً في باقة ${basicName}`
         : "";
 
+  const plans: Record<
+    PlanKey,
+    { name: string; price: string; cta: ReactNode; ctaOnWash: ReactNode }
+  > = {
+    enterprise: {
+      name: "مؤسسي",
+      price: "حسب الطلب",
+      cta: (
+        <GhostButton onClick={() => setInstitutionOpen(true)}>اطلب عرضاً</GhostButton>
+      ),
+      ctaOnWash: (
+        <button type="button" onClick={() => setInstitutionOpen(true)} className={WASH_BUTTON}>
+          اطلب عرضاً
+        </button>
+      ),
+    },
+    grow: {
+      name: growName,
+      price: `${formatIqd(monthly(growRow, "PLUS"))} د.ع / شهرياً`,
+      cta: <GhostButton to={checkoutHref(growRow)}>ابدأ الآن</GhostButton>,
+      ctaOnWash: (
+        <Link to={checkoutHref(growRow)} className={WASH_BUTTON}>
+          ابدأ الآن
+        </Link>
+      ),
+    },
+    basic: {
+      name: basicName,
+      price: `${formatIqd(monthly(basicRow, "BASIC"))} د.ع / شهرياً`,
+      cta: <GhostButton to={checkoutHref(basicRow)}>ابدأ الآن</GhostButton>,
+      ctaOnWash: (
+        <Link to={checkoutHref(basicRow)} className={WASH_BUTTON}>
+          ابدأ الآن
+        </Link>
+      ),
+    },
+  };
+
+  /** Which column sits on the wash: Grow on wide screens, the tab on phones. */
+  const onWash = (key: PlanKey) => (wide ? key === "grow" : key === picked);
+  const shown = (key: PlanKey) => key === picked;
+
   const groups = buildGroups(basicRow, growRow);
 
   return (
@@ -322,7 +394,7 @@ function PlanComparison() {
       className="relative px-4 py-16 sm:px-6 lg:py-20"
       aria-labelledby="compare-title"
     >
-      <div className="mx-auto flex max-w-[1340px] flex-col items-center gap-12">
+      <div className="mx-auto flex max-w-[1340px] flex-col items-center gap-10 sm:gap-12">
         <div className="flex flex-col items-center gap-3.5 text-center">
           <div data-reveal>
             <SectionEyebrow as="p">قارن بين الباقات</SectionEyebrow>
@@ -330,7 +402,7 @@ function PlanComparison() {
           <h2
             id="compare-title"
             data-reveal
-            className="text-2xl font-bold text-frost sm:text-3xl lg:text-[40px]"
+            className="text-[28px] font-bold text-frost sm:text-3xl lg:text-[40px]"
           >
             كل ميزة… في أي باقة تجدها
           </h2>
@@ -343,134 +415,143 @@ function PlanComparison() {
           </p>
         </div>
 
-        <div data-reveal className="w-full overflow-x-auto [scrollbar-width:thin]">
-          <div className="relative mx-auto w-full sm:w-[790px] xl:w-[1241px]">
-            {/* The featured column's wash, one piece behind the table so the
-                gradient runs unbroken from the header to the buttons. It sits
-                third from the start edge: after the feature names and
-                Enterprise. */}
-            <div
-              aria-hidden
-              className="comparison-featured absolute inset-y-0 start-[57.33%] w-[21.33%] rounded-2xl sm:start-[390px] sm:w-[200px] sm:rounded-3xl xl:start-[667px] xl:w-[287px]"
-            />
-          <table className="relative w-full table-fixed border-collapse text-right">
-            <caption className="sr-only">
-              مقارنة مزايا باقات {basicName} و{growName} ومؤسسي
-            </caption>
-            <thead>
-              <tr className="border-b border-[#0a0f29]/10 dark:border-white/8">
-                <th scope="col" className={`${FEATURE_COL} h-26 align-middle`}>
-                  <span className="block text-lg font-bold text-frost">
-                    المزايا
-                  </span>
-                  <span className="block text-[11px] font-normal sm:text-sm text-prose">
-                    مقارنة تفصيلية
-                  </span>
-                </th>
-                <th scope="col" className={`${PLAN_COL} text-center`}>
-                  <span className="block text-base font-bold sm:text-[22px] text-frost">
-                    مؤسسي
-                  </span>
-                  <span className="block text-[11px] font-normal sm:text-sm text-prose">
-                    حسب الطلب
-                  </span>
-                </th>
-                <th
-                  scope="col"
-                  className={`${PLAN_COL} text-center`}
-                >
-                  <span className="flex flex-col items-center gap-1">
-                    {growPopular && (
-                      <span className="rounded-full bg-gradient-to-l from-[#00b7ff] to-[#7d26f7] px-2 py-0.5 text-[10px] sm:px-2.5 sm:text-xs font-bold text-white dark:from-[#4f60f9] dark:to-[#7569ff]">
-                        الأكثر شيوعاً
-                      </span>
-                    )}
-                    <span className="block text-base font-bold sm:text-[22px] text-white">
-                      {growName}
-                    </span>
-                    <span className="block text-[11px] font-normal sm:text-sm text-[#d5e6ff]">
-                      {formatIqd(monthly(growRow, "PLUS"))} د.ع / شهرياً
-                    </span>
-                  </span>
-                </th>
-                <th scope="col" className={`${PLAN_COL} text-center`}>
-                  <span className="block text-base font-bold sm:text-[22px] text-frost">
-                    {basicName}
-                  </span>
-                  <span className="block text-[11px] font-normal sm:text-sm text-prose">
-                    {formatIqd(monthly(basicRow, "BASIC"))} د.ع / شهرياً
-                  </span>
-                </th>
-              </tr>
-            </thead>
-
-            {groups.map((group) => (
-              <tbody key={group.title}>
-                <tr className="bg-[#04111c]/5 dark:bg-white/4">
-                  <th
-                    scope="colgroup"
-                    className={`${FEATURE_COL} h-12.5 text-sm font-bold text-prose sm:bg-[#f2f3f4]! sm:text-[15px] dark:text-ash sm:dark:bg-[#0d0b19]!`}
-                  >
-                    {group.title}
-                  </th>
-                  <td />
-                  <td />
-                  <td />
-                </tr>
-                {group.rows.map((row) => (
-                  <Fragment key={row.label}>
-                    <tr className="border-b border-[#0a0f29]/6 dark:border-white/6">
-                      <th
-                        scope="row"
-                        className={`${FEATURE_COL} h-12.5 py-2 text-[13px] font-normal leading-snug text-frost sm:text-[15px]`}
-                      >
-                        {row.label}
-                      </th>
-                      <td className="px-1 text-center sm:px-4">
-                        <span className="flex justify-center">
-                          <CellValue value={row.enterprise} />
-                        </span>
-                      </td>
-                      <td className="px-1 text-center sm:px-4">
-                        <span className="flex justify-center">
-                          <CellValue value={row.grow} onBrand />
-                        </span>
-                      </td>
-                      <td className="px-1 text-center sm:px-4">
-                        <span className="flex justify-center">
-                          <CellValue value={row.basic} />
-                        </span>
-                      </td>
-                    </tr>
-                  </Fragment>
-                ))}
-              </tbody>
+        <div data-reveal className="flex w-full flex-col gap-6">
+          {/* Phones: pick the plan to compare. */}
+          <div
+            role="tablist"
+            aria-label="الباقة"
+            className="mx-auto flex w-full max-w-[360px] rounded-full bg-slate p-1 sm:hidden dark:bg-[#131331]"
+          >
+            {(["basic", "grow", "enterprise"] as PlanKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={picked === key}
+                onClick={() => setPicked(key)}
+                className={`flex-1 rounded-full py-2 text-sm transition-colors ${
+                  picked === key
+                    ? "bg-gradient-to-l from-[#4f60f9] to-[#7569ff] font-bold text-white"
+                    : "text-eyebrow"
+                }`}
+              >
+                {plans[key].name}
+              </button>
             ))}
+          </div>
 
-            <tfoot>
-              <tr>
-                <td className={`${FEATURE_COL} h-22 text-xs text-prose sm:text-sm`}>
-                  {note}
-                </td>
-                <td className="text-center">
-                  <GhostButton onClick={() => setInstitutionOpen(true)}>
-                    اطلب عرضاً
-                  </GhostButton>
-                </td>
-                <td className="rounded-b-3xl text-center">
-                  <Link
-                    to={checkoutHref(growRow)}
-                    className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-white px-2.5 text-xs font-medium sm:h-11 sm:px-5.5 sm:text-sm text-[#4a12b8] shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-opacity hover:opacity-90 dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-white dark:shadow-[0_0_16px_rgba(52,92,232,0.6)]"
-                  >
-                    ابدأ الآن
-                  </Link>
-                </td>
-                <td className="text-center">
-                  <GhostButton to={checkoutHref(basicRow)}>ابدأ الآن</GhostButton>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+          <div className="w-full overflow-x-auto [scrollbar-width:thin]">
+            <div className="relative mx-auto w-full sm:w-[790px] xl:w-[1241px]">
+              {/* The wash, one piece behind the table so the gradient runs
+                  unbroken from the header to the buttons. Wide: Grow's
+                  column, third from the start edge after the feature names
+                  and Enterprise. Phones: the one plan column shown. */}
+              <div
+                aria-hidden
+                className="comparison-featured absolute inset-y-0 start-[58%] w-[42%] rounded-2xl sm:start-[390px] sm:w-[200px] sm:rounded-3xl xl:start-[667px] xl:w-[287px]"
+              />
+              <table className="relative w-full table-fixed border-collapse text-right">
+                <caption className="sr-only">
+                  مقارنة مزايا باقات {basicName} و{growName} ومؤسسي
+                </caption>
+                <thead>
+                  <tr className="border-b border-[#0a0f29]/10 dark:border-white/8">
+                    <th scope="col" className={`${FEATURE_COL} h-24 align-middle sm:h-26`}>
+                      <span className="block text-base font-bold text-frost sm:text-lg">
+                        المزايا
+                      </span>
+                      <span className="block text-xs font-normal text-prose sm:text-sm">
+                        مقارنة تفصيلية
+                      </span>
+                    </th>
+                    {PLAN_ORDER.map((key) => {
+                      const wash = onWash(key);
+                      return (
+                        <th
+                          key={key}
+                          scope="col"
+                          className={`${planCol(shown(key))} text-center`}
+                        >
+                          <span className="flex flex-col items-center gap-1 px-1">
+                            {key === "grow" && growPopular && (
+                              <span className="rounded-full bg-gradient-to-l from-[#00b7ff] to-[#7d26f7] px-2.5 py-0.5 text-[11px] font-bold text-white sm:text-xs dark:from-[#4f60f9] dark:to-[#7569ff]">
+                                الأكثر شيوعاً
+                              </span>
+                            )}
+                            <span
+                              className={`block text-xl font-bold sm:text-[22px] ${
+                                wash ? "text-white" : "text-frost"
+                              }`}
+                            >
+                              {plans[key].name}
+                            </span>
+                            <span
+                              className={`block text-xs font-normal sm:text-sm ${
+                                wash ? "text-[#d5e6ff]" : "text-prose"
+                              }`}
+                            >
+                              {plans[key].price}
+                            </span>
+                          </span>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+
+                {groups.map((group) => (
+                  <tbody key={group.title}>
+                    <tr className="bg-[#04111c]/5 dark:bg-white/4">
+                      <th
+                        scope="colgroup"
+                        className={`${FEATURE_COL} h-11 text-sm font-bold text-prose sm:h-12.5 sm:bg-[#f2f3f4]! sm:text-[15px] dark:text-ash sm:dark:bg-[#0d0b19]!`}
+                      >
+                        {group.title}
+                      </th>
+                      {PLAN_ORDER.map((key) => (
+                        <td key={key} className={planCol(shown(key))} />
+                      ))}
+                    </tr>
+                    {group.rows.map((row) => (
+                      <tr
+                        key={row.label}
+                        className="border-b border-[#0a0f29]/6 dark:border-white/6"
+                      >
+                        <th
+                          scope="row"
+                          className={`${FEATURE_COL} h-12.5 py-2.5 text-sm font-normal leading-snug text-frost sm:text-[15px]`}
+                        >
+                          {row.label}
+                        </th>
+                        {PLAN_ORDER.map((key) => (
+                          <td
+                            key={key}
+                            className={`${planCol(shown(key))} px-2 text-center sm:px-4`}
+                          >
+                            <span className="flex justify-center">
+                              <CellValue value={row[key]} onBrand={onWash(key)} />
+                            </span>
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+
+                <tfoot>
+                  <tr>
+                    <td className={`${FEATURE_COL} h-22 text-xs text-prose sm:text-sm`}>
+                      {note}
+                    </td>
+                    {PLAN_ORDER.map((key) => (
+                      <td key={key} className={`${planCol(shown(key))} text-center`}>
+                        {onWash(key) ? plans[key].ctaOnWash : plans[key].cta}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
         </div>
       </div>
