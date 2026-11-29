@@ -30,6 +30,42 @@ const SECTION_FOR_INDEX = NAV_ITEMS.map((item) =>
   "hash" in item ? item.hash.replace("#", "") : "",
 );
 
+/**
+ * The active nav item, per the Figma navbar: bold, a 1px underline, and a
+ * soft fade up to it. Purple on the white bar, white over the hero's brand
+ * wash, lilac in dark.
+ */
+const ACTIVE_ON_WHITE =
+  "border-[#7d26f7] text-[#7d26f7] bg-[linear-gradient(180deg,rgba(178,130,255,0)_0%,rgba(178,130,255,0.15)_100%)]";
+const ACTIVE_OVER_WASH =
+  "border-white text-white bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0.22)_100%)]";
+const ACTIVE_DARK =
+  "dark:border-[#b282ff] dark:text-white dark:bg-[linear-gradient(180deg,rgba(178,130,255,0)_0%,rgba(178,130,255,0.15)_100%)]";
+
+/**
+ * The «M» mark. Light mode on the white bar uses the Figma light logo (ink
+ * with the cyan accents); over the hero's wash and in dark the same artwork
+ * in white. Both are cropped to the glyph, 52px wide on desktop as in Figma.
+ */
+function BrandMark({ overHero, className }: { overHero: boolean; className: string }) {
+  return (
+    <>
+      <img
+        src="/images/landing/mel-mark-light.svg"
+        alt=""
+        aria-hidden
+        className={`${className} object-contain dark:hidden ${overHero ? "hidden" : ""}`}
+      />
+      <img
+        src="/images/landing/mel-mark-white.svg"
+        alt=""
+        aria-hidden
+        className={`${className} object-contain ${overHero ? "" : "hidden dark:block"}`}
+      />
+    </>
+  );
+}
+
 function navItemHref(item: NavItem): string {
   if ("to" in item) return item.to;
   return `/${item.hash}`;
@@ -207,15 +243,7 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="flex size-24 shrink-0 items-center justify-center"
           >
-            {/* Light mode: mark is white, so invert to ink; dark keeps original. */}
-            <img
-              src="/images/landing/mel-mark.svg"
-              alt=""
-              aria-hidden
-              width={52}
-              height={52}
-              className={`size-[52px] dark:brightness-100 ${overHero ? "" : "brightness-0"}`}
-            />
+            <BrandMark overHero={overHero} className="size-[52px]" />
           </Link>
 
           {NAV_ITEMS.map((item, i) => (
@@ -223,10 +251,11 @@ function LandingNavbar() {
               key={item.label}
               to={navItemHref(item)}
               onClick={handleNavigate(i, item)}
-              className={`text-nav flex h-14 w-28 items-center justify-center whitespace-nowrap py-2.5 transition-colors ${
+              aria-current={i === activeIndex ? "true" : undefined}
+              className={`text-nav flex h-14 w-28 items-center justify-center whitespace-nowrap border-b py-2.5 transition-colors ${
                 i === activeIndex
-                  ? "text-frost"
-                  : "text-frost/55 hover:text-frost"
+                  ? `font-bold! ${overHero ? ACTIVE_OVER_WASH : ACTIVE_ON_WHITE} ${ACTIVE_DARK}`
+                  : `border-transparent text-frost ${overHero ? "hover:text-white/75" : "hover:text-[#7d26f7]"} dark:hover:text-[#b282ff]`
               }`}
             >
               {item.label}
@@ -255,14 +284,7 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="shrink-0"
           >
-            <img
-              src="/images/landing/mel-mark.svg"
-              alt=""
-              aria-hidden
-              width={36}
-              height={36}
-              className={`size-9 dark:brightness-100 ${overHero ? "" : "brightness-0"}`}
-            />
+            <BrandMark overHero={overHero} className="h-7 w-auto" />
           </Link>
         </div>
       </div>
