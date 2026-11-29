@@ -675,3 +675,52 @@ html:not(.dark) .on-brand .composer-chip:hover {
   background-image: linear-gradient(180deg, rgba(70, 59, 191, 0.42), rgba(70, 59, 191, 0.18));
   box-shadow: inset 0 0 0 1px rgba(124, 116, 230, 0.35);
 }
+
+/* Web builder mockup: the visitor's cursor picks up the «العروض» section,
+   drags it down into place and drops it, then the loop starts again. The
+   offsets are in `em` because the mockup is sized against 1/744 of its
+   width. Off when the visitor asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .builder-drag {
+    animation: builder-drag 7s cubic-bezier(0.55, 0, 0.3, 1) infinite;
+  }
+  .builder-drag-card {
+    animation: builder-drag-card 7s ease-in-out infinite;
+  }
+  .builder-drag-cursor {
+    animation: builder-drag-cursor 7s ease-in-out infinite;
+  }
+  .builder-float {
+    animation: builder-float 5s ease-in-out infinite;
+  }
+}
+
+@keyframes builder-drag {
+  0%, 12% { transform: translate(-90em, -150em); opacity: 0; }
+  16%     { transform: translate(-90em, -150em); opacity: 1; }
+  24%     { transform: translate(-90em, -150em); }
+  58%, 86% { transform: translate(0, 0); opacity: 1; }
+  94%, 100% { transform: translate(0, 0); opacity: 0; }
+}
+
+/* Flat until picked up, tilted and lifted while it travels, flat again once
+   it lands. The card carries the design's -3deg tilt as `rotate`, so "flat"
+   here undoes it and "lifted" leaves it. */
+@keyframes builder-drag-card {
+  0%, 20% { transform: rotate(3deg) scale(1); }
+  26%, 54% { transform: rotate(0deg) scale(1.06); }
+  62%, 100% { transform: rotate(3deg) scale(1); }
+}
+
+/* A press on pick-up and a release on drop. */
+@keyframes builder-drag-cursor {
+  0%, 18% { transform: scale(1); }
+  21%     { transform: scale(0.86); }
+  24%, 58% { transform: scale(0.94); }
+  62%, 100% { transform: scale(1); }
+}
+
+@keyframes builder-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8em; }
+}
