@@ -675,3 +675,199 @@ html:not(.dark) .on-brand .composer-chip:hover {
   background-image: linear-gradient(180deg, rgba(70, 59, 191, 0.42), rgba(70, 59, 191, 0.18));
   box-shadow: inset 0 0 0 1px rgba(124, 116, 230, 0.35);
 }
+
+/* Web builder mockup: an 12s story told by the visitor's cursor over the
+   editor screenshot.
+     1. Add a section: drag «العروض» down and drop it; an offers strip
+        appears in the store.
+     2. Edit text: click the hero title, a text toolbar opens and the title
+        is retyped to «عروض الأسبوع».
+     3. Change colours: tap the blue, green and red palettes; the store's
+        brand colour follows (a hue-rotate backdrop filter over the banner,
+        cart, logo, primary swatch and the new strip).
+   Then everything resets. Offsets are in `em` (1/744 of the mockup). Off
+   under reduced motion, where the static design shows. */
+@media (prefers-reduced-motion: no-preference) {
+  .builder-cursor { animation: builder-cursor 12s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-cursor-press { animation: builder-cursor-press 12s ease-in-out infinite; }
+  .builder-chip { animation: builder-chip 12s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-slot { animation: builder-slot 12s ease-in-out infinite; }
+  .builder-section { animation: builder-section 12s ease-out infinite; }
+  .builder-edit { animation: builder-edit 12s ease-in-out infinite; }
+  .builder-title { animation: builder-title 12s ease-in-out infinite; }
+  .builder-title-type { animation: builder-title-type 12s steps(12, end) infinite; }
+  .builder-hue { animation: builder-hue 12s ease-in-out infinite; }
+  .builder-ring { animation: builder-ring 12s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-float { animation: builder-float 5s ease-in-out infinite; }
+}
+
+/* The static (reduced-motion) frame hides everything the story adds. */
+.builder-slot,
+.builder-section,
+.builder-edit,
+.builder-title {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .builder-ring { opacity: 0; }
+}
+
+@keyframes builder-cursor {
+  0%, 5%   { transform: translate(0, 0); }
+  16%, 19% { transform: translate(-40em, 70em); }
+  30%, 38% { transform: translate(120em, -144em); }
+  44%, 54% { transform: translate(150em, -118em); }
+  60%, 63% { transform: translate(295em, -98em); }
+  70%, 73% { transform: translate(320em, -98em); }
+  80%, 83% { transform: translate(270em, -98em); }
+  92%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes builder-cursor-press {
+  0%, 4.5%, 17%, 36.5%, 38%, 61%, 62.5%, 71%, 72.5%, 81%, 82.5%, 100% { transform: scale(1); }
+  5.5%, 16% { transform: scale(0.9); }
+  37%, 61.5%, 71.5%, 81.5% { transform: scale(0.82); }
+}
+
+@keyframes builder-chip {
+  0%, 5%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  7%       { transform: translate(-4em, 8em) scale(1.05); opacity: 1; }
+  16%      { transform: translate(-40em, 70em) scale(1.05); opacity: 1; }
+  18%      { transform: translate(-40em, 70em) scale(0.9); opacity: 0; }
+  19%, 94% { transform: translate(0, 0) scale(1); opacity: 0; }
+  98%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes builder-slot {
+  0%, 8%   { opacity: 0; }
+  10%, 16% { opacity: 1; }
+  18%, 100% { opacity: 0; }
+}
+
+@keyframes builder-section {
+  0%, 16.5% { opacity: 0; transform: scaleY(0.5); }
+  19.5%, 90% { opacity: 1; transform: scaleY(1); }
+  94%, 100% { opacity: 0; transform: scaleY(1); }
+}
+
+@keyframes builder-edit {
+  0%, 37%  { opacity: 0; }
+  38.5%, 55% { opacity: 1; }
+  57%, 100% { opacity: 0; }
+}
+
+@keyframes builder-title {
+  0%, 40%  { opacity: 0; }
+  41%, 90% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+/* RTL typing: reveal from the right edge leftwards. */
+@keyframes builder-title-type {
+  0%, 42%  { clip-path: inset(-60% 0 -60% 100%); }
+  52%, 100% { clip-path: inset(-60% 0 -60% 0); }
+}
+
+@keyframes builder-hue {
+  0%, 61.5% { backdrop-filter: hue-rotate(0deg); }
+  63%, 71.5% { backdrop-filter: hue-rotate(-140deg); }
+  73%, 81.5% { backdrop-filter: hue-rotate(-215deg); }
+  83%, 100% { backdrop-filter: hue-rotate(-360deg); }
+}
+
+/* The "selected" ring follows each palette tap. */
+@keyframes builder-ring {
+  0%, 61.5% { transform: translateX(0); }
+  62.5%, 71.5% { transform: translateX(25em); }
+  72.5%, 81.5% { transform: translateX(50em); }
+  82.5%, 100% { transform: translateX(0); }
+}
+
+@keyframes builder-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -8em; }
+}
+
+/* Platform visual: the three stat cards bob gently, out of step (each card
+   sets a negative delay), and a step's check pops in when it completes. The
+   cards keep their tilt because the float uses `translate`, not `transform`.
+   Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-float {
+    animation: pv-float 4.8s ease-in-out infinite;
+  }
+  .pv-pop {
+    animation: pv-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+}
+
+@keyframes pv-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -9em; }
+}
+
+@keyframes pv-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Light dashboard charts in the platform visual: they draw in when the
+   visual scrolls into view, hold, fade and draw again every 9s. */
+.ld-line {
+  stroke-dasharray: 1 2;
+}
+.ld-ring {
+  stroke-dasharray: 0.746 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] .ld-line,
+  [data-live] .ld-ring {
+    animation: ld-draw 9s cubic-bezier(0.55, 0, 0.25, 1) infinite both;
+  }
+  [data-live] .ld-area,
+  [data-live] .ld-late {
+    animation: ld-fade 9s ease-out infinite both;
+  }
+  [data-live] .ld-late {
+    animation-delay: 1.2s;
+  }
+  [data-live] .ld-bar {
+    transform-origin: bottom;
+    animation: ld-grow-y 9s cubic-bezier(0.3, 1.4, 0.5, 1) infinite both;
+  }
+  [data-live] .ld-grow-x {
+    animation: ld-grow-x 9s cubic-bezier(0.3, 1, 0.4, 1) infinite both;
+  }
+  [data-live] .ld-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ld-dot 9s ease-out 0.4s infinite both;
+  }
+}
+@keyframes ld-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  18% { stroke-dashoffset: 0; }
+  93% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes ld-fade {
+  0%, 6% { opacity: 0; }
+  20%, 93% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes ld-grow-y {
+  0% { transform: scaleY(0); opacity: 1; }
+  12%, 93% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes ld-grow-x {
+  0% { transform: scaleX(0); opacity: 1; }
+  14%, 93% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes ld-dot {
+  0%, 16% { transform: scale(0); }
+  21% { transform: scale(1.35); }
+  25%, 93% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
