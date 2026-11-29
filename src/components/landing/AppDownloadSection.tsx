@@ -127,7 +127,7 @@ function AppDownloadSection() {
           <picture className="dark:hidden">
             <source
               type="image/webp"
-              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 840w"
+              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w"
               sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
             />
             <img
