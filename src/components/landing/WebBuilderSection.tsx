@@ -26,6 +26,7 @@ const BRAND_SPOTS = [
   { left: 46, top: 152, width: 50, height: 19, radius: 5 }, // cart button
   { left: 491, top: 152, width: 18, height: 18, radius: 4 }, // store logo
   { left: 705, top: 159, width: 17, height: 16, radius: 3 }, // primary colour
+  { left: 47, top: 404, width: 461, height: 54, radius: 10 }, // added offers strip
 ];
 
 /**
@@ -69,9 +70,50 @@ function EditorMockup() {
           className="absolute inset-x-0 top-[6.49%] hidden h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)] dark:block"
         />
 
-        {/* The store's brand colour, re-tinted as the cursor taps each
-            palette (see `.builder-hue`): banner, cart, logo, and the
-            primary colour swatch in the side panel. */}
+        {/* 2. The hero title, retyped. Painted in the banner's own red so it
+            covers the old title, and placed before the colour spots so it
+            is re-tinted with the banner. */}
+        <div
+          className="builder-title pointer-events-none absolute flex items-center justify-start overflow-hidden rounded-[4em] bg-[linear-gradient(90deg,#ea4844,#e52c46)] ps-[8em]"
+          style={{
+            left: "352em",
+            top: "213em",
+            width: "146em",
+            height: "28em",
+          }}
+        >
+          <span
+            className="builder-title-type font-bold whitespace-nowrap text-white"
+            style={{ fontSize: "19em", lineHeight: 1 }}
+          >
+            عروض الأسبوع
+          </span>
+        </div>
+
+        {/* 1. The section the drag adds: an offers strip where the brands
+            row was. */}
+        <div
+          className="builder-section pointer-events-none absolute flex origin-top items-center justify-between rounded-[10em] bg-[linear-gradient(90deg,#ff7a3d,#e8304a)] px-[16em]"
+          style={{ left: "47em", top: "404em", width: "461em", height: "54em" }}
+        >
+          <span className="rounded-[7em] bg-white px-[12em] py-[5em] font-bold text-[#e8304a]">
+            <span style={{ fontSize: "11em" }}>تسوّق العروض</span>
+          </span>
+          <span className="flex flex-col items-end text-white">
+            <span
+              className="font-bold"
+              style={{ fontSize: "15em", lineHeight: 1.3 }}
+            >
+              عروض الأسبوع
+            </span>
+            <span style={{ fontSize: "10em", lineHeight: 1.3 }}>
+              خصم 20٪ على الفواكه والخضار
+            </span>
+          </span>
+        </div>
+
+        {/* 3. The store's brand colour, re-tinted as the cursor taps each
+            palette (see `.builder-hue`). */}
         {BRAND_SPOTS.map(({ left, top, width, height, radius }) => (
           <div
             key={`${left}-${top}`}
@@ -96,16 +138,50 @@ function EditorMockup() {
           }}
         />
 
-        {/* The «العروض» section, picked up, as the design draws it. */}
+        {/* Where the dragged section will land. */}
         <div
-          className="absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
+          className="builder-slot pointer-events-none absolute rounded-[10em] border-[1.4em] border-dashed border-[#00a6e8] bg-[#33c5ff]/12"
+          style={{ left: "47em", top: "404em", width: "461em", height: "54em" }}
+        />
+
+        {/* The text being edited: a selection frame and a small toolbar. */}
+        <div className="builder-edit pointer-events-none absolute inset-0">
+          <div
+            className="absolute rounded-[5em] border-[1.4em] border-dashed border-[#33c5ff]"
+            style={{
+              left: "349em",
+              top: "210em",
+              width: "152em",
+              height: "34em",
+            }}
+          />
+          <div
+            className="absolute flex items-center gap-[10em] rounded-[8em] bg-[#0a0e27] px-[10em] py-[5em] text-white shadow-[0_8em_18em_rgba(3,3,20,0.35)]"
+            style={{ left: "405em", top: "180em" }}
+            dir="ltr"
+          >
+            <span className="font-black" style={{ fontSize: "11em" }}>
+              B
+            </span>
+            <span className="italic" style={{ fontSize: "11em" }}>
+              I
+            </span>
+            <span className="h-[12em] w-[1em] bg-white/25" />
+            <span style={{ fontSize: "10em" }}>24</span>
+            <span className="size-[10em] rounded-full bg-white ring-[1.5em] ring-[#33c5ff]" />
+          </div>
+        </div>
+
+        {/* The «العروض» section the cursor picks up and drags. */}
+        <div
+          className="builder-chip absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
           style={{ left: "302em", top: "335em" }}
         >
           <Percent size="18em" className="text-[#00a6e8] dark:text-[#33c5ff]" />
           <span style={{ fontSize: "14em" }}>قسم «العروض»</span>
         </div>
 
-        {/* The visitor's cursor: from the section to the palettes and back. */}
+        {/* The visitor's cursor. */}
         <div
           className="builder-cursor absolute"
           style={{ left: "320em", top: "372em" }}

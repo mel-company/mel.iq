@@ -676,60 +676,111 @@ html:not(.dark) .on-brand .composer-chip:hover {
   box-shadow: inset 0 0 0 1px rgba(124, 116, 230, 0.35);
 }
 
-/* Web builder mockup: the visitor's cursor taps a palette in the editor's
-   side panel and the store's brand colour (banner, cart, logo, primary
-   swatch) turns to it: purple, blue, green, then back to red. The colour is
-   a hue-rotate backdrop filter over those spots of the screenshot, so the
-   image itself never changes. Offsets are in `em` (1/744 of the mockup).
-   Off under reduced motion, where the static design shows. */
+/* Web builder mockup: an 18s story told by the visitor's cursor over the
+   editor screenshot.
+     1. Add a section: drag «العروض» down and drop it; an offers strip
+        appears in the store.
+     2. Edit text: click the hero title, a text toolbar opens and the title
+        is retyped to «عروض الأسبوع».
+     3. Change colours: tap the blue, green and red palettes; the store's
+        brand colour follows (a hue-rotate backdrop filter over the banner,
+        cart, logo, primary swatch and the new strip).
+   Then everything resets. Offsets are in `em` (1/744 of the mockup). Off
+   under reduced motion, where the static design shows. */
 @media (prefers-reduced-motion: no-preference) {
-  .builder-hue {
-    animation: builder-hue 10s ease-in-out infinite;
-  }
-  .builder-cursor {
-    animation: builder-cursor 10s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  }
-  .builder-cursor-press {
-    animation: builder-cursor-press 10s ease-in-out infinite;
-  }
-  .builder-ring {
-    animation: builder-ring 10s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  }
-  .builder-float {
-    animation: builder-float 5s ease-in-out infinite;
-  }
+  .builder-cursor { animation: builder-cursor 18s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-cursor-press { animation: builder-cursor-press 18s ease-in-out infinite; }
+  .builder-chip { animation: builder-chip 18s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-slot { animation: builder-slot 18s ease-in-out infinite; }
+  .builder-section { animation: builder-section 18s ease-out infinite; }
+  .builder-edit { animation: builder-edit 18s ease-in-out infinite; }
+  .builder-title { animation: builder-title 18s ease-in-out infinite; }
+  .builder-title-type { animation: builder-title-type 18s steps(12, end) infinite; }
+  .builder-hue { animation: builder-hue 18s ease-in-out infinite; }
+  .builder-ring { animation: builder-ring 18s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-float { animation: builder-float 5s ease-in-out infinite; }
 }
 
-@keyframes builder-hue {
-  0%, 17% { backdrop-filter: hue-rotate(0deg); }
-  20%, 31% { backdrop-filter: hue-rotate(-100deg); }
-  34%, 45% { backdrop-filter: hue-rotate(-140deg); }
-  48%, 59% { backdrop-filter: hue-rotate(-215deg); }
-  62%, 100% { backdrop-filter: hue-rotate(-360deg); }
+/* The static (reduced-motion) frame hides everything the story adds. */
+.builder-slot,
+.builder-section,
+.builder-edit,
+.builder-title {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .builder-ring { opacity: 0; }
 }
 
-/* Tip of the cursor onto each swatch: purple, blue, green, red. */
 @keyframes builder-cursor {
-  0%, 6% { transform: translate(0, 0); }
-  16%, 20% { transform: translate(345em, -98em); }
-  30%, 34% { transform: translate(295em, -98em); }
-  44%, 48% { transform: translate(320em, -98em); }
-  58%, 62% { transform: translate(270em, -98em); }
-  76%, 100% { transform: translate(0, 0); }
+  0%, 5%   { transform: translate(0, 0); }
+  16%, 19% { transform: translate(-40em, 70em); }
+  30%, 38% { transform: translate(120em, -144em); }
+  44%, 54% { transform: translate(150em, -118em); }
+  60%, 63% { transform: translate(295em, -98em); }
+  70%, 73% { transform: translate(320em, -98em); }
+  80%, 83% { transform: translate(270em, -98em); }
+  92%, 100% { transform: translate(0, 0); }
 }
 
 @keyframes builder-cursor-press {
-  0%, 16%, 18.5%, 30%, 32.5%, 44%, 46.5%, 58%, 60.5%, 100% { transform: scale(1); }
-  17%, 31%, 45%, 59% { transform: scale(0.82); }
+  0%, 4.5%, 17%, 36.5%, 38%, 61%, 62.5%, 71%, 72.5%, 81%, 82.5%, 100% { transform: scale(1); }
+  5.5%, 16% { transform: scale(0.9); }
+  37%, 61.5%, 71.5%, 81.5% { transform: scale(0.82); }
 }
 
-/* The "selected" ring follows each tap. */
+@keyframes builder-chip {
+  0%, 5%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  7%       { transform: translate(-4em, 8em) scale(1.05); opacity: 1; }
+  16%      { transform: translate(-40em, 70em) scale(1.05); opacity: 1; }
+  18%      { transform: translate(-40em, 70em) scale(0.9); opacity: 0; }
+  19%, 94% { transform: translate(0, 0) scale(1); opacity: 0; }
+  98%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes builder-slot {
+  0%, 8%   { opacity: 0; }
+  10%, 16% { opacity: 1; }
+  18%, 100% { opacity: 0; }
+}
+
+@keyframes builder-section {
+  0%, 16.5% { opacity: 0; transform: scaleY(0.5); }
+  19.5%, 90% { opacity: 1; transform: scaleY(1); }
+  94%, 100% { opacity: 0; transform: scaleY(1); }
+}
+
+@keyframes builder-edit {
+  0%, 37%  { opacity: 0; }
+  38.5%, 55% { opacity: 1; }
+  57%, 100% { opacity: 0; }
+}
+
+@keyframes builder-title {
+  0%, 40%  { opacity: 0; }
+  41%, 90% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+/* RTL typing: reveal from the right edge leftwards. */
+@keyframes builder-title-type {
+  0%, 42%  { clip-path: inset(0 0 0 100%); }
+  52%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes builder-hue {
+  0%, 61.5% { backdrop-filter: hue-rotate(0deg); }
+  63%, 71.5% { backdrop-filter: hue-rotate(-140deg); }
+  73%, 81.5% { backdrop-filter: hue-rotate(-215deg); }
+  83%, 100% { backdrop-filter: hue-rotate(-360deg); }
+}
+
+/* The "selected" ring follows each palette tap. */
 @keyframes builder-ring {
-  0%, 17% { transform: translateX(0); }
-  18%, 31% { transform: translateX(75em); }
-  32%, 45% { transform: translateX(25em); }
-  46%, 59% { transform: translateX(50em); }
-  60%, 100% { transform: translateX(0); }
+  0%, 61.5% { transform: translateX(0); }
+  62.5%, 71.5% { transform: translateX(25em); }
+  72.5%, 81.5% { transform: translateX(50em); }
+  82.5%, 100% { transform: translateX(0); }
 }
 
 @keyframes builder-float {
