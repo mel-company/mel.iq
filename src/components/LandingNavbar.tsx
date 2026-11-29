@@ -47,22 +47,24 @@ const ACTIVE_DARK =
  * with the cyan accents); over the hero's wash and in dark the same artwork
  * in white. Both are cropped to the glyph: 40px on desktop (Figma has 52, which Ali found too big).
  */
+// Both marks stay mounted and cross-fade, so switching between the white and
+// the coloured mark (menu closing, page scrolling off the hero) never flashes.
 function BrandMark({ overHero, className }: { overHero: boolean; className: string }) {
   return (
-    <>
+    <span className="relative inline-grid">
       <img
         src="/images/landing/mel-mark-light.svg"
         alt=""
         aria-hidden
-        className={`${className} object-contain dark:hidden ${overHero ? "hidden" : ""}`}
+        className={`${className} col-start-1 row-start-1 object-contain transition-opacity duration-300 dark:opacity-0 ${overHero ? "opacity-0" : "opacity-100"}`}
       />
       <img
         src="/images/landing/mel-mark-white.svg"
         alt=""
         aria-hidden
-        className={`${className} object-contain ${overHero ? "" : "hidden dark:block"}`}
+        className={`${className} col-start-1 row-start-1 object-contain transition-opacity duration-300 dark:opacity-100 ${overHero ? "opacity-100" : "opacity-0"}`}
       />
-    </>
+    </span>
   );
 }
 
@@ -334,7 +336,7 @@ function LandingNavbar() {
             aria-label="ميل — الصفحة الرئيسية"
             className="shrink-0"
           >
-            <BrandMark overHero={overHero || menuShown} className="h-6 w-auto" />
+            <BrandMark overHero={overHero || mobileOpen} className="h-6 w-auto" />
           </Link>
         </div>
       </div>
