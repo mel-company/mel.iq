@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { TERMS_PAGE } from "../seo/pages";
 
 type Lang = "ar" | "en";
 
@@ -260,8 +261,8 @@ function TermsOfUse() {
 
   useEffect(() => {
     document.title = isAr
-      ? "شروط الاستخدام | MEL"
-      : "Terms of Use | MEL";
+      ? TERMS_PAGE.title
+      : "Terms of Use | Mel IQ";
   }, [isAr]);
 
   return (

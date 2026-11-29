@@ -24,6 +24,10 @@
       "destination": "/agent/home.md"
     },
     {
+      "source": "/:page(pricing|guides|contact|privacy-policy|terms-of-use|ecommerce-iraq|create-online-store|ecommerce-platform|store-management|pos-iraq|inventory-management|online-payment-iraq|zain-cash|qi-payment|mobile-commerce|ai-ecommerce)",
+      "destination": "/seo-pages/:page.html"
+    },
+    {
       "source": "/((?!\\.well-known|assets/|api|agent|docs|auth\\.md|llms\\.txt|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
