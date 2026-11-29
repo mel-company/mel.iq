@@ -211,7 +211,7 @@ function EditorMockup() {
         {/* «متجرك منشور الآن»: the store going live, off the window's corner. */}
         <div
           className="builder-float absolute flex rotate-5 items-center gap-[12em] rounded-[20em] bg-white py-[14em] ps-[14em] pe-[18em] shadow-[0_16em_32em_rgba(40,50,110,0.18)] dark:border-[1em] dark:border-[#00dfa8]/50 dark:bg-[#1a1f45]/96 dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
-          style={{ left: "-30em", top: "496em" }}
+          style={{ left: "14em", top: "496em" }}
         >
           <span className="flex size-[44em] shrink-0 items-center justify-center rounded-[14em] bg-[#00b88a]/12 text-[#00a07a] dark:bg-[#00dfa8]/15 dark:text-[#00dfa8]">
             <Globe02 size="22em" />
