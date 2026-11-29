@@ -16,7 +16,7 @@
 
 ## Product
 
-- Pricing: https://www.mel.iq/#pricing
+- Pricing: https://www.mel.iq/pricing
 - Checkout: https://www.mel.iq/checkout
 - Contact: https://www.mel.iq/#contact
 - Android app: https://play.google.com/store/apps/details?id=com.almashreq.mel

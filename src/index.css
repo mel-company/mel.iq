@@ -658,3 +658,20 @@ html:not(.dark) .on-brand .composer-chip:hover {
   background-color: rgba(255, 255, 255, 0.22);
   border-color: transparent;
 }
+
+/* The /pricing comparison table's featured column. Light: the Figma brand
+ * wash (indigo -> blue) with a cyan bloom at the top and a violet one at the
+ * foot, under a soft shade at the header. Dark: a quiet indigo lane. The
+ * blooms are radial gradients, not blur. */
+.comparison-featured {
+  background-image:
+    linear-gradient(180deg, rgba(6, 2, 25, 0.35) 0%, rgba(6, 2, 25, 0) 40%),
+    radial-gradient(50% 50% at 85% -10%, rgba(0, 183, 255, 0.45), rgba(0, 183, 255, 0)),
+    radial-gradient(55% 55% at -22% 78%, rgba(125, 38, 247, 0.6), rgba(125, 38, 247, 0)),
+    linear-gradient(97deg, #4a12b8 11%, #3b3fd6 48%, #0a8bd4 85%);
+}
+
+.dark .comparison-featured {
+  background-image: linear-gradient(180deg, rgba(70, 59, 191, 0.42), rgba(70, 59, 191, 0.18));
+  box-shadow: inset 0 0 0 1px rgba(124, 116, 230, 0.35);
+}

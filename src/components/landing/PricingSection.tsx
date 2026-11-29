@@ -54,7 +54,7 @@ const PERIODS: {
  * leaves out. A row from `GET /plan` overrides every number here, so a price
  * or cap edited in the owner dashboard reaches the card.
  */
-const CATALOGUE = {
+export const CATALOGUE = {
   BASIC: {
     monthly: 19_000,
     quarterlyPercent: 10,
@@ -69,7 +69,7 @@ const CATALOGUE = {
   },
 } as const;
 
-const formatIqd = (amount: number) => amount.toLocaleString("en-IQ");
+export const formatIqd = (amount: number) => amount.toLocaleString("en-IQ");
 
 function monthsLabel(n: number) {
   if (n === 1) return "شهر";
@@ -78,7 +78,7 @@ function monthsLabel(n: number) {
   return `${n} شهراً`;
 }
 
-function readIntro(row: any, fallback: IntroOffer): IntroOffer {
+export function readIntro(row: any, fallback: IntroOffer): IntroOffer {
   const intro = row?.pricing?.monthly?.intro;
   if (!intro || typeof intro !== "object") return fallback;
   return {
@@ -90,7 +90,7 @@ function readIntro(row: any, fallback: IntroOffer): IntroOffer {
   };
 }
 
-const capLine = (
+export const capLine = (
   limit: unknown,
   fallback: number | null,
   capped: (n: number) => string,
@@ -413,16 +413,12 @@ function PlanCard({
 }
 
 /**
- * Landing pricing: Basic and Grow, the two plans on sale, with Enterprise
- * beside them, and a monthly / 3 months / yearly switch. `GET /plan` supplies
- * each plan's id (so checkout opens with it preselected), price, offer and
- * caps; the catalogue above stands in for a row that is not there.
+ * The Basic and Grow rows from `GET /plan` (undefined until they load, or
+ * when the database has no enabled row for that code). The pricing cards and
+ * the /pricing comparison table both read them, so the two never disagree.
  */
-function PricingSection() {
+export function usePlanRows(): { basicRow: any; growRow: any } {
   const { data } = useFetchAllPlans();
-  const [period, setPeriod] = useState<Period>("MONTHLY");
-  const [institutionOpen, setInstitutionOpen] = useState(false);
-
   const raw = Array.isArray(data)
     ? data
     : (data as any)?.data || (data as any)?.plans || [];
@@ -434,8 +430,19 @@ function PricingSection() {
             String(plan?.code || "").toUpperCase() === code,
         )
       : undefined;
-  const basicRow = rowFor("BASIC");
-  const growRow = rowFor("PLUS");
+  return { basicRow: rowFor("BASIC"), growRow: rowFor("PLUS") };
+}
+
+/**
+ * Landing pricing: Basic and Grow, the two plans on sale, with Enterprise
+ * beside them, and a monthly / 3 months / yearly switch. `GET /plan` supplies
+ * each plan's id (so checkout opens with it preselected), price, offer and
+ * caps; the catalogue above stands in for a row that is not there.
+ */
+function PricingSection() {
+  const { basicRow, growRow } = usePlanRows();
+  const [period, setPeriod] = useState<Period>("MONTHLY");
+  const [institutionOpen, setInstitutionOpen] = useState(false);
 
   const checkoutHref = (row: any) =>
     row
@@ -517,8 +524,8 @@ function PricingSection() {
             className="text-prose-lg max-w-[1181px] text-center"
             style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
           >
-            اختر الباقة التي تناسب متجرك، ووفّر أكثر عند الاشتراك لـ 3 أشهر أو
-            لسنة كاملة.
+            ابدأ اليوم بدون بطاقة دفع، وغيّر باقتك أو ألغِها في أي وقت. ووفّر
+            أكثر عند الاشتراك لـ 3 أشهر أو لسنة كاملة.
           </p>
           <div
             role="tablist"

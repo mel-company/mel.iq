@@ -18,6 +18,7 @@ import RouteErrorBoundary from "./components/RouteErrorBoundary";
 const DevProgressPreview = lazy(() => import("./pages/__DevProgressPreview"));
 const DevManagePreview = lazy(() => import("./pages/__DevManagePreview"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Pricing = lazy(() => import("./pages/Pricing"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const CheckoutPaymentReturn = lazy(() => import("./pages/CheckoutPaymentReturn"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
@@ -137,11 +138,23 @@ function App() {
             element={<DevManagePreview />}
           />
 
-          {/* Marketing: only `/` and `/contact`. Old /about + /pricing
-              redirect into landing sections so bookmarks still work. */}
+          {/* Marketing: `/`, `/pricing` and `/contact`. Old /about redirects
+              into its landing section so bookmarks still work. */}
           <Route path="/" element={<Landing />} />
           <Route path="/about" element={<Navigate to="/#about" replace />} />
-          <Route path="/pricing" element={<Navigate to="/#pricing" replace />} />
+          <Route
+            path="/pricing"
+            element={
+              <MarketingShell>
+                <SeoHead
+                  title="الباقات والأسعار | ميل IQ"
+                  description="قارن باقات ميل لإنشاء متجرك الإلكتروني في العراق: الأسعار بالدينار، حدود كل باقة، ومزايا الذكاء الاصطناعي والشحن والدفع."
+                  path="/pricing"
+                />
+                <Pricing />
+              </MarketingShell>
+            }
+          />
           <Route
             path="/contact"
             element={
