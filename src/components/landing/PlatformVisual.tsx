@@ -99,7 +99,7 @@ function PlatformVisual() {
 
         {/* Browser window with the dashboard. */}
         <div
-          className="absolute flex flex-col overflow-hidden rounded-[18.2em] border-[1.4em] border-white/70 bg-[#f4f5fb] shadow-[0_27em_55em_rgba(20,20,80,0.3)] dark:border-[#33c5ff]/70 dark:bg-[#12183b] dark:shadow-[0_27em_55em_rgba(5,5,26,0.6)]"
+          className="absolute flex flex-col overflow-hidden rounded-[18.2em] border-[1.4em] border-white bg-[#eef1f8] shadow-[0_27em_55em_rgba(20,20,80,0.3)] dark:border-[#33c5ff]/70 dark:bg-[#12183b] dark:shadow-[0_27em_55em_rgba(5,5,26,0.6)]"
           style={{ left: "9em", top: "108em", width: "653em", height: "438em" }}
         >
           <div className="flex h-[36.5em] shrink-0 items-center gap-[11em] bg-white px-[12.8em] dark:bg-[#0a0e27]" dir="ltr">
@@ -113,7 +113,7 @@ function PlatformVisual() {
             </span>
             <span className="w-[38.3em]" />
           </div>
-          <div className="relative flex-1 overflow-hidden bg-[#f4f5fb] dark:bg-[#0a0e27]">
+          <div className="relative flex-1 overflow-hidden bg-[#eef1f8] dark:bg-[#0a0e27]">
             <img
               src={`${ASSETS}/dashboard-light-1300.webp`}
               srcSet={`${ASSETS}/dashboard-light-650.webp 650w, ${ASSETS}/dashboard-light-1300.webp 1300w`}
