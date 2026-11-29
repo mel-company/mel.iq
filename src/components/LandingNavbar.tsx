@@ -71,7 +71,12 @@ function navItemHref(item: NavItem): string {
   return `/${item.hash}`;
 }
 
-function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
+function AuthActions({ onNavigate, inMenu = false }: { onNavigate?: () => void; inMenu?: boolean }) {
+  // On the phone menu's brand panel the hairline outline disappears, so the
+  // outlined buttons get a white edge and a soft white fill there.
+  const outline = inMenu
+    ? "border-white/30 bg-white/10 text-white hover:bg-white/15"
+    : "border-hairline text-frost hover:bg-glass";
   const { user, loading } = useAuth();
   const storefrontUrl = useStorefrontUrl();
   const { hasStore, loading: storesLoading } = useHasStore();
@@ -89,7 +94,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={onNavigate}
-            className="flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border border-hairline px-4 text-base text-frost transition-colors hover:bg-glass sm:w-[187px]"
+            className={`flex h-15 w-full items-center justify-center gap-2 rounded-[18px] border ${outline} px-4 text-base transition-colors sm:w-[187px]`}
           >
             <ExternalLink size={16} />
             زيارة متجري
@@ -134,7 +139,7 @@ function AuthActions({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         to="/login"
         onClick={onNavigate}
-        className="flex h-15 w-full items-center justify-center rounded-[18px] border border-hairline px-4 text-base text-frost transition-colors hover:bg-glass sm:w-[187px]"
+        className={`flex h-15 w-full items-center justify-center rounded-[18px] border ${outline} px-4 text-base transition-colors sm:w-[187px]`}
       >
         تسجيل الدخول
       </Link>
@@ -383,7 +388,7 @@ function LandingNavbar() {
           className="mobile-menu-item relative mt-6 flex flex-col gap-3"
           style={{ "--i": NAV_ITEMS.length } as React.CSSProperties}
         >
-          <AuthActions onNavigate={() => setMobileOpen(false)} />
+          <AuthActions inMenu onNavigate={() => setMobileOpen(false)} />
         </div>
         </div>
       </div>
