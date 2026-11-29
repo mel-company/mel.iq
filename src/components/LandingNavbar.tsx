@@ -18,16 +18,20 @@ import SiteFooter from "./landing/SiteFooter";
 const NAV_ITEMS = [
   { label: "من نحن", hash: "#about" },
   { label: "الميزات", hash: "#features" },
-  { label: "الباقات", to: "/pricing" },
   { label: "التطبيق", hash: "#download" },
+  { label: "الباقات", to: "/pricing" },
   { label: "تواصل معنا", to: "/contact" },
 ] as const;
 
 type NavItem = (typeof NAV_ITEMS)[number];
 
-/** Section ids watched for the active-nav indicator (hash items only). */
+/**
+ * The landing section each item lights up for while it is on screen. Route
+ * items (/pricing, /contact) still link to their own pages, but the landing
+ * page has a section of the same name, so they highlight over it too.
+ */
 const SECTION_FOR_INDEX = NAV_ITEMS.map((item) =>
-  "hash" in item ? item.hash.replace("#", "") : "",
+  "hash" in item ? item.hash.replace("#", "") : item.to.replace("/", ""),
 );
 
 /**
@@ -207,26 +211,32 @@ function LandingNavbar() {
       return;
     }
 
-    const visible = new Set<number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const index = SECTION_FOR_INDEX.indexOf(entry.target.id);
-          if (index < 0) return;
-          if (entry.isIntersecting) visible.add(index);
-          else visible.delete(index);
-        });
-        setActiveIndex(visible.size === 0 ? 0 : Math.min(...visible));
-      },
-      { rootMargin: "-40% 0px -45% 0px", threshold: 0 },
-    );
-
-    SECTION_FOR_INDEX.forEach((id) => {
-      const el = id && document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
+    // The sections below the hero are lazy-loaded, so they are not in the
+    // page yet when this runs; look them up on every scroll instead of
+    // observing them once. The active item is the last section whose top has
+    // passed 40% of the screen.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let active = 0;
+      SECTION_FOR_INDEX.forEach((id, index) => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) active = index;
+      });
+      setActiveIndex(active);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [location.pathname]);
 
   const handleNavigate = (index: number, item: NavItem) => (
