@@ -4,19 +4,16 @@ import SectionEyebrow from "./SectionEyebrow";
 const FEATURES = [
   {
     icon: Blocks,
-    tint: "bg-[#00b7ff]/10 text-[#0091cc]",
     title: "أقسام جاهزة تسحبها وترتّبها",
     body: "بانر، تصنيفات، منتجات، عروض… أضِف القسم واسحبه لمكانه.",
   },
   {
     icon: Sparkles,
-    tint: "bg-[#7d26f7]/10 text-[#7d26f7]",
     title: "هويتك بألوانك وخطوطك",
     body: "لوحات ألوان جاهزة أو لوحة يولّدها لك المساعد، مع فحص تباين تلقائي.",
   },
   {
     icon: Globe02,
-    tint: "bg-[#00b7ff]/10 text-[#0091cc]",
     title: "معاينة فورية ونشر بضغطة",
     body: "جوال، لوحي، سطح مكتب، وضع فاتح وداكن، ثم انشر على نطاقك.",
   },
@@ -49,7 +46,7 @@ function EditorMockup() {
           height={1072}
           loading="lazy"
           decoding="async"
-          className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_24em_60em_rgba(40,50,110,0.16)] dark:hidden"
+          className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(10,10,60,0.35)] dark:hidden"
         />
         <img
           src="/images/landing/web-builder-window.webp"
@@ -125,7 +122,7 @@ function WebBuilderSection() {
   return (
     <section
       id="editor"
-      className="relative overflow-hidden px-4 py-12 sm:px-6 lg:py-20 dark:py-20"
+      className="brand-band on-brand relative mb-16 overflow-hidden px-4 py-20 sm:px-6 lg:mb-24 lg:py-20 dark:mb-0"
     >
       {/* Dark only: a deep violet bloom behind the window, as a radial
           gradient (never a large CSS blur). */}
@@ -134,20 +131,9 @@ function WebBuilderSection() {
         className="pointer-events-none absolute end-0 top-1/2 hidden size-[620px] -translate-y-1/2 glow [--glow:#3b2a8f30] [--glow-spread:260px] dark:block"
       />
 
-      {/* Light: a soft grey panel with a cyan and a violet bloom, set off from
-          the bands around it. Dark: the open section as the dark frame draws it. */}
-      <div className="relative mx-auto flex max-w-[1400px] flex-col items-center gap-12 overflow-hidden rounded-[28px] bg-[#f5f6fa] px-4 py-12 sm:px-8 lg:flex-row lg:gap-16 lg:rounded-[40px] lg:px-14 lg:py-16 dark:overflow-visible dark:rounded-none dark:bg-transparent dark:p-0">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -end-30 -top-40 h-90 w-115 glow [--glow:#00b7ff1f] [--glow-spread:150px] dark:hidden"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -start-40 -bottom-40 h-90 w-115 glow [--glow:#7d26f71a] [--glow-spread:150px] dark:hidden"
-        />
-
+      <div className="relative mx-auto flex max-w-[1541px] flex-col items-center gap-12 lg:flex-row lg:gap-16">
         {/* RTL: the copy comes first and so sits on the right. */}
-        <div className="relative flex w-full max-w-[560px] flex-col gap-7 lg:w-[480px] lg:shrink-0">
+        <div className="flex w-full max-w-[560px] flex-col gap-7 lg:w-[480px] lg:shrink-0">
           <div data-reveal>
             <SectionEyebrow align="start" as="p">
               متحتاج مصمم بعد
@@ -164,7 +150,7 @@ function WebBuilderSection() {
           </h2>
           <p
             data-reveal
-            className="text-right text-base leading-7 text-prose lg:text-lg lg:leading-8 dark:text-prose"
+            className="text-right text-base leading-7 text-frost/78 lg:text-lg lg:leading-8 dark:text-prose"
             style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
           >
             محرّر بصري تشوف فيه متجرك وأنت تعدّله: رتّب الأقسام، غيّر الألوان
@@ -172,24 +158,24 @@ function WebBuilderSection() {
           </p>
 
           <ul className="flex flex-col gap-3">
-            {FEATURES.map(({ icon: Icon, tint, title, body }, i) => (
+            {FEATURES.map(({ icon: Icon, title, body }, i) => (
               <li
                 key={title}
                 data-reveal
                 className="flex items-start gap-4 py-1.5"
                 style={{ "--reveal-delay": `${180 + i * 60}ms` } as React.CSSProperties}
               >
-                {/* Light: a soft cyan or violet plate, no outline. Dark: a
+                {/* Light: a soft white fill on the wash, no outline. Dark: a
                     violet-edged tile as the dark frame draws it. */}
                 <span
                   aria-hidden
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] ${tint} dark:border dark:border-[#7d6bf0]/45 dark:bg-[#17133d] dark:text-[#b9b3ff]`}
+                  className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-white/14 text-white dark:border dark:border-[#7d6bf0]/45 dark:bg-[#17133d] dark:text-[#b9b3ff]"
                 >
                   <Icon size={22} />
                 </span>
                 <span className="flex flex-col gap-1 text-right">
                   <span className="text-lg font-bold text-frost">{title}</span>
-                  <span className="text-[15px] leading-6 text-prose">
+                  <span className="text-[15px] leading-6 text-frost/85 dark:text-prose">
                     {body}
                   </span>
                 </span>
@@ -200,7 +186,7 @@ function WebBuilderSection() {
 
         <div
           data-reveal="zoom"
-          className="relative w-full max-w-[744px] lg:min-w-0 lg:flex-1"
+          className="w-full max-w-[744px] lg:min-w-0 lg:flex-1"
           style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
         >
           <EditorMockup />
