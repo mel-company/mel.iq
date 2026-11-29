@@ -81,7 +81,7 @@ function FeatureCard({ feature, delay = 0 }: { feature: Feature; delay?: number 
 /** "مميزاتنا" — two cards, the phone, two more cards. */
 function FeaturesSection() {
   return (
-    <section id="features" className="relative overflow-hidden px-4 py-20 sm:px-6 lg:py-24">
+    <section id="features" className="relative overflow-hidden px-4 pt-20 sm:px-6 lg:pt-24">
       <div
         aria-hidden
         className="pointer-events-none absolute start-1/2 top-1/3 hidden size-[700px] -translate-x-1/2 glow dark:block [--glow:#2b15664f] [--glow-spread:340px]"
@@ -105,7 +105,7 @@ function FeaturesSection() {
         {/* On narrow viewports the four cards stack and the phone drops to the
             end, where it stops splitting the list in half. */}
         <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-end lg:gap-5">
-          <div className="flex w-full flex-col gap-5 lg:flex-1">
+          <div className="flex w-full flex-col gap-5 lg:flex-1 lg:pb-12">
             {RIGHT_COLUMN.map((feature, i) => (
               <FeatureCard key={feature.title} feature={feature} delay={i * 110} />
             ))}
@@ -165,7 +165,7 @@ function FeaturesSection() {
             </div>
           </div>
 
-          <div className="flex w-full flex-col gap-5 lg:flex-1">
+          <div className="flex w-full flex-col gap-5 lg:flex-1 lg:pb-12">
             {LEFT_COLUMN.map((feature, i) => (
               <FeatureCard key={feature.title} feature={feature} delay={220 + i * 110} />
             ))}

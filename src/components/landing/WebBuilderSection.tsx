@@ -122,7 +122,7 @@ function WebBuilderSection() {
   return (
     <section
       id="editor"
-      className="brand-band on-brand relative mb-16 overflow-hidden px-4 py-20 sm:px-6 lg:mb-24 lg:py-20 dark:mb-0"
+      className="brand-band on-brand relative overflow-hidden px-4 py-24 sm:px-6 lg:py-32"
     >
       {/* Dark only: a deep violet bloom behind the window, as a radial
           gradient (never a large CSS blur). */}
