@@ -143,6 +143,31 @@ const STARTER_PROMPTS = [
   "متجر قرطاسية ومستلزمات مكتبية",
 ];
 
+/** A starter prompt chip. It fills the box rather than submitting, because
+ *  the merchant still wants to edit the description before spending a
+ *  credit on it. `inert` marks the marquee's duplicate copy. */
+function StarterChip({
+  starter,
+  inert = false,
+  onPick,
+}: {
+  starter: string;
+  inert?: boolean;
+  onPick: (starter: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      dir="rtl"
+      tabIndex={inert ? -1 : undefined}
+      onClick={() => onPick(starter)}
+      className="composer-chip shrink-0 whitespace-nowrap rounded-xl border border-hairline px-4 py-2.5 text-xs text-frost transition-colors hover:border-brand-primary/30 hover:bg-glass"
+    >
+      {starter}
+    </button>
+  );
+}
+
 /** Same pattern the server uses to spot a Figma link in free text. */
 const FIGMA_URL =
   /@?(https?:\/\/(?:www\.)?figma\.com\/(?:design|file|board)\/[^\s]+)/;
@@ -440,6 +465,10 @@ export default function PromptComposer() {
   /** Focused after a starter chip fills the box, so the caret is already
    *  where the merchant will start editing. */
   const promptInput = useRef<HTMLTextAreaElement>(null);
+  const pickStarter = (starter: string) => {
+    setPrompt(starter);
+    promptInput.current?.focus();
+  };
   const recorderRef = useRef<MediaRecorder | null>(null);
   const microphoneStreamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
@@ -1895,19 +1924,28 @@ export default function PromptComposer() {
       {/* Starter prompts. The design shows four chips under the composer; they
           fill the box rather than submit, because the merchant still wants to
           edit the description before spending a credit on it. */}
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+      {/* Phones: one row that scrolls on its own (twice over, so the -50%
+          translate loops seamlessly; the copy is inert). Pauses on touch.
+          Wider screens: the chips wrap in place. */}
+      <div dir="ltr" className="marquee-mask marquee-host mt-6 -mx-3 overflow-hidden sm:hidden">
+        <div className="marquee-track marquee-track-reverse items-center [animation-duration:28s]">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0 items-center gap-2 pe-2" aria-hidden={copy === 1 || undefined}>
+              {STARTER_PROMPTS.map((starter) => (
+                <StarterChip
+                  key={`${copy}-${starter}`}
+                  starter={starter}
+                  inert={copy === 1}
+                  onPick={pickStarter}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-6 hidden flex-wrap items-center justify-center gap-2 sm:flex">
         {STARTER_PROMPTS.map((starter) => (
-          <button
-            key={starter}
-            type="button"
-            onClick={() => {
-              setPrompt(starter);
-              promptInput.current?.focus();
-            }}
-            className="composer-chip rounded-xl border border-hairline px-4 py-2.5 text-xs text-frost transition-colors hover:border-brand-primary/30 hover:bg-glass"
-          >
-            {starter}
-          </button>
+          <StarterChip key={starter} starter={starter} onPick={pickStarter} />
         ))}
       </div>
 

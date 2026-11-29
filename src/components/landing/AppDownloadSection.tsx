@@ -71,7 +71,7 @@ function AppDownloadSection() {
   return (
     <section
       id="download"
-      className="brand-band on-brand relative overflow-hidden px-4 py-20 sm:px-6 lg:py-24"
+      className="relative overflow-hidden px-4 py-20 sm:px-6 lg:py-24"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden dark:block">
         <div className="absolute start-1/2 top-0 h-[420px] w-[70%] -translate-x-1/2 glow [--glow:#2a116340] [--glow-spread:300px]" />

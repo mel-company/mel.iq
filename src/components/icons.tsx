@@ -10,6 +10,7 @@ import {
   ArrowRight02Icon as HiArrowRight,
   ArrowUpLeft01Icon as HiArrowUpLeft,
   ArrowUpRight01Icon as HiArrowUpRight,
+  BlocksIcon as HiBlocks,
   BookOpen01Icon as HiBookOpen,
   CheckIcon as HiCheck,
   CheckmarkCircle02Icon as HiCheckCircle,
@@ -24,6 +25,8 @@ import {
   Facebook01Icon as HiFacebook,
   FileTextIcon as HiFileText,
   GlobeIcon as HiGlobe,
+  PercentIcon as HiPercent,
+  Globe02Icon as HiGlobe02,
   Image01Icon as HiImage,
   ImagePlusIcon as HiImagePlus,
   InfinityIcon as HiInfinity,
@@ -92,6 +95,7 @@ function icon(glyph: IconSvgElement, name: string) {
   return Component;
 }
 
+export const Blocks = icon(HiBlocks, "Blocks");
 export const AlertCircle = icon(HiAlertCircle, "AlertCircle");
 export const AlertTriangle = icon(HiTriangleAlert, "AlertTriangle");
 export const ArrowLeftIcon = icon(HiArrowLeft, "ArrowLeftIcon");
@@ -112,6 +116,8 @@ export const ExternalLink = icon(HiExternalLink, "ExternalLink");
 export const Facebook = icon(HiFacebook, "Facebook");
 export const FileText = icon(HiFileText, "FileText");
 export const Globe = icon(HiGlobe, "Globe");
+export const Globe02 = icon(HiGlobe02, "Globe02");
+export const Percent = icon(HiPercent, "Percent");
 export const ImageIcon = icon(HiImage, "ImageIcon");
 export const ImagePlus = icon(HiImagePlus, "ImagePlus");
 export const Instagram = icon(HiInstagram, "Instagram");
