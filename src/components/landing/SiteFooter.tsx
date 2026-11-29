@@ -20,11 +20,11 @@ const LEGAL = [
 ];
 
 /**
- * Product links match the landing nav: scroll to sections on `/`, not the
- * old standalone /pricing /about /contact routes.
+ * Product links match the landing nav: pricing and contact are their own
+ * routes; «من نحن» scrolls to its section on `/`.
  */
 const FOOTER_PRODUCT = [
-  { label: "الباقات", to: "/#pricing", hash: "#pricing" },
+  { label: "الباقات", to: "/pricing" },
   { label: "الأدلة", to: "/guides" },
   { label: "تواصل معنا", to: "/contact" },
   { label: "من نحن", to: "/#about", hash: "#about" },

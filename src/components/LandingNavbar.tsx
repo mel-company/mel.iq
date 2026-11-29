@@ -12,13 +12,13 @@ import SiteFooter from "./landing/SiteFooter";
 /**
  * The redesigned marketing chrome.
  *
- * The landing page is one long page (about / features / pricing / …). Contact
- * is the only other marketing route (`/contact`); nav "تواصل معنا" goes there.
+ * The landing page is one long page (about / features / …). Pricing and
+ * contact are their own routes (`/pricing`, `/contact`).
  */
 const NAV_ITEMS = [
   { label: "من نحن", hash: "#about" },
   { label: "الميزات", hash: "#features" },
-  { label: "الباقات", hash: "#pricing" },
+  { label: "الباقات", to: "/pricing" },
   { label: "التطبيق", hash: "#download" },
   { label: "تواصل معنا", to: "/contact" },
 ] as const;
@@ -122,10 +122,14 @@ function LandingNavbar() {
   }, []);
   const overHero = location.pathname === "/" && !scrolled && !mobileOpen;
 
-  // Which section is in view on `/`. On `/contact`, highlight تواصل معنا.
+  // Which section is in view on `/`.
   useEffect(() => {
-    if (location.pathname === "/contact") {
-      setActiveIndex(NAV_ITEMS.findIndex((item) => "to" in item && item.to === "/contact"));
+    // On a route of its own (/pricing, /contact), highlight its item.
+    const routeIndex = NAV_ITEMS.findIndex(
+      (item) => "to" in item && item.to === location.pathname,
+    );
+    if (routeIndex >= 0) {
+      setActiveIndex(routeIndex);
       return;
     }
 
