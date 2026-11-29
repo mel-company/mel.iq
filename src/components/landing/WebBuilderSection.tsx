@@ -4,16 +4,19 @@ import SectionEyebrow from "./SectionEyebrow";
 const FEATURES = [
   {
     icon: Blocks,
+    tint: "bg-[#00b7ff]/10 text-[#0091cc]",
     title: "أقسام جاهزة تسحبها وترتّبها",
     body: "بانر، تصنيفات، منتجات، عروض… أضِف القسم واسحبه لمكانه.",
   },
   {
     icon: Sparkles,
+    tint: "bg-[#7d26f7]/10 text-[#7d26f7]",
     title: "هويتك بألوانك وخطوطك",
     body: "لوحات ألوان جاهزة أو لوحة يولّدها لك المساعد، مع فحص تباين تلقائي.",
   },
   {
     icon: Globe02,
+    tint: "bg-[#00b7ff]/10 text-[#0091cc]",
     title: "معاينة فورية ونشر بضغطة",
     body: "جوال، لوحي، سطح مكتب، وضع فاتح وداكن، ثم انشر على نطاقك.",
   },
@@ -35,6 +38,19 @@ function EditorMockup() {
         className="relative aspect-[744/616] w-full"
         style={{ fontSize: "calc(100cqw / 744)" }}
       >
+        {/* Light: the same window with its chrome recoloured light (the
+            store canvas inside it is untouched). Dark: the Figma export. */}
+        <img
+          src="/images/landing/web-builder-window-light.webp"
+          srcSet="/images/landing/web-builder-window-light-744.webp 744w, /images/landing/web-builder-window-light.webp 1488w"
+          sizes="(min-width: 1024px) 744px, 100vw"
+          alt=""
+          width={1488}
+          height={1072}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_24em_60em_rgba(40,50,110,0.16)] dark:hidden"
+        />
         <img
           src="/images/landing/web-builder-window.webp"
           srcSet="/images/landing/web-builder-window-744.webp 744w, /images/landing/web-builder-window.webp 1488w"
@@ -44,15 +60,15 @@ function EditorMockup() {
           height={1072}
           loading="lazy"
           decoding="async"
-          className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)]"
+          className="absolute inset-x-0 top-[6.49%] hidden h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)] dark:block"
         />
 
         {/* The section being dragged, with the visitor's cursor under it. */}
         <div
-          className="absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#33c5ff]/90 bg-[#12183b]/98 px-[14em] py-[10em] font-medium whitespace-nowrap text-white shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
+          className="absolute flex -rotate-3 items-center gap-[10em] rounded-[12em] border-[1em] border-dashed border-[#00a6e8] bg-white px-[14em] py-[10em] font-medium whitespace-nowrap text-[#101530] shadow-[0_16em_28em_rgba(40,50,110,0.18)] dark:border-[#33c5ff]/90 dark:bg-[#12183b]/98 dark:text-white dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
           style={{ left: "302em", top: "335em" }}
         >
-          <Percent size="18em" className="text-[#33c5ff]" />
+          <Percent size="18em" className="text-[#00a6e8] dark:text-[#33c5ff]" />
           <span style={{ fontSize: "14em" }}>قسم «العروض»</span>
         </div>
         <div
@@ -78,17 +94,17 @@ function EditorMockup() {
 
         {/* «متجرك منشور الآن»: the store going live, off the window's corner. */}
         <div
-          className="absolute flex rotate-5 items-center gap-[12em] rounded-[20em] border-[1em] border-[#00dfa8]/50 bg-[#1a1f45]/96 py-[14em] ps-[14em] pe-[18em] shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
+          className="absolute flex rotate-5 items-center gap-[12em] rounded-[20em] bg-white py-[14em] ps-[14em] pe-[18em] shadow-[0_16em_32em_rgba(40,50,110,0.18)] dark:border-[1em] dark:border-[#00dfa8]/50 dark:bg-[#1a1f45]/96 dark:shadow-[0_20em_22em_rgba(3,3,20,0.6)]"
           style={{ left: "-30em", top: "496em" }}
         >
-          <span className="flex size-[44em] shrink-0 items-center justify-center rounded-[14em] bg-[#00dfa8]/15 text-[#00dfa8]">
+          <span className="flex size-[44em] shrink-0 items-center justify-center rounded-[14em] bg-[#00b88a]/12 text-[#00a07a] dark:bg-[#00dfa8]/15 dark:text-[#00dfa8]">
             <Globe02 size="22em" />
           </span>
           <span className="flex flex-col items-end gap-[2em] whitespace-nowrap text-right">
-            <span className="font-bold text-white" style={{ fontSize: "15em" }}>
+            <span className="font-bold text-[#101530] dark:text-white" style={{ fontSize: "15em" }}>
               متجرك منشور الآن
             </span>
-            <span className="text-[#00dfa8]" style={{ fontSize: "13em" }} dir="ltr">
+            <span className="text-[#00a07a] dark:text-[#00dfa8]" style={{ fontSize: "13em" }} dir="ltr">
               albaraka.mel.iq
             </span>
           </span>
@@ -109,7 +125,7 @@ function WebBuilderSection() {
   return (
     <section
       id="editor"
-      className="brand-band on-brand relative overflow-hidden px-4 py-20 sm:px-6 lg:py-20"
+      className="relative overflow-hidden px-4 py-12 sm:px-6 lg:py-20 dark:py-20"
     >
       {/* Dark only: a deep violet bloom behind the window, as a radial
           gradient (never a large CSS blur). */}
@@ -118,9 +134,20 @@ function WebBuilderSection() {
         className="pointer-events-none absolute end-0 top-1/2 hidden size-[620px] -translate-y-1/2 glow [--glow:#3b2a8f30] [--glow-spread:260px] dark:block"
       />
 
-      <div className="relative mx-auto flex max-w-[1541px] flex-col items-center gap-12 lg:flex-row lg:gap-16">
+      {/* Light: a soft grey panel with a cyan and a violet bloom, set off from
+          the bands around it. Dark: the open section as the dark frame draws it. */}
+      <div className="relative mx-auto flex max-w-[1400px] flex-col items-center gap-12 overflow-hidden rounded-[28px] bg-[#f5f6fa] px-4 py-12 sm:px-8 lg:flex-row lg:gap-16 lg:rounded-[40px] lg:px-14 lg:py-16 dark:overflow-visible dark:rounded-none dark:bg-transparent dark:p-0">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -end-30 -top-40 h-90 w-115 glow [--glow:#00b7ff1f] [--glow-spread:150px] dark:hidden"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -start-40 -bottom-40 h-90 w-115 glow [--glow:#7d26f71a] [--glow-spread:150px] dark:hidden"
+        />
+
         {/* RTL: the copy comes first and so sits on the right. */}
-        <div className="flex w-full max-w-[560px] flex-col gap-7 lg:w-[480px] lg:shrink-0">
+        <div className="relative flex w-full max-w-[560px] flex-col gap-7 lg:w-[480px] lg:shrink-0">
           <div data-reveal>
             <SectionEyebrow align="start" as="p">
               متحتاج مصمم بعد
@@ -137,7 +164,7 @@ function WebBuilderSection() {
           </h2>
           <p
             data-reveal
-            className="text-right text-base leading-7 text-frost/78 lg:text-lg lg:leading-8 dark:text-prose"
+            className="text-right text-base leading-7 text-prose lg:text-lg lg:leading-8 dark:text-prose"
             style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
           >
             محرّر بصري تشوف فيه متجرك وأنت تعدّله: رتّب الأقسام، غيّر الألوان
@@ -145,24 +172,24 @@ function WebBuilderSection() {
           </p>
 
           <ul className="flex flex-col gap-3">
-            {FEATURES.map(({ icon: Icon, title, body }, i) => (
+            {FEATURES.map(({ icon: Icon, tint, title, body }, i) => (
               <li
                 key={title}
                 data-reveal
                 className="flex items-start gap-4 py-1.5"
                 style={{ "--reveal-delay": `${180 + i * 60}ms` } as React.CSSProperties}
               >
-                {/* Light: a soft white fill on the wash, no outline. Dark: a
+                {/* Light: a soft cyan or violet plate, no outline. Dark: a
                     violet-edged tile as the dark frame draws it. */}
                 <span
                   aria-hidden
-                  className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-white/14 text-white dark:border dark:border-[#7d6bf0]/45 dark:bg-[#17133d] dark:text-[#b9b3ff]"
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-[14px] ${tint} dark:border dark:border-[#7d6bf0]/45 dark:bg-[#17133d] dark:text-[#b9b3ff]`}
                 >
                   <Icon size={22} />
                 </span>
                 <span className="flex flex-col gap-1 text-right">
                   <span className="text-lg font-bold text-frost">{title}</span>
-                  <span className="text-[15px] leading-6 text-frost/85 dark:text-prose">
+                  <span className="text-[15px] leading-6 text-prose">
                     {body}
                   </span>
                 </span>
@@ -173,7 +200,7 @@ function WebBuilderSection() {
 
         <div
           data-reveal="zoom"
-          className="w-full max-w-[744px] lg:min-w-0 lg:flex-1"
+          className="relative w-full max-w-[744px] lg:min-w-0 lg:flex-1"
           style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
         >
           <EditorMockup />
