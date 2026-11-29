@@ -74,17 +74,17 @@ function EditorMockup() {
             covers the old title, and placed before the colour spots so it
             is re-tinted with the banner. */}
         <div
-          className="builder-title pointer-events-none absolute flex items-center justify-start overflow-hidden rounded-[4em] bg-[linear-gradient(90deg,#ea4844,#e52c46)] ps-[8em]"
+          className="builder-title pointer-events-none absolute flex items-center justify-start overflow-hidden rounded-[4em] bg-[linear-gradient(90deg,#ec4c45,#e52c46)] ps-[8em] [mask-image:linear-gradient(90deg,transparent,#000_22%)]"
           style={{
             left: "352em",
-            top: "213em",
+            top: "211em",
             width: "146em",
-            height: "28em",
+            height: "32em",
           }}
         >
           <span
             className="builder-title-type font-bold whitespace-nowrap text-white"
-            style={{ fontSize: "19em", lineHeight: 1 }}
+            style={{ fontSize: "19em", lineHeight: 1.6 }}
           >
             عروض الأسبوع
           </span>
@@ -150,9 +150,9 @@ function EditorMockup() {
             className="absolute rounded-[5em] border-[1.4em] border-dashed border-[#33c5ff]"
             style={{
               left: "349em",
-              top: "210em",
+              top: "208em",
               width: "152em",
-              height: "34em",
+              height: "38em",
             }}
           />
           <div

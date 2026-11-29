@@ -676,7 +676,7 @@ html:not(.dark) .on-brand .composer-chip:hover {
   box-shadow: inset 0 0 0 1px rgba(124, 116, 230, 0.35);
 }
 
-/* Web builder mockup: an 18s story told by the visitor's cursor over the
+/* Web builder mockup: an 12s story told by the visitor's cursor over the
    editor screenshot.
      1. Add a section: drag «العروض» down and drop it; an offers strip
         appears in the store.
@@ -688,16 +688,16 @@ html:not(.dark) .on-brand .composer-chip:hover {
    Then everything resets. Offsets are in `em` (1/744 of the mockup). Off
    under reduced motion, where the static design shows. */
 @media (prefers-reduced-motion: no-preference) {
-  .builder-cursor { animation: builder-cursor 18s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
-  .builder-cursor-press { animation: builder-cursor-press 18s ease-in-out infinite; }
-  .builder-chip { animation: builder-chip 18s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
-  .builder-slot { animation: builder-slot 18s ease-in-out infinite; }
-  .builder-section { animation: builder-section 18s ease-out infinite; }
-  .builder-edit { animation: builder-edit 18s ease-in-out infinite; }
-  .builder-title { animation: builder-title 18s ease-in-out infinite; }
-  .builder-title-type { animation: builder-title-type 18s steps(12, end) infinite; }
-  .builder-hue { animation: builder-hue 18s ease-in-out infinite; }
-  .builder-ring { animation: builder-ring 18s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-cursor { animation: builder-cursor 12s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-cursor-press { animation: builder-cursor-press 12s ease-in-out infinite; }
+  .builder-chip { animation: builder-chip 12s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .builder-slot { animation: builder-slot 12s ease-in-out infinite; }
+  .builder-section { animation: builder-section 12s ease-out infinite; }
+  .builder-edit { animation: builder-edit 12s ease-in-out infinite; }
+  .builder-title { animation: builder-title 12s ease-in-out infinite; }
+  .builder-title-type { animation: builder-title-type 12s steps(12, end) infinite; }
+  .builder-hue { animation: builder-hue 12s ease-in-out infinite; }
+  .builder-ring { animation: builder-ring 12s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
   .builder-float { animation: builder-float 5s ease-in-out infinite; }
 }
 
@@ -764,8 +764,8 @@ html:not(.dark) .on-brand .composer-chip:hover {
 
 /* RTL typing: reveal from the right edge leftwards. */
 @keyframes builder-title-type {
-  0%, 42%  { clip-path: inset(0 0 0 100%); }
-  52%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 42%  { clip-path: inset(-60% 0 -60% 100%); }
+  52%, 100% { clip-path: inset(-60% 0 -60% 0); }
 }
 
 @keyframes builder-hue {
