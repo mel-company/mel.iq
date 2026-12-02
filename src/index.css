@@ -87,10 +87,11 @@
   --color-glass-strong: var(--mel-glass-strong);
 }
 
+/* woff2 only — TTF fallbacks were unused on modern browsers and bloated
+   the font directory that PSI flags under cache / transfer audits. */
 @font-face {
   font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Light.woff2") format("woff2"),
-    url("/fonts/Setar XS/SetarXSTrial-Light.ttf") format("truetype");
+  src: url("/fonts/Setar XS/SetarXSTrial-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -98,8 +99,7 @@
 
 @font-face {
   font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Regular.woff2") format("woff2"),
-    url("/fonts/Setar XS/SetarXSTrial-Regular.ttf") format("truetype");
+  src: url("/fonts/Setar XS/SetarXSTrial-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -107,8 +107,7 @@
 
 @font-face {
   font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Medium.woff2") format("woff2"),
-    url("/fonts/Setar XS/SetarXSTrial-Medium.ttf") format("truetype");
+  src: url("/fonts/Setar XS/SetarXSTrial-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -116,8 +115,7 @@
 
 @font-face {
   font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-SemiBold.woff2") format("woff2"),
-    url("/fonts/Setar XS/SetarXSTrial-SemiBold.ttf") format("truetype");
+  src: url("/fonts/Setar XS/SetarXSTrial-SemiBold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -125,8 +123,7 @@
 
 @font-face {
   font-family: "Setar XS";
-  src: url("/fonts/Setar XS/SetarXSTrial-Bold.woff2") format("woff2"),
-    url("/fonts/Setar XS/SetarXSTrial-Bold.ttf") format("truetype");
+  src: url("/fonts/Setar XS/SetarXSTrial-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;

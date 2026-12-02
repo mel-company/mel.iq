@@ -107,11 +107,11 @@ function HeroSection() {
             <picture>
               <source
                 type="image/webp"
-                srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w"
+                srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light-840.webp 840w, /images/landing/hero-phone-light.webp 1318w"
                 sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
               />
               <img
-                src="/images/landing/hero-phone-light.webp"
+                src="/images/landing/hero-phone-light-840.webp"
                 alt=""
                 aria-hidden
                 width={658}

@@ -1,3 +1,4 @@
+import { useTheme } from "@/contexts/ThemeContext";
 import SectionEyebrow from "./SectionEyebrow";
 import { PANEL_BACKGROUND } from "./PlatformSection";
 
@@ -80,6 +81,8 @@ function FeatureCard({ feature, delay = 0 }: { feature: Feature; delay?: number 
 
 /** "مميزاتنا" — two cards, the phone, two more cards. */
 function FeaturesSection() {
+  const { isDark } = useTheme();
+
   return (
     <section id="features" className="relative overflow-hidden px-4 pt-20 sm:px-6 lg:pt-24">
       <div
@@ -138,28 +141,18 @@ function FeaturesSection() {
                     replaced element, so insets alone do not stretch it — it
                     keeps its intrinsic aspect and slides out past the bezel. */}
                 <div className="absolute inset-[1.64%_4.53%] overflow-hidden rounded-[9%_/_4.5%]">
-                  <picture className="contents dark:hidden">
-                    <source type="image/webp" srcSet="/images/landing/features-phone-screen-light.webp" />
-                    <img
-                      src="/images/landing/features-phone-screen-light.webp"
-                      alt=""
-                      aria-hidden
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover object-top"
-                    />
-                  </picture>
-                  <picture className="hidden dark:contents">
-                    <source type="image/webp" srcSet="/images/landing/features-phone-screen.webp" />
-                    <img
-                      src="/images/landing/features-phone-screen.webp"
-                      alt=""
-                      aria-hidden
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover object-top"
-                    />
-                  </picture>
+                  <img
+                    src={
+                      isDark
+                        ? "/images/landing/features-phone-screen.webp"
+                        : "/images/landing/features-phone-screen-light.webp"
+                    }
+                    alt=""
+                    aria-hidden
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover object-top"
+                  />
                 </div>
               </div>
             </div>

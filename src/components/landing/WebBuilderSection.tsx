@@ -1,3 +1,4 @@
+import { useTheme } from "@/contexts/ThemeContext";
 import { Blocks, Globe02, Percent, Sparkles } from "../icons";
 import SectionEyebrow from "./SectionEyebrow";
 
@@ -38,6 +39,8 @@ const BRAND_SPOTS = [
  * window from a phone to the desktop column.
  */
 function EditorMockup() {
+  const { isDark } = useTheme();
+
   return (
     <div className="[container-type:inline-size]">
       <div
@@ -45,30 +48,32 @@ function EditorMockup() {
         className="relative aspect-[744/616] w-full"
         style={{ fontSize: "calc(100cqw / 744)" }}
       >
-        {/* Light: the same window with its chrome recoloured light (the
-            store canvas inside it is untouched). Dark: the Figma export. */}
-        <img
-          src="/images/landing/web-builder-window-light.webp"
-          srcSet="/images/landing/web-builder-window-light-744.webp 744w, /images/landing/web-builder-window-light.webp 1488w"
-          sizes="(min-width: 1024px) 744px, 100vw"
-          alt=""
-          width={1488}
-          height={1072}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(10,10,60,0.35)] dark:hidden"
-        />
-        <img
-          src="/images/landing/web-builder-window.webp"
-          srcSet="/images/landing/web-builder-window-744.webp 744w, /images/landing/web-builder-window.webp 1488w"
-          sizes="(min-width: 1024px) 744px, 100vw"
-          alt=""
-          width={1488}
-          height={1072}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-x-0 top-[6.49%] hidden h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)] dark:block"
-        />
+        {/* One theme only — `dark:hidden` still downloads both assets. */}
+        {isDark ? (
+          <img
+            src="/images/landing/web-builder-window.webp"
+            srcSet="/images/landing/web-builder-window-744.webp 744w, /images/landing/web-builder-window.webp 1488w"
+            sizes="(min-width: 1024px) 744px, 100vw"
+            alt=""
+            width={1488}
+            height={1072}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(5,5,26,0.6)]"
+          />
+        ) : (
+          <img
+            src="/images/landing/web-builder-window-light.webp"
+            srcSet="/images/landing/web-builder-window-light-744.webp 744w, /images/landing/web-builder-window-light.webp 1488w"
+            sizes="(min-width: 1024px) 744px, 100vw"
+            alt=""
+            width={1488}
+            height={1072}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-x-0 top-[6.49%] h-auto w-full rounded-[20em] shadow-[0_30em_60em_rgba(10,10,60,0.35)]"
+          />
+        )}
 
         {/* 2. The hero title, retyped. Painted in the banner's own red so it
             covers the old title, and placed before the colour spots so it

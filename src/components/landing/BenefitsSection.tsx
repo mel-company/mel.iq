@@ -1,3 +1,4 @@
+import { useTheme } from "@/contexts/ThemeContext";
 import { AlertCircle } from "../icons";
 import SectionEyebrow from "./SectionEyebrow";
 
@@ -20,13 +21,14 @@ const TICKER_TILES = [
 
 /** A 52×53 plate with a 32px glyph inset on it, per the Figma geometry. */
 function TickerTile({ tile }: { tile: (typeof TICKER_TILES)[number] }) {
+  const { isDark } = useTheme();
+  const bg = isDark ? tile.bg : tile.bg.replace(".svg", "-light.svg");
+
   return (
     <span
       className="relative block size-13 shrink-0 overflow-hidden rounded-xl border border-hairline bg-ink-panel dark:border-black dark:bg-[#0c0e27]"
     >
-      {/* Light mode swaps the navy plate for a white one. */}
-      <img src={tile.bg.replace(".svg", "-light.svg")} alt="" aria-hidden className="absolute inset-0 size-full dark:hidden" />
-      <img src={tile.bg} alt="" aria-hidden className="absolute inset-0 hidden size-full dark:block" />
+      <img src={bg} alt="" aria-hidden className="absolute inset-0 size-full" />
       <img
         src={tile.icon}
         alt=""
@@ -245,6 +247,8 @@ function ReportsArtLight() {
 }
 
 function BenefitsSection() {
+  const { isDark } = useTheme();
+
   return (
     <section id="benefits" className="relative px-4 pb-20 sm:px-6 lg:pb-28">
       <div className="mx-auto flex max-w-[1296px] flex-col items-center gap-8">
@@ -292,31 +296,25 @@ function BenefitsSection() {
               {/* Two overlapping panels: a wide dashboard with a narrow donut
                   card riding its leading edge. */}
               <div className="relative h-[195px] w-full max-w-[314px]">
-                {/* Light copies of the two panels: same artwork, white
-                    grounds. Dark mode keeps the navy originals. */}
                 <img
-                  src="/images/landing/bento-assistant-main-light.svg"
+                  src={
+                    isDark
+                      ? "/images/landing/bento-assistant-main.svg"
+                      : "/images/landing/bento-assistant-main-light.svg"
+                  }
                   alt=""
                   aria-hidden
-                  className="absolute bottom-0 start-0 h-[190px] w-[77%] dark:hidden"
+                  className="absolute bottom-0 start-0 h-[190px] w-[77%]"
                 />
                 <img
-                  src="/images/landing/bento-assistant-main.svg"
+                  src={
+                    isDark
+                      ? "/images/landing/bento-assistant-side.svg"
+                      : "/images/landing/bento-assistant-side-light.svg"
+                  }
                   alt=""
                   aria-hidden
-                  className="absolute bottom-0 start-0 hidden h-[190px] w-[77%] dark:block"
-                />
-                <img
-                  src="/images/landing/bento-assistant-side-light.svg"
-                  alt=""
-                  aria-hidden
-                  className="absolute end-0 top-1/2 h-[80px] w-[104px] -translate-y-1/2 dark:hidden"
-                />
-                <img
-                  src="/images/landing/bento-assistant-side.svg"
-                  alt=""
-                  aria-hidden
-                  className="absolute end-0 top-1/2 hidden h-[80px] w-[104px] -translate-y-1/2 dark:block"
+                  className="absolute end-0 top-1/2 h-[80px] w-[104px] -translate-y-1/2"
                 />
               </div>
             </Card>
