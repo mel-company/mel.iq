@@ -22,8 +22,9 @@ Disallow: /support/
 # منع API
 Disallow: /api/
 
-# Agentic Resource Discovery
-Agentmap: https://www.mel.iq/.well-known/ai-catalog.json
+# Agentic catalog (also advertised via Link headers + HTML rel=describedby).
+# Agentmap is omitted: Lighthouse/PSI still treat it as an unknown directive.
+# https://www.mel.iq/.well-known/ai-catalog.json
 
 # Sitemap
 Sitemap: https://www.mel.iq/sitemap.xml
