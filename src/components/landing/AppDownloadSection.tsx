@@ -130,12 +130,17 @@ function AppDownloadSection() {
           {isDark ? (
             <picture>
               <source
+                media="(max-width: 1023px)"
                 type="image/webp"
-                srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"
-                sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+                srcSet="/images/landing/hero-phone-420.webp"
+              />
+              <source
+                media="(min-width: 1024px)"
+                type="image/webp"
+                srcSet="/images/landing/hero-phone.webp"
               />
               <img
-                src="/images/landing/hero-phone.webp"
+                src="/images/landing/hero-phone-420.webp"
                 alt=""
                 aria-hidden
                 width={658}
@@ -149,12 +154,17 @@ function AppDownloadSection() {
           ) : (
             <picture>
               <source
+                media="(max-width: 1023px)"
                 type="image/webp"
-                srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light-840.webp 840w, /images/landing/hero-phone-light.webp 1318w"
-                sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+                srcSet="/images/landing/hero-phone-light-420.webp"
+              />
+              <source
+                media="(min-width: 1024px)"
+                type="image/webp"
+                srcSet="/images/landing/hero-phone-light-840.webp"
               />
               <img
-                src="/images/landing/hero-phone-light-840.webp"
+                src="/images/landing/hero-phone-light-420.webp"
                 alt=""
                 aria-hidden
                 width={658}

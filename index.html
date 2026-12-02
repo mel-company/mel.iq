@@ -161,16 +161,17 @@
           link.as = "image";
           link.type = "image/webp";
           link.fetchPriority = "high";
-          link.imageSizes =
-            "(min-width: 1024px) 560px, min(100vw - 2rem, 420px)";
+          // Single URL (no imagesrcset): retina was selecting the 840w file
+          // for a ~380px mobile slot and PSI flagged ~28 KiB of oversize.
+          var mobile = window.matchMedia("(max-width: 1023px)").matches;
           if (dark) {
-            link.href = "/images/landing/hero-phone-420.webp";
-            link.imageSrcset =
-              "/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w";
+            link.href = mobile
+              ? "/images/landing/hero-phone-420.webp"
+              : "/images/landing/hero-phone.webp";
           } else {
-            link.href = "/images/landing/hero-phone-light-420.webp";
-            link.imageSrcset =
-              "/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light-840.webp 840w, /images/landing/hero-phone-light.webp 1318w";
+            link.href = mobile
+              ? "/images/landing/hero-phone-light-420.webp"
+              : "/images/landing/hero-phone-light-840.webp";
           }
           document.head.appendChild(link);
         }

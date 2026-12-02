@@ -86,13 +86,20 @@ function HeroSection() {
               async decode of below-fold work. */}
           {isDark ? (
             <picture>
+              {/* media beats DPR srcset: PSI mobile paints ~380px and was
+                  pulling the 840w file for a 2x screen. Lock mobile to 420. */}
               <source
+                media="(max-width: 1023px)"
                 type="image/webp"
-                srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"
-                sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+                srcSet="/images/landing/hero-phone-420.webp"
+              />
+              <source
+                media="(min-width: 1024px)"
+                type="image/webp"
+                srcSet="/images/landing/hero-phone.webp"
               />
               <img
-                src="/images/landing/hero-phone.webp"
+                src="/images/landing/hero-phone-420.webp"
                 alt=""
                 aria-hidden
                 width={658}
@@ -106,12 +113,17 @@ function HeroSection() {
           ) : (
             <picture>
               <source
+                media="(max-width: 1023px)"
                 type="image/webp"
-                srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light-840.webp 840w, /images/landing/hero-phone-light.webp 1318w"
-                sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+                srcSet="/images/landing/hero-phone-light-420.webp"
+              />
+              <source
+                media="(min-width: 1024px)"
+                type="image/webp"
+                srcSet="/images/landing/hero-phone-light-840.webp"
               />
               <img
-                src="/images/landing/hero-phone-light-840.webp"
+                src="/images/landing/hero-phone-light-420.webp"
                 alt=""
                 aria-hidden
                 width={658}
