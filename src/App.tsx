@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useLayoutEffect, type ReactNode } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import WebMcpTools from "./components/WebMcpTools";
@@ -72,8 +72,21 @@ function RouteFallback() {
   );
 }
 
+function DismissBootScreen() {
+  useLayoutEffect(() => {
+    document.getElementById("boot-screen")?.remove();
+  }, []);
+  return null;
+}
+
 function App() {
   const { pathname } = useLocation();
+
+  // Non-home routes never mount Landing, so clear the logo boot screen here.
+  useLayoutEffect(() => {
+    if (pathname === "/") return;
+    document.getElementById("boot-screen")?.remove();
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-white dark:bg-black transition-colors duration-200">
@@ -151,6 +164,7 @@ function App() {
             path="/"
             element={
               <Suspense fallback={null}>
+                <DismissBootScreen />
                 <Landing />
               </Suspense>
             }
