@@ -1,15 +1,56 @@
 /**
- * Meta Pixel helpers. Base snippet (init + first PageView) lives in index.html.
- * Conversion events dual-send: browser pixel + Conversions API (same event_id).
+ * Meta Pixel helpers. The tag loads after `window` `load` (see loadMetaPixel)
+ * so it never competes with LCP. Conversion events dual-send: browser pixel
+ * + Conversions API (same event_id).
  */
 
 declare global {
   interface Window {
-    fbq?: (...args: unknown[]) => void;
+    fbq?: ((...args: unknown[]) => void) & {
+      callMethod?: (...args: unknown[]) => void;
+      queue?: unknown[];
+      loaded?: boolean;
+      version?: string;
+      push?: (...args: unknown[]) => void;
+    };
+    _fbq?: Window["fbq"];
   }
 }
 
 export const META_PIXEL_ID = "1062862283473154";
+
+/**
+ * Inject fbevents.js after first paint. Queues calls made before the script
+ * arrives the same way Meta's official snippet does.
+ */
+export function loadMetaPixel(): void {
+  if (typeof window === "undefined" || window.fbq) return;
+
+  const inject = () => {
+    const fbq: NonNullable<Window["fbq"]> = function (...args: unknown[]) {
+      if (fbq.callMethod) fbq.callMethod(...args);
+      else (fbq.queue = fbq.queue || []).push(args);
+    };
+    if (!window._fbq) window._fbq = fbq;
+    fbq.push = fbq;
+    fbq.loaded = true;
+    fbq.version = "2.0";
+    fbq.queue = [];
+    window.fbq = fbq;
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://connect.facebook.net/en_US/fbevents.js";
+    const first = document.getElementsByTagName("script")[0];
+    first?.parentNode?.insertBefore(script, first);
+
+    window.fbq("init", META_PIXEL_ID);
+    window.fbq("track", "PageView");
+  };
+
+  if (document.readyState === "complete") inject();
+  else window.addEventListener("load", inject, { once: true });
+}
 
 const SENT_KEYS_STORAGE = "mel_fb_sent_events";
 
@@ -65,7 +106,7 @@ function claimOnce(key: string): boolean {
   return true;
 }
 
-/** SPA navigations (initial PageView is already sent from index.html). */
+/** SPA navigations (initial PageView is sent from loadMetaPixel). */
 export function trackMetaPageView(): void {
   window.fbq?.("track", "PageView");
 }

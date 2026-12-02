@@ -48,18 +48,13 @@ function HeroSection() {
           leaving the mockup on the left as the frame has it. */}
       <div className="relative mx-auto flex max-w-[1600px] flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-6">
         <div className="flex w-full flex-col items-center gap-10 lg:flex-1 lg:gap-12">
-          {/* The hero is above the fold, so these reveal on mount rather than
-              on scroll — the observer reports an intersection immediately.
-              The delays turn that into a staggered entrance. */}
+          {/* Above-fold copy paints immediately — no data-reveal. Opacity-0
+              reveals delay LCP until the fade finishes (~0.7s after mount). */}
           <div className="flex w-full max-w-[791px] flex-col items-center gap-6">
-            <h1 data-reveal className="text-display text-center">
+            <h1 className="text-display text-center">
               أطلـق مـتجرك الالــكتروني
             </h1>
-            <p
-              data-reveal
-              className="text-lede max-w-[720px] text-center"
-              style={{ "--reveal-delay": "90ms" } as React.CSSProperties}
-            >
+            <p className="text-lede max-w-[720px] text-center">
               بأقل من خمس دقائق, كل ما تحتاجه للبيع عبر الإنترنت بنظام ذكي
               وتصميم عصري، بدون أي تعقيدات برمجية وبأقل وقت أعدادات
             </p>
@@ -68,7 +63,7 @@ function HeroSection() {
           <div
             data-reveal
             className="w-full"
-            style={{ "--reveal-delay": "180ms" } as React.CSSProperties}
+            style={{ "--reveal-delay": "80ms" } as React.CSSProperties}
           >
             {/* PromptComposer pulls GenerationProgress, and the AI
                 API client — keep it off the critical path so TBT stays low. */}
@@ -81,14 +76,10 @@ function HeroSection() {
         {/* The mockup is decorative — the dashboard it shows is described by
             the features section below — so it is hidden from assistive tech
             rather than given a caption that repeats the page. */}
-        <div
-          data-reveal="zoom"
-          className="w-full max-w-[420px] shrink-0 lg:w-[34%] lg:max-w-[560px]"
-          style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
-        >
-          {/* The float lives on the image, not the revealing wrapper: the two
-              would otherwise both be animating `translate`.
-              WebP + srcset keep the LCP candidate under ~25KB on mobile. */}
+        <div className="w-full max-w-[420px] shrink-0 lg:w-[34%] lg:max-w-[560px]">
+          {/* WebP + srcset keep the LCP candidate under ~25KB on mobile.
+              decoding=sync so the browser prioritizes painting this over
+              async decode of below-fold work. */}
           <picture>
             <source
               type="image/webp"
@@ -102,7 +93,7 @@ function HeroSection() {
               width={658}
               height={781}
               fetchPriority="high"
-              decoding="async"
+              decoding="sync"
               draggable={false}
               className="animate-drift pointer-events-none block h-auto w-full select-none"
             />

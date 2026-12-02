@@ -8,10 +8,9 @@ import SeoHead, {
 } from "../seo/SeoHead";
 import { LANDING_FAQS } from "../seo/landingFaqs";
 import HeroSection from "../components/landing/HeroSection";
-import PartnerStrip from "../components/landing/PartnerStrip";
 
 // Below-the-fold blocks stay out of the initial JS parse so desktop TBT
-// and "unused JavaScript" stay down. Hero + partners paint first.
+// and "unused JavaScript" stay down. Hero paints first.
 const GenerationHistory = lazy(() => import("../components/ai/GenerationHistory"));
 const AboutSection = lazy(() => import("../components/landing/AboutSection"));
 const BenefitsSection = lazy(() => import("../components/landing/BenefitsSection"));
@@ -63,7 +62,6 @@ function Landing() {
           the smooth scroll the nav anchors rely on. */}
       <div className="overflow-x-clip">
         <HeroSection />
-        {/* <PartnerStrip /> */}
 
         <Suspense fallback={null}>
           {/* Only renders for merchants who already have stores. */}

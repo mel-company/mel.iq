@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { trackMetaPageView } from "@/utils/metaPixel";
 
-/** Fires Meta Pixel PageView on SPA navigations (initial load is in index.html). */
+/** Fires Meta Pixel PageView on SPA navigations (initial load is from loadMetaPixel). */
 function MetaPixelTracker() {
   const { pathname, search } = useLocation();
   const isFirst = useRef(true);

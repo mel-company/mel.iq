@@ -8,6 +8,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { reloadForNewBuild } from "./utils/staleBuild";
 import { loadClarity } from "./utils/clarity";
+import { loadMetaPixel } from "./utils/metaPixel";
 
 // A chunk from a previous deploy is gone: load the current build instead of
 // leaving the page blank. If we just reloaded, the error falls through to
@@ -17,6 +18,7 @@ window.addEventListener("vite:preloadError", () => {
 });
 
 loadClarity();
+loadMetaPixel();
 
 const queryClient = new QueryClient({
   defaultOptions: {
