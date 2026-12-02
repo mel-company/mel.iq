@@ -140,10 +140,7 @@
   }
   </script>
 
-  <!-- Apply saved / system theme before paint so light mode does not flash
-       the dark marketing wash, and the reverse. Also inject the matching
-       hero preload so Slow-4G mobile discovers the LCP image early without
-       downloading the unused theme asset. -->
+  <!-- Theme + homepage LCP bootstrap (must stay sync in <head>). -->
   <script>
     (function () {
       try {
@@ -153,36 +150,46 @@
           (saved !== "light" &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
-        // Homepage only — SEO shells reuse this HTML and must not steal
-        // bandwidth for a phone mockup that is not on the page.
-        if (location.pathname === "/" || location.pathname === "") {
-          var link = document.createElement("link");
-          link.rel = "preload";
-          link.as = "image";
-          link.type = "image/webp";
-          link.fetchPriority = "high";
-          // Single URL (no imagesrcset): retina was selecting the 840w file
-          // for a ~380px mobile slot and PSI flagged ~28 KiB of oversize.
-          var mobile = window.matchMedia("(max-width: 1023px)").matches;
-          if (dark) {
-            link.href = mobile
-              ? "/images/landing/hero-phone-420.webp"
-              : "/images/landing/hero-phone.webp";
-          } else {
-            link.href = mobile
-              ? "/images/landing/hero-phone-light-420.webp"
-              : "/images/landing/hero-phone-light-840.webp";
-          }
-          document.head.appendChild(link);
-        }
+
+        var home = location.pathname === "/" || location.pathname === "";
+        if (!home) return;
+
+        var mobile = window.matchMedia("(max-width: 1023px)").matches;
+        var hero = dark
+          ? mobile
+            ? "/images/landing/hero-phone-420.webp"
+            : "/images/landing/hero-phone.webp"
+          : mobile
+            ? "/images/landing/hero-phone-light-420.webp"
+            : "/images/landing/hero-phone-light-840.webp";
+
+        var link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.type = "image/webp";
+        link.fetchPriority = "high";
+        link.href = hero;
+        document.head.appendChild(link);
+
+        // Defer DOM writes until body exists (script is in <head>).
+        document.addEventListener("DOMContentLoaded", function () {
+          var shell = document.getElementById("lcp-shell");
+          var img = document.getElementById("lcp-hero-img");
+          var root = document.getElementById("root");
+          if (img) img.src = hero;
+          if (shell) shell.hidden = false;
+          // Drop the spinner so the shell is the only first paint on `/`.
+          if (root) root.innerHTML = "";
+        });
       } catch (_) {}
     })();
   </script>
 
-  <!-- First paint spinner on the themed page ground until React mounts. -->
+  <!-- Critical first paint: boot spinner + homepage LCP shell (paints before
+       the JS bundle, so LCP is not gated on React). -->
   <style>
-    html:has(.boot-spinner) { background: #f7f8fc; }
-    html.dark:has(.boot-spinner) { background: #03010f; }
+    html { background: #f7f8fc; }
+    html.dark { background: #03010f; }
     .boot-spinner {
       position: fixed; inset: 0; margin: auto;
       width: 40px; height: 40px; box-sizing: border-box;
@@ -194,6 +201,47 @@
       border-color: rgba(255, 255, 255, 0.2); border-top-color: #fff;
     }
     @keyframes boot-spin { to { transform: rotate(360deg); } }
+    /* Minimal hero chrome so the LCP text/image paint without Tailwind. */
+    #lcp-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      box-sizing: border-box;
+      overflow: auto;
+      margin: 0 auto;
+      padding: 9rem 1rem 4rem;
+      text-align: center;
+      font-family: "Setar XS", ui-sans-serif, sans-serif;
+      color: #0b1020;
+      background: #f7f8fc;
+    }
+    html.dark #lcp-shell { color: #f4f6fb; background: #03010f; }
+    #lcp-shell h1 {
+      margin: 0 auto;
+      max-width: 791px;
+      font-size: clamp(2.125rem, 5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    #lcp-shell p {
+      margin: 1.5rem auto 0;
+      max-width: 720px;
+      font-size: clamp(1rem, 1.6vw, 1.5rem);
+      font-weight: 300;
+      line-height: 1.6;
+      color: #5b6478;
+    }
+    html.dark #lcp-shell p { color: #b7bed0; }
+    #lcp-shell .lcp-phone {
+      display: block;
+      width: min(100%, 420px);
+      max-width: 420px;
+      height: auto;
+      margin: 2.5rem auto 0;
+    }
+    @media (min-width: 1024px) {
+      #lcp-shell .lcp-phone { max-width: 560px; width: 34%; }
+    }
   </style>
 </head>
 
@@ -203,6 +251,27 @@
   <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=1062862283473154&ev=PageView&noscript=1"
     alt="" /></noscript>
+
+  <!-- Outside #root so React mount does not wipe it before Landing commits.
+       Boot script fills the img src; Landing removes this node. -->
+  <div id="lcp-shell" hidden>
+    <h1>أطلـق مـتجرك الالــكتروني</h1>
+    <p>
+      بأقل من خمس دقائق, كل ما تحتاجه للبيع عبر الإنترنت بنظام ذكي
+      وتصميم عصري، بدون أي تعقيدات برمجية وبأقل وقت أعدادات
+    </p>
+    <img
+      id="lcp-hero-img"
+      class="lcp-phone"
+      alt=""
+      width="658"
+      height="781"
+      fetchpriority="high"
+      decoding="sync"
+      draggable="false"
+    />
+  </div>
+
   <div id="root"><div class="boot-spinner" role="status" aria-label="جارٍ التحميل"></div></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

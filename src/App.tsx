@@ -6,7 +6,6 @@ import ScrollToTop from "./components/ScrollToTop";
 import JourneyTracker from "./components/JourneyTracker";
 import MetaPixelTracker from "./components/MetaPixelTracker";
 import { MarketingShell } from "./components/LandingNavbar";
-import Landing from "./pages/Landing";
 import { useAuth } from "./contexts/AuthContext";
 import { Toaster } from "./components/ui/sonner";
 import { SEO_TOPIC_SLUGS } from "./seo/topics";
@@ -19,8 +18,10 @@ import {
 } from "./seo/pages";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 
-// Heavy / rarely-hit routes stay out of the landing bundle so Slow-4G mobile
-// is not paying for Checkout, Dashboard, and the rest on first paint.
+// Homepage is lazy so the HTML LCP shell can paint before this chunk.
+// Inner Suspense uses null fallback so we do not flash the route spinner
+// over that shell. Other heavy routes stay code-split the same way.
+const Landing = lazy(() => import("./pages/Landing"));
 const DevProgressPreview = lazy(() => import("./pages/__DevProgressPreview"));
 const DevManagePreview = lazy(() => import("./pages/__DevManagePreview"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -146,7 +147,14 @@ function App() {
 
           {/* Marketing: `/`, `/pricing` and `/contact`. Old /about redirects
               into its landing section so bookmarks still work. */}
-          <Route path="/" element={<Landing />} />
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={null}>
+                <Landing />
+              </Suspense>
+            }
+          />
           <Route path="/about" element={<Navigate to="/#about" replace />} />
           <Route
             path="/pricing"

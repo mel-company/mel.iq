@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import { MarketingShell } from "../components/LandingNavbar";
 import SeoHead, { faqSchema } from "../seo/SeoHead";
@@ -33,6 +33,12 @@ const LANDING_SCHEMAS = [faqSchema([...LANDING_FAQS])];
  * MarketingShell, which every marketing route shares.
  */
 function Landing() {
+  // HTML ships a static LCP shell outside #root. Remove it only after this
+  // tree commits so LCP can fire on the shell before the JS chunk arrives.
+  useLayoutEffect(() => {
+    document.getElementById("lcp-shell")?.remove();
+  }, []);
+
   return (
     <MarketingShell>
       <SeoHead {...HOME_PAGE} schemas={LANDING_SCHEMAS} />
