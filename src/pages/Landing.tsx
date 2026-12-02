@@ -1,11 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { MarketingShell } from "../components/LandingNavbar";
-import SeoHead, {
-  breadcrumbSchema,
-  faqSchema,
-  softwareApplicationSchema,
-} from "../seo/SeoHead";
+import SeoHead, { faqSchema } from "../seo/SeoHead";
+import { HOME_PAGE } from "../seo/pages";
 import { LANDING_FAQS } from "../seo/landingFaqs";
 import HeroSection from "../components/landing/HeroSection";
 
@@ -16,29 +13,17 @@ const AboutSection = lazy(() => import("../components/landing/AboutSection"));
 const BenefitsSection = lazy(() => import("../components/landing/BenefitsSection"));
 const PlatformSection = lazy(() => import("../components/landing/PlatformSection"));
 const FeaturesSection = lazy(() => import("../components/landing/FeaturesSection"));
+const WebBuilderSection = lazy(() => import("../components/landing/WebBuilderSection"));
 const ProductShowcase = lazy(() => import("../components/landing/ProductShowcase"));
 const PricingSection = lazy(() => import("../components/landing/PricingSection"));
 const FaqSection = lazy(() => import("../components/landing/FaqSection"));
 const AppDownloadSection = lazy(() => import("../components/landing/AppDownloadSection"));
 const ContactSection = lazy(() => import("../components/landing/ContactSection"));
 
-const LANDING_SCHEMAS = [
-  softwareApplicationSchema(),
-  faqSchema([...LANDING_FAQS]),
-  breadcrumbSchema([{ name: "ميل", path: "/" }]),
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Mel IQ",
-    url: "https://www.mel.iq/",
-    inLanguage: "ar-IQ",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://www.mel.iq/guides",
-      "query-input": "required name=search_term_string",
-    },
-  },
-];
+// Organization and SoftwareApplication already ship in index.html. The old
+// WebSite SearchAction pointed at /guides, which is not a search page, so
+// Google rejected it; it is gone.
+const LANDING_SCHEMAS = [faqSchema([...LANDING_FAQS])];
 
 /**
  * The landing page, in the order the Figma frame stacks it: hero, partner
@@ -50,13 +35,7 @@ const LANDING_SCHEMAS = [
 function Landing() {
   return (
     <MarketingShell>
-      <SeoHead
-        title="ميل IQ | منصة إنشاء المتاجر الإلكترونية في العراق"
-        description="ميل IQ منصة عراقية متكاملة لإنشاء المتاجر الإلكترونية بسهولة. أنشئ متجرك، أدر الطلبات، واستقبل المدفوعات خلال دقائق. ابدأ الآن مجاناً."
-        path="/"
-        ogTitle="ميل IQ | أنشئ متجرك الإلكتروني في العراق"
-        schemas={LANDING_SCHEMAS}
-      />
+      <SeoHead {...HOME_PAGE} schemas={LANDING_SCHEMAS} />
       {/* `clip`, not `hidden`: `overflow-x: hidden` computes `overflow-y` to
           `auto`, which turns this wrapper into a scroll container and breaks
           the smooth scroll the nav anchors rely on. */}
@@ -71,6 +50,7 @@ function Landing() {
           <BenefitsSection />
           <PlatformSection />
           <FeaturesSection />
+          <WebBuilderSection />
           {/* <ProductShowcase /> */}
           <AppDownloadSection />
           <PricingSection />

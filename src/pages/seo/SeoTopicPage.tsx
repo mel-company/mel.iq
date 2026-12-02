@@ -6,6 +6,7 @@ import SeoHead, {
   faqSchema,
   softwareApplicationSchema,
 } from "../../seo/SeoHead";
+import { GUIDES_PAGE } from "../../seo/pages";
 import { getTopic, SEO_TOPICS } from "../../seo/topics";
 import type { SeoTopic } from "../../seo/types";
 
@@ -194,12 +195,7 @@ export function SeoGuidesIndex() {
 
   return (
     <MarketingShell>
-      <SeoHead
-        title="أدلة التجارة الإلكترونية في العراق | Mel IQ"
-        description="أدلة ميل لإنشاء متجر إلكتروني، POS، المخزون، زين كاش، والدفع الإلكتروني في العراق."
-        path="/guides"
-        schemas={schemas}
-      />
+      <SeoHead {...GUIDES_PAGE} schemas={schemas} />
       <div className="mx-auto max-w-[900px] px-4 py-16 sm:px-6">
         <SectionEyebrow as="p">أدلة ميل</SectionEyebrow>
         <h1 className="text-display mt-6 mb-4 text-right">

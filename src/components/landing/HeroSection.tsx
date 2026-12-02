@@ -29,14 +29,14 @@ function ComposerFallback() {
  */
 function HeroSection() {
   return (
-    <section className="relative px-4 pb-16 pt-36 lg:pb-20 lg:pt-48">
+    <section className="brand-band on-brand relative px-4 pb-16 pt-36 lg:pb-20 lg:pt-48">
       {/* The grounds the Figma frame paints behind the hero: a deep indigo
           wash off the left shoulder and a violet bloom behind the composer. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block"
       >
-        {/* Soft lilac wash in light; original indigo blooms only in dark. */}
+        {/* Dark only: light mode paints the brand wash on the section. */}
         <div className="animate-bloom absolute -start-1/4 top-0 size-[780px] glow [--glow:#4f60f914] [--glow-spread:280px] dark:[--glow:#1b114791] dark:[--glow-spread:320px]" />
         <div
           className="animate-bloom absolute start-1/2 top-1/3 size-[620px] -translate-x-1/2 glow [--glow:#b282ff10] [--glow-spread:260px] dark:[--glow:#3b2a8f38] dark:[--glow-spread:300px]"
@@ -76,11 +76,35 @@ function HeroSection() {
         {/* The mockup is decorative — the dashboard it shows is described by
             the features section below — so it is hidden from assistive tech
             rather than given a caption that repeats the page. */}
-        <div className="w-full max-w-[420px] shrink-0 lg:w-[34%] lg:max-w-[560px]">
-          {/* WebP + srcset keep the LCP candidate under ~25KB on mobile.
+        <div
+          data-reveal="zoom"
+          className="w-full max-w-[420px] shrink-0 lg:w-[34%] lg:max-w-[560px]"
+          style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
+        >
+          {/* The float lives on the image, not the revealing wrapper: the two
+              would otherwise both be animating `translate`.
+              WebP + srcset keep the LCP candidate under ~25KB on mobile.
               decoding=sync so the browser prioritizes painting this over
               async decode of below-fold work. */}
-          <picture>
+          <picture className="dark:hidden">
+            <source
+              type="image/webp"
+              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w"
+              sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+            />
+            <img
+              src="/images/landing/hero-phone-light.webp"
+              alt=""
+              aria-hidden
+              width={658}
+              height={781}
+              fetchPriority="high"
+              decoding="sync"
+              draggable={false}
+              className="animate-drift pointer-events-none block h-auto w-full select-none"
+            />
+          </picture>
+          <picture className="hidden dark:block">
             <source
               type="image/webp"
               srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"

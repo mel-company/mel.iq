@@ -91,6 +91,19 @@ const answerable = (questions: unknown): DesignQuestion[] =>
       question.options.length > 0,
   );
 
+/** The question the server asks first, whose answer narrows the template pick. */
+const LOOK_QUESTION_ID = "store-style";
+
+/** Where to resume: the first question with no answer yet, or past the end. */
+const firstUnanswered = (questions: DesignQuestion[], answers: DesignAnswers): number => {
+  const index = questions.findIndex((question) => !answers[question.id]?.length);
+  return index === -1 ? questions.length : index;
+};
+
+/** True when `next` asks something `current` does not. */
+const asksMore = (current: DesignQuestion[], next: DesignQuestion[]): boolean =>
+  next.some((question) => !current.some((known) => known.id === question.id));
+
 const MAX_IMAGES = 3;
 /**
  * Brand-kit pages accepted.
@@ -129,6 +142,31 @@ const STARTER_PROMPTS = [
   "متجر عطور ومستحضرات تجميل",
   "متجر قرطاسية ومستلزمات مكتبية",
 ];
+
+/** A starter prompt chip. It fills the box rather than submitting, because
+ *  the merchant still wants to edit the description before spending a
+ *  credit on it. `inert` marks the marquee's duplicate copy. */
+function StarterChip({
+  starter,
+  inert = false,
+  onPick,
+}: {
+  starter: string;
+  inert?: boolean;
+  onPick: (starter: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      dir="rtl"
+      tabIndex={inert ? -1 : undefined}
+      onClick={() => onPick(starter)}
+      className="composer-chip shrink-0 whitespace-nowrap rounded-xl border border-hairline px-4 py-2.5 text-xs text-frost transition-colors hover:border-brand-primary/30 hover:bg-glass"
+    >
+      {starter}
+    </button>
+  );
+}
 
 /** Same pattern the server uses to spot a Figma link in free text. */
 const FIGMA_URL =
@@ -382,6 +420,8 @@ export default function PromptComposer() {
   const questionsRef = useRef<DesignQuestion[]>([]);
   questionsRef.current = questions;
   const designResumingRef = useRef(false);
+  /** The design being decided, so the look answer can reach it while it waits. */
+  const designJobRef = useRef<string | null>(null);
   designResumingRef.current = designResuming;
   const [visitedQuestions, setVisitedQuestions] = useState<Set<string>>(
     () => new Set(),
@@ -425,6 +465,10 @@ export default function PromptComposer() {
   /** Focused after a starter chip fills the box, so the caret is already
    *  where the merchant will start editing. */
   const promptInput = useRef<HTMLTextAreaElement>(null);
+  const pickStarter = (starter: string) => {
+    setPrompt(starter);
+    promptInput.current?.focus();
+  };
   const recorderRef = useRef<MediaRecorder | null>(null);
   const microphoneStreamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
@@ -566,8 +610,15 @@ export default function PromptComposer() {
         }
 
         if (data.designing) {
-          // Still deciding the design. Nothing to ask yet beyond what the
-          // merchant may already be answering, so keep following it.
+          // Still deciding the design. It may be waiting on the look, which
+          // is on the row for exactly this: put it up if nothing is yet.
+          designJobRef.current = generationId;
+          const asked = answerable(data.questions);
+          if (!questionsRef.current.length && asked.length) {
+            setQuestions(asked);
+            setQuestionIndex(firstUnanswered(asked, answersRef.current));
+            setQuestionsReady(true);
+          }
           setDesignResuming(true);
           return;
         }
@@ -612,10 +663,12 @@ export default function PromptComposer() {
           // is parked for the build, the questions the merchant may already be
           // answering stay as they are, and the confirmation they may already
           // have given still counts.
-          if (!questionsRef.current.length) {
-            const asked = answerable(data.questions);
+          // Questions already up stay as they are, unless the design asked
+          // more since (the colours, after the look it was waiting on).
+          const asked = answerable(data.questions);
+          if (!questionsRef.current.length || asksMore(questionsRef.current, asked)) {
             setQuestions(asked);
-            setQuestionIndex(0);
+            setQuestionIndex(firstUnanswered(asked, answersRef.current));
           }
           setQuestionsReady(true);
           if (data.storeName) setStoreName(data.storeName);
@@ -1032,6 +1085,7 @@ export default function PromptComposer() {
             referenceImages,
             figmaUrl: figmaUrl ?? undefined,
             figmaToken: localStorage.getItem("figma_token") ?? undefined,
+            lookFirst: true,
           },
           (event: GenerationEvent) => {
             switch (event.type) {
@@ -1056,7 +1110,13 @@ export default function PromptComposer() {
                 setStoreName(event.storeName);
                 break;
               case "questions": {
-                setQuestions(answerable(event.questions));
+                // Asked in two goes on the template route: the look alone
+                // first, then the look again with the colours once a template
+                // in that look is picked. The second keeps what was answered
+                // and opens on the first question still open.
+                const asked = answerable(event.questions);
+                const resumeAt = firstUnanswered(asked, answersRef.current);
+                setQuestions(asked);
                 setQuestionsReady(true);
                 addStatus("جهزنا أسئلة قصيرة لتخصيص تصميم متجرك");
                 // Deliberately unanswered. Pre-seeding the recommendations put a
@@ -1066,13 +1126,14 @@ export default function PromptComposer() {
                 // reference. Leaving this empty keeps the step optional without
                 // claiming an answer: the server falls back to `defaultAnswers`
                 // and weighs it as a recommendation instead of a decision.
-                setQuestionIndex(0);
+                setQuestionIndex(resumeAt);
                 break;
               }
               case "job":
                 // Recorded now so a dropped stream, a reload or a closed tab
                 // can find this design again while it is still being decided.
                 jobId = event.id;
+                designJobRef.current = event.id;
                 writeActiveRun({
                   id: event.id,
                   startedAt: Date.now(),
@@ -1353,6 +1414,13 @@ export default function PromptComposer() {
     answersRef.current = merged;
     setAnswers(merged);
 
+    // The design may be waiting on this one to pick a template; tell it now
+    // rather than with the build. A failed call only loses the narrowing: the
+    // answer still goes with the build, which re-picks in that look.
+    if (question.id === LOOK_QUESTION_ID && designJobRef.current && next[0]) {
+      void aiStoreGeneratorAPI.chooseLook(designJobRef.current, next[0]).catch(() => undefined);
+    }
+
     if (autoAdvance) {
       setVisitedQuestions((previous) => new Set(previous).add(question.id));
       setQuestionIndex((i) => Math.min(i + 1, questions.length));
@@ -1631,7 +1699,7 @@ export default function PromptComposer() {
 
   return (
     <div className="w-full">
-      <div className="mx-auto w-full max-w-[791px] rounded-[32px] border border-hairline p-3 backdrop-blur-[50px] transition-colors focus-within:border-brand-primary/25">
+      <div className="composer-shell mx-auto w-full max-w-[791px] rounded-[32px] border border-hairline p-3 backdrop-blur-[50px] transition-colors focus-within:border-brand-primary/25">
         <div className="flex flex-col gap-3 rounded-3xl p-3 text-right">
           <textarea
             ref={promptInput}
@@ -1646,7 +1714,7 @@ export default function PromptComposer() {
             }}
             rows={3}
             placeholder="اوصف متجرك… مثال: متجر لبيع الأجهزة الإلكترونية والهواتف الذكية في بغداد، بألوان زرقاء عصرية"
-            className="min-h-[117px] w-full resize-none rounded-[18px] bg-glass p-[18px] text-frost placeholder:text-dim focus:outline-none"
+            className="composer-field min-h-[117px] w-full resize-none rounded-[18px] bg-glass p-[18px] text-frost placeholder:text-dim focus:outline-none"
           />
 
           {/* Only shown as the limit gets close — a counter on every short
@@ -1763,7 +1831,7 @@ export default function PromptComposer() {
                   <div
                     role="menu"
                     aria-label="نوع المرفق"
-                    className="absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-hairline bg-ink-raised p-1 shadow-2xl dark:bg-[#241f56]"
+                    className="off-brand absolute bottom-full start-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border border-hairline bg-ink-raised p-1 shadow-2xl dark:bg-[#241f56]"
                   >
                     <AttachOption
                       icon={<ImagePlus size={16} />}
@@ -1830,7 +1898,7 @@ export default function PromptComposer() {
                 prompt.trim().length < PROMPT_MIN_LENGTH ||
                 prompt.length > PROMPT_MAX_LENGTH
               }
-              className="inline-flex cursor-pointer py-2.5 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-violet to-brand-indigo ps-3 pe-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="composer-submit inline-flex cursor-pointer py-2.5 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-brand-violet to-brand-indigo ps-3 pe-4 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <span className="flex size-7 items-center justify-center rounded-full bg-white/20">
                 {busy ? (
@@ -1856,19 +1924,28 @@ export default function PromptComposer() {
       {/* Starter prompts. The design shows four chips under the composer; they
           fill the box rather than submit, because the merchant still wants to
           edit the description before spending a credit on it. */}
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+      {/* Phones: one row that scrolls on its own (twice over, so the -50%
+          translate loops seamlessly; the copy is inert). Pauses on touch.
+          Wider screens: the chips wrap in place. */}
+      <div dir="ltr" className="marquee-mask marquee-host mt-6 -mx-3 overflow-hidden sm:hidden">
+        <div className="marquee-track marquee-track-reverse items-center [animation-duration:28s]">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0 items-center gap-2 pe-2" aria-hidden={copy === 1 || undefined}>
+              {STARTER_PROMPTS.map((starter) => (
+                <StarterChip
+                  key={`${copy}-${starter}`}
+                  starter={starter}
+                  inert={copy === 1}
+                  onPick={pickStarter}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-6 hidden flex-wrap items-center justify-center gap-2 sm:flex">
         {STARTER_PROMPTS.map((starter) => (
-          <button
-            key={starter}
-            type="button"
-            onClick={() => {
-              setPrompt(starter);
-              promptInput.current?.focus();
-            }}
-            className="rounded-xl border border-hairline px-4 py-2.5 text-xs text-frost transition-colors hover:border-brand-primary/30 hover:bg-glass"
-          >
-            {starter}
-          </button>
+          <StarterChip key={starter} starter={starter} onPick={pickStarter} />
         ))}
       </div>
 

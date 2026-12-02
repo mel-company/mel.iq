@@ -54,7 +54,7 @@ const PERIODS: {
  * leaves out. A row from `GET /plan` overrides every number here, so a price
  * or cap edited in the owner dashboard reaches the card.
  */
-const CATALOGUE = {
+export const CATALOGUE = {
   BASIC: {
     monthly: 19_000,
     quarterlyPercent: 10,
@@ -69,7 +69,7 @@ const CATALOGUE = {
   },
 } as const;
 
-const formatIqd = (amount: number) => amount.toLocaleString("en-IQ");
+export const formatIqd = (amount: number) => amount.toLocaleString("en-IQ");
 
 function monthsLabel(n: number) {
   if (n === 1) return "شهر";
@@ -78,7 +78,7 @@ function monthsLabel(n: number) {
   return `${n} شهراً`;
 }
 
-function readIntro(row: any, fallback: IntroOffer): IntroOffer {
+export function readIntro(row: any, fallback: IntroOffer): IntroOffer {
   const intro = row?.pricing?.monthly?.intro;
   if (!intro || typeof intro !== "object") return fallback;
   return {
@@ -90,7 +90,7 @@ function readIntro(row: any, fallback: IntroOffer): IntroOffer {
   };
 }
 
-const capLine = (
+export const capLine = (
   limit: unknown,
   fallback: number | null,
   capped: (n: number) => string,
@@ -267,6 +267,9 @@ const enterprisePlan = (growName: string): PlanCardModel => ({
   ctaLabel: "اطلب عرضاً",
 });
 
+/** How many feature lines a card shows on phones before «عرض كل المزايا». */
+const PHONE_FEATURES = 5;
+
 /** The bullet marker: a dark plate with a small brand dot centred on it. */
 function FeatureMarker() {
   return (
@@ -291,17 +294,18 @@ function PlanCard({
   /** Opens the institutions sales form instead of navigating to /contact. */
   onContactRequest?: () => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const href = plan.href ?? (plan.contactOnly ? "/contact" : "/checkout");
   const ctaLabel =
     plan.ctaLabel ?? (plan.contactOnly ? "اطلب عرضاً" : "ابدأ الآن");
   const ctaClass = plan.featured
-    ? "relative inline-flex items-center rounded-full bg-gradient-to-b from-[#343754]/60 via-[#aab1ec]/60 to-[#343754]/60 p-px shadow-[0_0_16px_rgba(52,92,232,0.6)] transition-shadow hover:shadow-[0_0_24px_rgba(52,92,232,0.85)]"
+    ? "relative inline-flex items-center rounded-full bg-white/35 p-px shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-shadow dark:bg-transparent dark:bg-gradient-to-b dark:from-[#343754]/60 dark:via-[#aab1ec]/60 dark:to-[#343754]/60 dark:shadow-[0_0_16px_rgba(52,92,232,0.6)] dark:hover:shadow-[0_0_24px_rgba(52,92,232,0.85)]"
     : "relative inline-flex items-center rounded-full bg-gradient-to-b from-[#4d4d4d] via-white to-transparent p-px shadow-[0_0_16px_rgba(57,115,233,0.25)] transition-opacity hover:opacity-90";
   const ctaInner = (
     <span
       className={`flex items-center gap-[13px] rounded-full px-7 py-2.5 text-base leading-6 text-frost ${
         plan.featured
-          ? "bg-gradient-to-l from-[#4f60f9] to-[#7569ff]"
+          ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
           : "bg-ink-panel dark:bg-[#00031c]"
       }`}
     >
@@ -318,15 +322,17 @@ function PlanCard({
         plan.featured
           ? // A thick gradient frame: the wash is the element's own background
             // and the near-black ground is inset over it.
-            "card-hover relative flex h-full flex-col rounded-3xl bg-gradient-to-b from-[#463bbf] via-[#9c96e3] to-[#463bbf] p-1"
+            // Light: the Figma's violet -> cyan frame under a deep drop shadow.
+            "card-hover relative flex h-full flex-col rounded-3xl bg-[linear-gradient(119deg,#b282ff_14%,#33c5ff_86%)] p-1 shadow-[0_24px_30px_rgba(79,18,184,0.35)] dark:bg-transparent dark:bg-gradient-to-b dark:from-[#463bbf] dark:via-[#9c96e3] dark:to-[#463bbf] dark:shadow-none"
           : // The side cards' 1px frame runs dark at the edges and lilac at
             // the middle.
-            "card-hover relative flex h-full flex-col rounded-3xl bg-gradient-to-r from-[#1b1841] via-[#a68cf0] to-[#1b1841] p-px"
+            // the middle; in light it fades from the panel to violet.
+            "card-hover relative flex h-full flex-col rounded-3xl bg-gradient-to-r from-[#f5f6fa] via-[#7d26f7] to-[#f5f6fa] p-px dark:from-[#1b1841] dark:via-[#a68cf0] dark:to-[#1b1841]"
       }`}
     >
       <div
-        className={`flex min-h-0 flex-1 flex-col gap-12 rounded-[20px] bg-ink-raised px-8 pt-8 dark:bg-[#06051e] ${
-          plan.featured ? "pb-10" : "pb-8"
+        className={`flex min-h-0 flex-1 flex-col gap-8 rounded-[20px] px-6 pt-7 lg:gap-12 lg:px-8 lg:pt-8 dark:bg-[#06051e] ${
+          plan.featured ? "brand-band on-brand pb-8 lg:pb-10" : "bg-ink-panel pb-7 lg:pb-8"
         }`}
       >
         <div className="flex flex-col gap-6 text-right">
@@ -345,27 +351,50 @@ function PlanCard({
           ) : null}
           <div
             className={`h-px w-full bg-gradient-to-l from-transparent to-transparent ${
-              plan.featured ? "via-[#3f48d9]" : "via-[#9262ad]"
+              plan.featured
+                ? "via-white/50 dark:via-[#3f48d9]"
+                : "via-[#82529d] dark:via-[#9262ad]"
             }`}
           />
         </div>
 
         {plan.features.length > 0 && (
-          <ul className="flex flex-col gap-5">
-            {plan.features.map((feature) => (
-              <li key={feature} className="flex items-center gap-4">
-                <span className="flex-1 text-right text-[15px] leading-[1.43] text-frost">
-                  {feature}
-                </span>
-                <FeatureMarker />
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-4 lg:gap-5">
+              {plan.features.map((feature, i) => (
+                <li
+                  key={feature}
+                  className={`items-center gap-4 ${
+                    expanded || i < PHONE_FEATURES ? "flex" : "hidden lg:flex"
+                  }`}
+                >
+                  <span className="flex-1 text-right text-[15px] leading-[1.43] text-frost">
+                    {feature}
+                  </span>
+                  <FeatureMarker />
+                </li>
+              ))}
+            </ul>
+            {/* Phones stack the three cards, so each one lists its first
+                lines and folds the rest behind this toggle. */}
+            {plan.features.length > PHONE_FEATURES && (
+              <button
+                type="button"
+                onClick={() => setExpanded((open) => !open)}
+                aria-expanded={expanded}
+                className="self-start text-sm font-medium text-frost underline decoration-current/30 underline-offset-4 lg:hidden"
+              >
+                {expanded
+                  ? "إخفاء التفاصيل"
+                  : `عرض كل المزايا (${plan.features.length})`}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Pushed to the card's foot so the prices line up even though the
             blurbs and lists above them run to different heights. */}
-        <div className="mt-auto flex flex-col items-end gap-12">
+        <div className="mt-auto flex flex-col items-end gap-8 lg:gap-12">
           <div className="flex flex-col items-end gap-3">
             {plan.listPrice && (
               <span className="text-lg leading-6 text-ash line-through decoration-ash/70">
@@ -409,16 +438,12 @@ function PlanCard({
 }
 
 /**
- * Landing pricing: Basic and Grow, the two plans on sale, with Enterprise
- * beside them, and a monthly / 3 months / yearly switch. `GET /plan` supplies
- * each plan's id (so checkout opens with it preselected), price, offer and
- * caps; the catalogue above stands in for a row that is not there.
+ * The Basic and Grow rows from `GET /plan` (undefined until they load, or
+ * when the database has no enabled row for that code). The pricing cards and
+ * the /pricing comparison table both read them, so the two never disagree.
  */
-function PricingSection() {
+export function usePlanRows(): { basicRow: any; growRow: any } {
   const { data } = useFetchAllPlans();
-  const [period, setPeriod] = useState<Period>("MONTHLY");
-  const [institutionOpen, setInstitutionOpen] = useState(false);
-
   const raw = Array.isArray(data)
     ? data
     : (data as any)?.data || (data as any)?.plans || [];
@@ -430,8 +455,19 @@ function PricingSection() {
             String(plan?.code || "").toUpperCase() === code,
         )
       : undefined;
-  const basicRow = rowFor("BASIC");
-  const growRow = rowFor("PLUS");
+  return { basicRow: rowFor("BASIC"), growRow: rowFor("PLUS") };
+}
+
+/**
+ * Landing pricing: Basic and Grow, the two plans on sale, with Enterprise
+ * beside them, and a monthly / 3 months / yearly switch. `GET /plan` supplies
+ * each plan's id (so checkout opens with it preselected), price, offer and
+ * caps; the catalogue above stands in for a row that is not there.
+ */
+function PricingSection() {
+  const { basicRow, growRow } = usePlanRows();
+  const [period, setPeriod] = useState<Period>("MONTHLY");
+  const [institutionOpen, setInstitutionOpen] = useState(false);
 
   const checkoutHref = (row: any) =>
     row
@@ -513,13 +549,13 @@ function PricingSection() {
             className="text-prose-lg max-w-[1181px] text-center"
             style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
           >
-            اختر الباقة التي تناسب متجرك، ووفّر أكثر عند الاشتراك لـ 3 أشهر أو
-            لسنة كاملة.
+            ابدأ اليوم بدون بطاقة دفع، وغيّر باقتك أو ألغِها في أي وقت. ووفّر
+            أكثر عند الاشتراك لـ 3 أشهر أو لسنة كاملة.
           </p>
           <div
             role="tablist"
             aria-label="مدة الاشتراك"
-            className="flex max-w-full flex-wrap justify-center rounded-full bg-slate p-1 dark:bg-[#131331]"
+            className="flex max-w-full flex-wrap justify-center rounded-full bg-white p-1 shadow-[0_6px_24px_rgba(30,30,90,0.08)] dark:bg-[#131331] dark:shadow-none"
           >
             {PERIODS.map((option) => (
               <button

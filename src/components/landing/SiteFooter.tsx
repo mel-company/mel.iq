@@ -20,11 +20,11 @@ const LEGAL = [
 ];
 
 /**
- * Product links match the landing nav: scroll to sections on `/`, not the
- * old standalone /pricing /about /contact routes.
+ * Product links match the landing nav: pricing and contact are their own
+ * routes; «من نحن» scrolls to its section on `/`.
  */
 const FOOTER_PRODUCT = [
-  { label: "الباقات", to: "/#pricing", hash: "#pricing" },
+  { label: "الباقات", to: "/pricing" },
   { label: "الأدلة", to: "/guides" },
   { label: "تواصل معنا", to: "/contact" },
   { label: "من نحن", to: "/#about", hash: "#about" },
@@ -41,7 +41,7 @@ function SiteFooter() {
   };
 
   return (
-    <footer className="bg-gradient-to-b from-ink to-ink-panel px-6 py-14 dark:from-[#03010f] dark:to-[#11054d] lg:px-24">
+    <footer className="bg-gradient-to-b from-white from-20% to-[#eeeaff] px-6 py-14 dark:from-[#03010f] dark:to-[#11054d] lg:px-24">
       <div className="mx-auto max-w-[1541px]">
         <div data-reveal className="flex flex-col items-center gap-4">
           <Link to="/" className="flex items-center gap-5" aria-label="ميل — الصفحة الرئيسية">

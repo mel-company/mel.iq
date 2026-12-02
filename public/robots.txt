@@ -2,8 +2,18 @@ User-agent: *
 Allow: /
 Content-Signal: search=yes, ai-train=no, ai-input=yes
 
-# منع الزحف للداشبورد
-Disallow: /dashboard/
+# منع الزحف للداشبورد وصفحات الحساب
+Disallow: /dashboard
+Disallow: /store/
+Disallow: /login
+Disallow: /otp
+Disallow: /account/
+Disallow: /checkout
+Disallow: /ticket/
+Disallow: /domain-connect/
+Disallow: /delete-account
+Disallow: /seo-pages/
+Disallow: /__dev/
 Disallow: /admin/
 Disallow: /owner/
 Disallow: /employee/

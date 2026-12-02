@@ -11,6 +11,12 @@ import { useAuth } from "./contexts/AuthContext";
 import { Toaster } from "./components/ui/sonner";
 import { SEO_TOPIC_SLUGS } from "./seo/topics";
 import SeoHead from "./seo/SeoHead";
+import {
+  CONTACT_PAGE,
+  PRICING_PAGE,
+  PRIVACY_PAGE,
+  TERMS_PAGE,
+} from "./seo/pages";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 
 // Heavy / rarely-hit routes stay out of the landing bundle so Slow-4G mobile
@@ -18,6 +24,7 @@ import RouteErrorBoundary from "./components/RouteErrorBoundary";
 const DevProgressPreview = lazy(() => import("./pages/__DevProgressPreview"));
 const DevManagePreview = lazy(() => import("./pages/__DevManagePreview"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Pricing = lazy(() => import("./pages/Pricing"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const CheckoutPaymentReturn = lazy(() => import("./pages/CheckoutPaymentReturn"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
@@ -29,6 +36,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const StoreManagement = lazy(() => import("./pages/StoreManagement"));
 const DomainConnectDone = lazy(() => import("./pages/DomainConnectDone"));
 const OTPVerification = lazy(() => import("./pages/Otp"));
+const ShopperSignIn = lazy(() => import("./pages/ShopperSignIn"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AuthRedirectError = lazy(() => import("./pages/AuthRedirectError"));
 const PublicTicketChat = lazy(() => import("./pages/PublicTicketChat"));
@@ -79,6 +87,7 @@ function App() {
           {/* No navbar on the auth screens: the frames are standalone, and a
               half-finished sign-in is not somewhere to offer more navigation. */}
           <Route path="/login" element={<Login />} />
+          <Route path="/account/signin" element={<ShopperSignIn />} />
           <Route
             path="/otp"
             element={
@@ -135,20 +144,24 @@ function App() {
             element={<DevManagePreview />}
           />
 
-          {/* Marketing: only `/` and `/contact`. Old /about + /pricing
-              redirect into landing sections so bookmarks still work. */}
+          {/* Marketing: `/`, `/pricing` and `/contact`. Old /about redirects
+              into its landing section so bookmarks still work. */}
           <Route path="/" element={<Landing />} />
           <Route path="/about" element={<Navigate to="/#about" replace />} />
-          <Route path="/pricing" element={<Navigate to="/#pricing" replace />} />
+          <Route
+            path="/pricing"
+            element={
+              <MarketingShell>
+                <SeoHead {...PRICING_PAGE} />
+                <Pricing />
+              </MarketingShell>
+            }
+          />
           <Route
             path="/contact"
             element={
               <MarketingShell>
-                <SeoHead
-                  title="تواصل معنا | دعم Mel IQ"
-                  description="تواصل مع فريق ميل في العراق للمساعدة في إطلاق متجرك الإلكتروني أو أسئلة الباقات والدعم."
-                  path="/contact"
-                />
+                <SeoHead {...CONTACT_PAGE} />
                 <Contact />
               </MarketingShell>
             }
@@ -166,6 +179,7 @@ function App() {
             path="/privacy-policy"
             element={
               <MarketingShell>
+                <SeoHead {...PRIVACY_PAGE} />
                 <PrivacyPolicy />
               </MarketingShell>
             }
@@ -174,6 +188,7 @@ function App() {
             path="/terms-of-use"
             element={
               <MarketingShell>
+                <SeoHead {...TERMS_PAGE} />
                 <TermsOfUse />
               </MarketingShell>
             }
@@ -202,6 +217,14 @@ function App() {
             path="/templates"
             element={
               <>
+                {/* Old demo page with made-up prices: kept reachable but out
+                    of search results. */}
+                <SeoHead
+                  title="القوالب | ميل IQ"
+                  description="قوالب ميل للمتاجر."
+                  path="/templates"
+                  noindex
+                />
                 <Navbar />
                 <Templates />
               </>
@@ -211,6 +234,12 @@ function App() {
             path="*"
             element={
               <>
+                <SeoHead
+                  title="الصفحة غير موجودة | ميل IQ"
+                  description="الصفحة التي تبحث عنها غير موجودة."
+                  path={pathname}
+                  noindex
+                />
                 <Navbar />
                 <NotFound />
               </>

@@ -1,6 +1,7 @@
 import { ArrowUpLeft } from "../icons";
 import { Link } from "react-router-dom";
 import SectionEyebrow from "./SectionEyebrow";
+import ScrollFillText from "./ScrollFillText";
 
 /**
  * In RTL reading order, which is the reverse of how the Figma frame lays the
@@ -42,7 +43,7 @@ function AboutSection() {
   return (
     <section id="about" className="relative overflow-hidden px-4 py-20 sm:px-6 lg:py-28">
       {/* Concentric rings and a violet bloom, both painted behind the copy. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden items-center justify-center dark:flex">
         {[1725, 1562, 1398, 1210, 1007].map((size) => (
           <div
             key={size}
@@ -59,28 +60,31 @@ function AboutSection() {
             <SectionEyebrow>تعرف عن ميل</SectionEyebrow>
           </div>
 
-          <div
-            data-reveal
+          <ScrollFillText
             className="max-w-[1181px] text-center"
-            style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-          >
-            <p className="text-prose-lg">
-              <span className="text-[1.35em] font-bold text-frost">
-                تأسست ميل.IQ برؤية بسيطة,
-              </span>{" "}
-              جعل أدوات الأعمال القوية في متناول الجميع، بغض النظر عن حجمهم أو
-              ميزانيتهم.
-            </p>
-            <p className="text-prose-lg mt-2 text-justify">
-              بدأنا كفريق صغير من المطورين والمصممين المتحمسين الذين كانوا
-              محبطين من تعقيد وتكلفة الحلول الموجودة. اليوم، نمونا لتصبح منصة
-              موثوقة تخدم آلاف العملاء في جميع أنحاء العالم. التزامنا بالابتكار
-              ورضا العملاء والتحسين المستمر جعلنا رائدين في صناعتنا. نتطور
-              باستمرار، نضيف ميزات جديدة، ونحسن خدماتنا بناءً على ملاحظات
-              مجتمعنا الرائع. انضم إلينا في هذه الرحلة واختبر الفرق الذي يمكن أن
-              تحدثه mel.iq لعملك.
-            </p>
-          </div>
+            paragraphs={[
+              {
+                className: "text-prose-lg",
+                segments: [
+                  { text: "تأسست ميل.IQ برؤية بسيطة,", className: "text-[1.35em] font-bold text-frost" },
+                  { text: "جعل أدوات الأعمال القوية في متناول الجميع، بغض النظر عن حجمهم أو ميزانيتهم." },
+                ],
+              },
+              {
+                className: "text-prose-lg mt-2 text-justify",
+                segments: [
+                  {
+                    text:
+                      "بدأنا كفريق صغير من المطورين والمصممين المتحمسين الذين كانوا محبطين من تعقيد وتكلفة الحلول الموجودة. " +
+                      "اليوم، نمونا لتصبح منصة موثوقة تخدم آلاف العملاء في جميع أنحاء العالم. " +
+                      "التزامنا بالابتكار ورضا العملاء والتحسين المستمر جعلنا رائدين في صناعتنا. " +
+                      "نتطور باستمرار، نضيف ميزات جديدة، ونحسن خدماتنا بناءً على ملاحظات مجتمعنا الرائع. " +
+                      "انضم إلينا في هذه الرحلة واختبر الفرق الذي يمكن أن تحدثه mel.iq لعملك.",
+                  },
+                ],
+              },
+            ]}
+          />
         </div>
 
         <Link
@@ -96,7 +100,7 @@ function AboutSection() {
           </span>
         </Link>
 
-        <dl className="grid w-full max-w-[1212px] grid-cols-1 gap-y-10 rounded-[32px] bg-white/[0.03] py-6 sm:grid-cols-3 sm:gap-y-0">
+        <dl className="grid w-full max-w-[1212px] grid-cols-1 gap-y-10 rounded-[32px] bg-ink-panel py-6 ring-1 ring-inset ring-hairline dark:bg-white/[0.03] dark:ring-0 sm:grid-cols-3 sm:gap-y-0">
           {STATS.map((stat, i) => (
             <div
               key={stat.figure}
