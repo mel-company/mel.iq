@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const PromptComposer = lazy(() => import("../ai/PromptComposer"));
 
@@ -14,7 +15,8 @@ function ComposerFallback() {
               <div className="size-11 animate-pulse rounded-xl bg-glass" />
               <div className="size-11 animate-pulse rounded-xl bg-glass" />
             </div>
-            <div className="h-11 w-28 animate-pulse rounded-xl bg-glass" />          </div>
+            <div className="h-11 w-28 animate-pulse rounded-xl bg-glass" />
+          </div>
         </div>
       </div>
     </div>
@@ -28,6 +30,8 @@ function ComposerFallback() {
  * dropped — it is the only picture of the product above the fold).
  */
 function HeroSection() {
+  const { isDark } = useTheme();
+
   return (
     <section className="brand-band on-brand relative px-4 pb-16 pt-36 lg:pb-20 lg:pt-48">
       {/* The grounds the Figma frame paints behind the hero: a deep indigo
@@ -73,55 +77,52 @@ function HeroSection() {
           </div>
         </div>
 
-        {/* The mockup is decorative — the dashboard it shows is described by
-            the features section below — so it is hidden from assistive tech
-            rather than given a caption that repeats the page. */}
-        <div
-          data-reveal="zoom"
-          className="w-full max-w-[420px] shrink-0 lg:w-[34%] lg:max-w-[560px]"
-          style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
-        >
-          {/* The float lives on the image, not the revealing wrapper: the two
-              would otherwise both be animating `translate`.
-              WebP + srcset keep the LCP candidate under ~25KB on mobile.
+        {/* No data-reveal on the mockup: opacity-0 until reveal-in delays LCP
+            when this image is the largest paint. Theme toggle mounts only the
+            active asset so mobile does not download both light and dark. */}
+        <div className="w-full max-w-[420px] shrink-0 lg:w-[34%] lg:max-w-[560px]">
+          {/* WebP + srcset keep the LCP candidate under ~25KB on mobile.
               decoding=sync so the browser prioritizes painting this over
               async decode of below-fold work. */}
-          <picture className="dark:hidden">
-            <source
-              type="image/webp"
-              srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w"
-              sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
-            />
-            <img
-              src="/images/landing/hero-phone-light.webp"
-              alt=""
-              aria-hidden
-              width={658}
-              height={781}
-              fetchPriority="high"
-              decoding="sync"
-              draggable={false}
-              className="animate-drift pointer-events-none block h-auto w-full select-none"
-            />
-          </picture>
-          <picture className="hidden dark:block">
-            <source
-              type="image/webp"
-              srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"
-              sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
-            />
-            <img
-              src="/images/landing/hero-phone.webp"
-              alt=""
-              aria-hidden
-              width={658}
-              height={781}
-              fetchPriority="high"
-              decoding="sync"
-              draggable={false}
-              className="animate-drift pointer-events-none block h-auto w-full select-none"
-            />
-          </picture>
+          {isDark ? (
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"
+                sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+              />
+              <img
+                src="/images/landing/hero-phone.webp"
+                alt=""
+                aria-hidden
+                width={658}
+                height={781}
+                fetchPriority="high"
+                decoding="sync"
+                draggable={false}
+                className="animate-drift pointer-events-none block h-auto w-full select-none"
+              />
+            </picture>
+          ) : (
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w"
+                sizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
+              />
+              <img
+                src="/images/landing/hero-phone-light.webp"
+                alt=""
+                aria-hidden
+                width={658}
+                height={781}
+                fetchPriority="high"
+                decoding="sync"
+                draggable={false}
+                className="animate-drift pointer-events-none block h-auto w-full select-none"
+              />
+            </picture>
+          )}
         </div>
       </div>
     </section>

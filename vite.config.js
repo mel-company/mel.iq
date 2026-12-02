@@ -70,8 +70,6 @@ function seoPagesPlugin() {
         out = setTag(out, /(<meta name="twitter:url" content=")[^"]*(")/, `$1${url}$2`, "twitter:url");
         out = setTag(out, /(<meta name="twitter:title" content=")[^"]*(")/, `$1${shareTitle}$2`, "twitter:title");
         out = setTag(out, /(<meta name="twitter:description"\s+content=")[^"]*(")/, `$1${description}$2`, "twitter:description");
-        // The hero phone preload only helps the homepage.
-        out = out.replace(/\s*<!-- LCP:[\s\S]*?fetchpriority="high"\s*\/>/, "");
         this.emitFile({
           type: "asset",
           fileName: `seo-pages${page.path}.html`,
@@ -106,6 +104,12 @@ export default defineConfig({
     alias: {
       "@": resolve(__dirname, "src"),
     },
+  },
+  // Modern baseline cuts the Legacy JavaScript polyfill tax that shows up
+  // hardest under PSI mobile throttling (~10–15 KiB + parse time).
+  build: {
+    target: "es2022",
+    cssTarget: "chrome111",
   },
   // server: {
   //   proxy: {

@@ -73,18 +73,6 @@
   <!-- Theme Color -->
   <meta name="theme-color" content="#060b18" />
 
-  <!-- LCP: hero phone mockup (WebP). Discover early so Slow-4G mobile is not
-       waiting on the JS bundle to insert the <img>. -->
-  <link
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href="/images/landing/hero-phone-420.webp"
-    imagesrcset="/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w"
-    imagesizes="(min-width: 1024px) 560px, min(100vw - 2rem, 420px)"
-    fetchpriority="high"
-  />
-
   <!-- Critical Setar faces for first paint. Cairo (Google Fonts) was removed —
        it was only a fallback and cost ~1.3s of render-blocking on Slow 4G. -->
   <link
@@ -152,14 +140,10 @@
   }
   </script>
 
-  <!-- Meta Pixel loads after window `load` via src/utils/metaPixel.ts so it
-       does not compete with LCP. Noscript fallback kept for non-JS clients. -->
-  <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1062862283473154&ev=PageView&noscript=1"
-    alt="" /></noscript>
-
   <!-- Apply saved / system theme before paint so light mode does not flash
-       the dark marketing wash, and the reverse. -->
+       the dark marketing wash, and the reverse. Also inject the matching
+       hero preload so Slow-4G mobile discovers the LCP image early without
+       downloading the unused theme asset. -->
   <script>
     (function () {
       try {
@@ -169,6 +153,27 @@
           (saved !== "light" &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
+        // Homepage only — SEO shells reuse this HTML and must not steal
+        // bandwidth for a phone mockup that is not on the page.
+        if (location.pathname === "/" || location.pathname === "") {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.type = "image/webp";
+          link.fetchPriority = "high";
+          link.imageSizes =
+            "(min-width: 1024px) 560px, min(100vw - 2rem, 420px)";
+          if (dark) {
+            link.href = "/images/landing/hero-phone-420.webp";
+            link.imageSrcset =
+              "/images/landing/hero-phone-420.webp 420w, /images/landing/hero-phone.webp 840w";
+          } else {
+            link.href = "/images/landing/hero-phone-light-420.webp";
+            link.imageSrcset =
+              "/images/landing/hero-phone-light-420.webp 420w, /images/landing/hero-phone-light.webp 1318w";
+          }
+          document.head.appendChild(link);
+        }
       } catch (_) {}
     })();
   </script>
