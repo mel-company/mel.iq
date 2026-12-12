@@ -18,11 +18,11 @@ const SENT_KEY = "mel_journey_sent";
 type JourneyEvent = "visit" | "signup_open";
 
 /** Real visitors only: no localhost, no Vercel preview deploys. */
-function isLiveHost(host: string): boolean {
+export function isLiveHost(host: string): boolean {
   return host === "mel.iq" || host.endsWith(".mel.iq");
 }
 
-function isBot(): boolean {
+export function isBot(): boolean {
   if (navigator.webdriver) return true;
   return /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(
     navigator.userAgent,
@@ -37,7 +37,7 @@ function storage(): Storage | null {
   }
 }
 
-function visitorId(store: Storage): string {
+export function visitorId(store: Storage): string {
   let id = store.getItem(VISITOR_KEY);
   if (!id || !/^[A-Za-z0-9-]{8,64}$/.test(id)) {
     id =
