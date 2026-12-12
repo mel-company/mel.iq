@@ -1,4 +1,5 @@
 import axiosInstance from "@/utils/AxiosInstance";
+import { getSalesRef } from "@/utils/salesRef";
 
 export const authAPI = {
   login: async (params?: any): Promise<any> => {
@@ -18,6 +19,8 @@ export const authAPI = {
       name: params?.name,
       email: params?.email,
       password: params?.password,
+      // Sales team invite link (`?ref=`), credited by the server.
+      ref: getSalesRef(),
     });
     return data;
   },
@@ -26,6 +29,8 @@ export const authAPI = {
     const { data } = await axiosInstance.post<any>("/auth/verify", {
       phone: params?.phone,
       code: parseInt(params?.code),
+      // Credits an account with no store yet to the inviting sales member.
+      ref: getSalesRef(),
     });
     return data;
   },
