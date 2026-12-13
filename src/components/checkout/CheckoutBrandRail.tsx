@@ -5,16 +5,14 @@ type CheckoutBrandRailProps = {
 };
 
 /**
- * The offer, as the catalogue actually defines it: one free month, then six at
- * half price (`MONTHLY_PROMO` in `plan-catalog.ts`). Eight places across this app
- * advertised a 14-day trial that does not exist — including the FAQ published as
- * JSON-LD, so it was indexed — and the half-price ladder, the larger half of the
- * offer, was advertised nowhere.
+ * The offer, as the plans actually define it: Basic's free first month. The
+ * half-price months were removed on 2026-12-13 (never approved by management),
+ * so nothing here may promise a discount the server does not charge.
  */
 const TRUST = [
   {
     title: "شهر أول مجاناً",
-    detail: "ثم 6 أشهر بنصف السعر — وألِغ في أي وقت",
+    detail: "على باقة البداية — وألغِ في أي وقت",
   },
   {
     title: "دفع محلي",
