@@ -1,3 +1,5 @@
+import { trialLabel } from "../../utils/freeTrial";
+
 type CheckoutBrandRailProps = {
   currentStep: number;
   totalSteps: number;
@@ -5,14 +7,15 @@ type CheckoutBrandRailProps = {
 };
 
 /**
- * The offer, as the plans actually define it: Basic's free first month. The
+ * The offer, as the plans actually define it: a free trial in days on every
+ * plan (2026-12-13). The
  * half-price months were removed on 2026-12-13 (never approved by management),
  * so nothing here may promise a discount the server does not charge.
  */
 const TRUST = [
   {
-    title: "شهر أول مجاناً",
-    detail: "على باقة البداية — وألغِ في أي وقت",
+    title: trialLabel(),
+    detail: "على كل الباقات — وألغِ في أي وقت",
   },
   {
     title: "دفع محلي",

@@ -17,6 +17,7 @@ import {
   toLocalDigits,
 } from "@/utils/phone";
 import OtpInputs from "@/components/auth/OtpInputs";
+import { trialLabel } from "../../utils/freeTrial";
 import {
   CheckBox,
   Field,
@@ -420,7 +421,7 @@ export default function SignupFlow({
       <div className="flex flex-col gap-1.5">
         <h2 className={headline}>أنشئ حسابك</h2>
         <p className="text-sm leading-6 text-[#9aa1bd]">
-          شهر أول مجاناً على باقة البداية — وتقدر تلغي في أي وقت
+          {trialLabel()} على كل الباقات — وتقدر تلغي في أي وقت
         </p>
       </div>
 

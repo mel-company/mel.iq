@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import SectionEyebrow from "./SectionEyebrow";
 import InstitutionRequestModal from "./InstitutionRequestModal";
+import { DEFAULT_TRIAL_DAYS, trialDaysOf, trialLabel } from "../../utils/freeTrial";
 import { useFetchAllPlans } from "@/api/wrappers/plan.wrappers";
 
 type PlanCardModel = {
@@ -34,6 +35,8 @@ type IntroOffer = {
   freeMonths: number;
   discountMonths: number;
   discountPercent: number;
+  /** Days of free trial (0 = none). */
+  trialDays?: number;
 };
 
 type Period = "MONTHLY" | "QUARTERLY" | "YEARLY";
@@ -84,6 +87,7 @@ export function readIntro(row: any, fallback: IntroOffer): IntroOffer {
   return {
     enabled: intro.enabled !== false,
     freeMonths: Number(intro.freeMonths) || 0,
+    trialDays: trialDaysOf(intro),
     // No half-price intro months — only a free month (Basic) is on offer.
     discountMonths: 0,
     discountPercent: 0,
@@ -202,11 +206,7 @@ function priceCard(
 
   const parts: string[] = [];
   if (hasFree) {
-    parts.push(
-      intro.freeMonths === 1
-        ? "الشهر الأول مجاناً"
-        : `أول ${monthsLabel(intro.freeMonths)} مجاناً`,
-    );
+    parts.push(trialLabel(intro.trialDays || DEFAULT_TRIAL_DAYS));
   }
   if (hasDiscount) {
     parts.push(

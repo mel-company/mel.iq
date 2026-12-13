@@ -27,7 +27,7 @@ function CheckoutDone({
   slug: string;
   storeName: string;
   planName?: string;
-  /** e.g. «الشهر الأول ببلاش»; omitted when there is nothing to say. */
+  /** e.g. «أول 15 يوم ببلاش»; omitted when there is nothing to say. */
   planNote?: string;
   onHome: () => void;
 }) {

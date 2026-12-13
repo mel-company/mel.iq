@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import SectionEyebrow from "../landing/SectionEyebrow";
 import InstitutionRequestModal from "../landing/InstitutionRequestModal";
+import { trialLabel } from "../../utils/freeTrial";
 import {
   CATALOGUE,
   formatIqd,
@@ -336,13 +337,8 @@ function PlanComparison() {
   const growName = growRow?.name || "نمو";
   const growPopular = growRow ? Boolean(growRow.most_popular) : true;
   const basicIntro = readIntro(basicRow, CATALOGUE.BASIC.intro);
-  const freeMonths = basicIntro.enabled ? basicIntro.freeMonths : 0;
-  const note =
-    freeMonths === 1
-      ? `الشهر الأول مجاناً في باقة ${basicName}`
-      : freeMonths > 1
-        ? `أول ${freeMonths} أشهر مجاناً في باقة ${basicName}`
-        : "";
+  const trialDays = basicIntro.enabled ? basicIntro.trialDays || 0 : 0;
+  const note = trialDays > 0 ? `${trialLabel(trialDays)} على كل الباقات` : "";
 
   const plans: Record<
     PlanKey,

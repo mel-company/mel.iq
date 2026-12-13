@@ -48,6 +48,7 @@ import CheckoutBrandRail from "@/components/checkout/CheckoutBrandRail";
 import CheckoutDone from "@/components/checkout/CheckoutDone";
 import SignupFlow from "@/components/auth/SignupFlow";
 import { PaymentProviderLogo, PROVIDER_LOGOS } from "@/components/PaymentProviderPicker";
+import { DEFAULT_TRIAL_DAYS, trialDaysOf } from "../utils/freeTrial";
 import {
   BackIconButton,
   Field,
@@ -189,6 +190,7 @@ function periodCataloguePrice(
  */
 function planIntro(plan: any): {
   freeMonths: number;
+  trialDays: number;
   discountMonths: number;
   discountPercent: number;
   discountPrice: number;
@@ -216,7 +218,10 @@ function planIntro(plan: any): {
     return null;
   }
   const { enabled: _enabled, ...rest } = intro;
-  return rest;
+  return {
+    ...rest,
+    trialDays: fromPricing ? trialDaysOf(fromPricing) : DEFAULT_TRIAL_DAYS,
+  };
 }
 
 function Checkout() {
@@ -1180,9 +1185,7 @@ function Checkout() {
                                   ببلاش
                                 </span>
                                 <span className="pb-0.5 text-sm text-[#a8aec8]">
-                                  {intro.freeMonths === 1
-                                    ? "الشهر الأول"
-                                    : `أول ${intro.freeMonths} أشهر`}
+                                  أول {intro.trialDays} يوم
                                 </span>
                               </p>
                               )}
@@ -1635,7 +1638,7 @@ function Checkout() {
                 slug={createdStore.slug}
                 storeName={createdStore.name}
                 planName={formData.plan?.name}
-                planNote={noPaymentNeeded ? "الشهر الأول ببلاش" : undefined}
+                planNote={noPaymentNeeded ? `أول ${DEFAULT_TRIAL_DAYS} يوم ببلاش` : undefined}
                 onHome={() => navigate("/", { replace: true, state: FOCUS_PROMPT_STATE })}
               />
             </div>
