@@ -4,6 +4,7 @@ import {
   readIntro,
   usePlanRows,
 } from "../landing/PricingSection";
+import { trialLabel } from "../../utils/freeTrial";
 
 const PromptComposer = lazy(() => import("../ai/PromptComposer"));
 
@@ -17,14 +18,10 @@ const PromptComposer = lazy(() => import("../ai/PromptComposer"));
 function PricingClosingCta() {
   const { basicRow } = usePlanRows();
   const intro = readIntro(basicRow, CATALOGUE.BASIC.intro);
-  const freeMonths = intro.enabled ? intro.freeMonths : 0;
+  const trialDays = intro.enabled ? intro.trialDays || 0 : 0;
 
   const reassurance = [
-    freeMonths === 1
-      ? "الشهر الأول مجاناً"
-      : freeMonths > 1
-        ? `أول ${freeMonths} أشهر مجاناً`
-        : null,
+    trialDays > 0 ? trialLabel(trialDays) : null,
     "بدون بطاقة دفع",
     "إلغاء في أي وقت",
   ].filter(Boolean) as string[];
