@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { getSalesRef } from "@/utils/salesRef";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { authAPI } from "@/api/endpoints/auth.endpoints";
@@ -76,6 +77,8 @@ export default function SignupFlow({
     name: "",
     email: "",
     phone: "",
+    // MEL Partners: a rep's code, typed in. Prefilled from their link.
+    refCode: getSalesRef() ?? "",
   });
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -248,7 +251,7 @@ export default function SignupFlow({
 
     setBusy(true);
     try {
-      const result = await authAPI.verify({ phone: codePhone, code });
+      const result = await authAPI.verify({ phone: codePhone, code, refCode: fields.refCode });
       const token = result?.token || result?.accessToken;
       if (!token) {
         toast.error("تعذر إكمال تسجيل الدخول. حاول مرة أخرى.");
@@ -485,7 +488,25 @@ export default function SignupFlow({
             />
           </Field>
           {/* No store name: the AI prompt names the store. */}
-          {layout === "page" && <span className="hidden flex-1 sm:block" />}
+          <Field
+            label="رمز الشريك (اختياري)"
+            htmlFor="refCode"
+            hint="إذا ساعدك مندوب من ميل اكتب رمزه"
+          >
+            <TextInput
+              id="refCode"
+              name="refCode"
+              dir="ltr"
+              value={fields.refCode}
+              onChange={setField("refCode")}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={32}
+              placeholder="ali"
+              state="default"
+            />
+          </Field>
         </div>
 
         <CheckBox

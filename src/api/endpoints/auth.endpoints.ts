@@ -1,5 +1,5 @@
 import axiosInstance from "@/utils/AxiosInstance";
-import { getSalesRef } from "@/utils/salesRef";
+import { cleanRefCode, getSalesRef } from "@/utils/salesRef";
 
 export const authAPI = {
   login: async (params?: any): Promise<any> => {
@@ -31,6 +31,8 @@ export const authAPI = {
       code: parseInt(params?.code),
       // Credits an account with no store yet to the inviting sales member.
       ref: getSalesRef(),
+      // A partner code typed in the sign-up form wins over the link's.
+      refCode: cleanRefCode(params?.refCode),
     });
     return data;
   },

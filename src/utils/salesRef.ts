@@ -82,3 +82,8 @@ export function getSalesRef(): string | undefined {
     return undefined;
   }
 }
+
+/** A partner code typed by hand: lowercased, or undefined when it is not a valid code. */
+export function cleanRefCode(raw: unknown): string | undefined {
+  return typeof raw === "string" ? (clean(raw) ?? undefined) : undefined;
+}

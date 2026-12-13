@@ -38,6 +38,7 @@ const StoreManagement = lazy(() => import("./pages/StoreManagement"));
 const DomainConnectDone = lazy(() => import("./pages/DomainConnectDone"));
 const OTPVerification = lazy(() => import("./pages/Otp"));
 const ShopperSignIn = lazy(() => import("./pages/ShopperSignIn"));
+const Partners = lazy(() => import("./pages/Partners"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AuthRedirectError = lazy(() => import("./pages/AuthRedirectError"));
 const PublicTicketChat = lazy(() => import("./pages/PublicTicketChat"));
@@ -102,6 +103,16 @@ function App() {
               half-finished sign-in is not somewhere to offer more navigation. */}
           <Route path="/login" element={<Login />} />
           <Route path="/account/signin" element={<ShopperSignIn />} />
+          {/* MEL Partners: the reps' own dashboard, with its own sign-in. */}
+          <Route
+            path="/partners"
+            element={
+              <>
+                <SeoHead title="شركاء ميل" description="لوحة شركاء ميل." path="/partners" noindex />
+                <Partners />
+              </>
+            }
+          />
           <Route
             path="/otp"
             element={
