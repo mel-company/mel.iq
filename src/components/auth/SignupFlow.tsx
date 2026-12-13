@@ -420,7 +420,7 @@ export default function SignupFlow({
       <div className="flex flex-col gap-1.5">
         <h2 className={headline}>أنشئ حسابك</h2>
         <p className="text-sm leading-6 text-[#9aa1bd]">
-          شهر أول مجاناً ثم 6 أشهر بنصف السعر — وتقدر تلغي في أي وقت
+          شهر أول مجاناً على باقة البداية — وتقدر تلغي في أي وقت
         </p>
       </div>
 
