@@ -322,13 +322,13 @@ function PlanCard({
     plan.ctaLabel ?? (plan.contactOnly ? "اطلب عرضاً" : "ابدأ الآن");
   const ctaClass = plan.featured
     ? "relative inline-flex items-center rounded-full bg-white/35 p-px shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-shadow dark:bg-transparent dark:bg-gradient-to-b dark:from-[#343754]/60 dark:via-[#aab1ec]/60 dark:to-[#343754]/60 dark:shadow-[0_0_16px_rgba(52,92,232,0.6)] dark:hover:shadow-[0_0_24px_rgba(52,92,232,0.85)]"
-    : "relative inline-flex items-center rounded-full bg-gradient-to-b from-[#4d4d4d] via-white to-transparent p-px shadow-[0_0_16px_rgba(57,115,233,0.25)] transition-opacity hover:opacity-90";
+    : "relative inline-flex items-center rounded-full transition-opacity hover:opacity-90";
   const ctaInner = (
     <span
       className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm leading-6 text-frost ${
         plan.featured
           ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
-          : "bg-ink-panel dark:bg-[#00031c]"
+          : "bg-[#0a0f29] text-white! dark:bg-white dark:text-[#0a0f29]!"
       }`}
     >
       {ctaLabel}
@@ -353,10 +353,17 @@ function PlanCard({
       }`}
     >
       <div
-        className={`flex min-h-0 flex-1 flex-col gap-5 rounded-[20px] px-5 pb-6 pt-6 dark:bg-[#06051e] ${
+        className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-[20px] dark:bg-[#06051e] ${
           plan.featured ? "brand-band on-brand" : "bg-ink-panel"
         }`}
       >
+        {/* Top: name, price and button on white (the featured card keeps
+            its wash); the lines sit below on the card's grey. */}
+        <div
+          className={`flex flex-col gap-5 px-5 pb-5 pt-6 ${
+            plan.featured ? "" : "bg-white dark:bg-[#0d0c2e]"
+          }`}
+        >
         <div className="flex flex-col gap-2 text-right">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-2xl font-bold text-frost">{plan.name}</h3>
@@ -402,16 +409,14 @@ function PlanCard({
           </Link>
         )}
 
-        <div
-          className={`h-px w-full bg-gradient-to-l from-transparent to-transparent ${
-            plan.featured
-              ? "via-white/50 dark:via-[#3f48d9]"
-              : "via-[#82529d] dark:via-[#9262ad]"
-          }`}
-        />
+        </div>
 
         {plan.features.length > 0 && (
-          <div className="flex flex-col gap-3">
+          <div
+            className={`flex flex-1 flex-col gap-3 px-5 pb-6 pt-5 ${
+              plan.featured ? "border-t border-white/20" : ""
+            }`}
+          >
             <ul className="flex flex-col gap-2.5">
               {plan.features.map((feature, i) => (
                 <li
