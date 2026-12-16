@@ -14,7 +14,13 @@ const list = (data: any): any[] => {
 };
 
 /** What a pricing button says for a merchant, whether it is their plan, and what it opens. */
-export type PlanCta = { label: string; current: boolean; open: () => void };
+export type PlanCta = {
+  label: string;
+  current: boolean;
+  /** A cheaper plan than theirs: a quieter, grey button. */
+  downgrade?: boolean;
+  open: () => void;
+};
 
 /**
  * The signed-in merchant's store and plan, for the pricing cards.
@@ -73,6 +79,7 @@ export function useMerchantPlan() {
     return {
       label: cheaper ? `الانتقال إلى ${name}` : `الترقية إلى ${name}`,
       current: false,
+      downgrade: cheaper,
       open: go(
         `/settings/store?plan=${encodeURIComponent(String(row.id))}&period=${period}`,
       ),

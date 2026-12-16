@@ -34,6 +34,8 @@ type PlanCardModel = {
   ctaLabel?: string;
   /** The plan the signed-in merchant is on: the button reads as a state. */
   current?: boolean;
+  /** A plan cheaper than the merchant's: grey button, dark text. */
+  downgrade?: boolean;
   /** For a signed-in merchant: opens their dashboard instead of a link. */
   onSelect?: () => void;
 };
@@ -363,7 +365,9 @@ function PlanCard({
       className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm font-semibold leading-6 text-frost ${
         plan.featured
           ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
-          : plan.current
+          : plan.downgrade
+            ? "bg-[#eceef3] text-[#0a0f29]! dark:bg-white/10 dark:text-frost!"
+            : plan.current
             ? "border border-[#0a0f29]/20 bg-transparent text-[#0a0f29]! dark:border-white/25 dark:text-frost!"
             : "bg-[#0a0f29] text-white! dark:bg-white dark:text-[#0a0f29]!"
       }`}
@@ -612,6 +616,7 @@ function PricingSection() {
       ...card,
       ctaLabel: cta.label,
       current: cta.current,
+      downgrade: cta.downgrade,
       onSelect: cta.open,
       offer: period === "MONTHLY" ? undefined : card.offer,
     };
