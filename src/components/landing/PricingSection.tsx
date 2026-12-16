@@ -22,6 +22,8 @@ type PlanCardModel = {
   featured?: boolean;
   /** «الأكثر شيوعاً», from the row's `most_popular`. */
   popular?: boolean;
+  /** A plain grey chip beside the name, e.g. «الدفع سنوي». */
+  badge?: string;
   contactOnly?: boolean;
   /** Announced, not on sale: no price and no way to buy it yet. */
   comingSoon?: boolean;
@@ -34,6 +36,8 @@ type PlanCardModel = {
   ctaLabel?: string;
   /** The plan the signed-in merchant is on: the button reads as a state. */
   current?: boolean;
+  /** A plan cheaper than the merchant's: grey button, dark text. */
+  downgrade?: boolean;
   /** For a signed-in merchant: opens their dashboard instead of a link. */
   onSelect?: () => void;
 };
@@ -278,7 +282,7 @@ const GROW_PLAN: PlanCardModel = {
 const enterprisePlan = (growName: string): PlanCardModel => ({
   id: "enterprise",
   icon: PLAN_ICONS.building,
-  name: "مؤسسي",
+  name: "مؤسسات",
   blurb:
     "نصمّم ونبرمج منصتكم كاملة حسب احتياجكم — من الهوية والواجهة حتى التشغيل متعدد الفروع.",
   features: [
@@ -295,6 +299,7 @@ const enterprisePlan = (growName: string): PlanCardModel => ({
   ],
   price: null,
   priceLabel: "حسب الطلب",
+  badge: "الدفع سنوي",
   contactOnly: true,
   ctaLabel: "اطلب عرضاً",
 });
@@ -344,10 +349,16 @@ function PlanCard({
   delay = 0,
   className = "",
   onContactRequest,
+  wide = false,
 }: {
   plan: PlanCardModel;
   delay?: number;
   className?: string;
+  /**
+   * Spans the whole row below the plans (tablets, before the four fit on
+   * one line): the price and button sit beside the lines, not above them.
+   */
+  wide?: boolean;
   /** Opens the institutions sales form instead of navigating to /contact. */
   onContactRequest?: () => void;
 }) {
@@ -363,7 +374,9 @@ function PlanCard({
       className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm font-semibold leading-6 text-frost ${
         plan.featured
           ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
-          : plan.current
+          : plan.downgrade
+            ? "bg-[#eceef3] text-[#0a0f29]! dark:bg-white/10 dark:text-frost!"
+            : plan.current
             ? "border border-[#0a0f29]/20 bg-transparent text-[#0a0f29]! dark:border-white/25 dark:text-frost!"
             : "bg-[#0a0f29] text-white! dark:bg-white dark:text-[#0a0f29]!"
       }`}
@@ -392,6 +405,8 @@ function PlanCard({
     >
       <div
         className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-[20px] dark:bg-[#06051e] ${
+          wide ? "md:max-xl:flex-row" : ""
+        } ${
           plan.featured ? "brand-band on-brand" : "bg-ink-panel"
         }`}
       >
@@ -400,7 +415,7 @@ function PlanCard({
         <div
           className={`flex flex-col gap-5 px-5 pb-5 pt-6 ${
             plan.featured ? "" : "bg-white dark:bg-[#0d0c2e]"
-          }`}
+          } ${wide ? "md:max-xl:w-[36%] md:max-xl:shrink-0 md:max-xl:justify-center md:max-xl:gap-4 md:max-xl:p-7" : ""}`}
         >
         <div className="flex flex-col gap-2 text-right">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -423,10 +438,14 @@ function PlanCard({
               <span className="rounded-full bg-gradient-to-l from-[#4f60f9] to-[#7569ff] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(52,92,232,0.6)]">
                 الأكثر شيوعاً
               </span>
+            ) : plan.badge ? (
+              <span className="rounded-full bg-[#f1f2f6] px-2.5 py-0.5 text-[11px] font-bold text-[#0a0f29] dark:bg-white/10 dark:text-frost">
+                {plan.badge}
+              </span>
             ) : null}
           </div>
           {plan.blurb ? (
-            <p className="min-h-12 text-[13px] leading-6 text-prose">{plan.blurb}</p>
+            <p className={`text-[13px] leading-6 text-prose ${wide ? "md:max-xl:min-h-0" : ""} min-h-12`}>{plan.blurb}</p>
           ) : null}
         </div>
 
@@ -446,21 +465,21 @@ function PlanCard({
               </span>
             )}
           </p>
-          <p className="min-h-5 text-right text-[13px] leading-5 text-eyebrow">
+          <p className={`min-h-5 text-right text-[13px] leading-5 text-eyebrow ${wide && !plan.offer ? "md:max-xl:hidden" : ""}`}>
             {plan.offer ?? ""}
           </p>
         </div>
 
         {plan.comingSoon ? null : plan.onSelect ? (
-          <button type="button" onClick={plan.onSelect} className={`${ctaClass} w-full`}>
+          <button type="button" onClick={plan.onSelect} className={`${ctaClass} w-full ${wide ? "md:max-xl:w-56" : ""}`}>
             {ctaInner}
           </button>
         ) : plan.contactOnly && onContactRequest ? (
-          <button type="button" onClick={onContactRequest} className={`${ctaClass} w-full`}>
+          <button type="button" onClick={onContactRequest} className={`${ctaClass} w-full ${wide ? "md:max-xl:w-56" : ""}`}>
             {ctaInner}
           </button>
         ) : (
-          <Link to={href} className={`${ctaClass} w-full`}>
+          <Link to={href} className={`${ctaClass} w-full ${wide ? "md:max-xl:w-56" : ""}`}>
             {ctaInner}
           </Link>
         )}
@@ -471,14 +490,22 @@ function PlanCard({
           <div
             className={`flex flex-1 flex-col gap-3 px-5 pb-6 pt-5 ${
               plan.featured ? "border-t border-white/20" : ""
-            }`}
+            } ${wide ? "md:max-xl:justify-center md:max-xl:px-8 md:max-xl:py-7" : ""}`}
           >
-            <ul className="flex flex-col gap-2.5">
+            <ul
+              className={`flex flex-col gap-2.5 ${
+                wide ? "md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:gap-x-8 md:max-xl:gap-y-3" : ""
+              }`}
+            >
               {plan.features.map((feature, i) => (
                 <li
                   key={feature}
                   className={`items-start gap-2.5 ${
-                    expanded || i < PHONE_FEATURES ? "flex" : "hidden lg:flex"
+                    expanded || i < PHONE_FEATURES
+                      ? "flex"
+                      : wide
+                        ? "hidden md:flex"
+                        : "hidden lg:flex"
                   }`}
                 >
                   <FeatureMarker onWash={plan.featured} />
@@ -495,7 +522,9 @@ function PlanCard({
                 type="button"
                 onClick={() => setExpanded((open) => !open)}
                 aria-expanded={expanded}
-                className="self-start text-sm font-medium text-frost underline decoration-current/30 underline-offset-4 lg:hidden"
+                className={`self-start text-sm font-medium text-frost underline decoration-current/30 underline-offset-4 ${
+                  wide ? "md:hidden" : "lg:hidden"
+                }`}
               >
                 {expanded
                   ? "إخفاء التفاصيل"
@@ -612,6 +641,7 @@ function PricingSection() {
       ...card,
       ctaLabel: cta.label,
       current: cta.current,
+      downgrade: cta.downgrade,
       onSelect: cta.open,
       offer: period === "MONTHLY" ? undefined : card.offer,
     };
@@ -622,8 +652,12 @@ function PricingSection() {
   // the dashboard's order, cheapest at the start (right, in RTL), and
   // Enterprise last, all in one row.
   const gridCards = [...cards, enterprise];
-  const columns =
-    gridCards.length >= 4
+  // Three plans and Enterprise: 2 a row (2 x 2) on small tablets, 3 from md with
+  // Enterprise as a wide card under them, all 4 in one row from xl (Ali).
+  const wideEnterprise = cards.length === 3;
+  const columns = wideEnterprise
+    ? "sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+    : gridCards.length >= 4
       ? "md:grid-cols-2 xl:grid-cols-4"
       : "md:grid-cols-2 lg:grid-cols-3";
 
@@ -701,7 +735,12 @@ function PricingSection() {
               key={plan.id}
               plan={plan}
               delay={i * 120}
-              className={`h-full ${plan.featured ? "order-first md:order-none" : ""}`}
+              className={`h-full ${plan.featured ? "order-first sm:order-none" : ""} ${
+                wideEnterprise && plan.contactOnly
+                  ? "md:col-span-3 xl:col-span-1"
+                  : ""
+              }`}
+              wide={wideEnterprise && Boolean(plan.contactOnly)}
               onContactRequest={
                 plan.contactOnly ? () => setInstitutionOpen(true) : undefined
               }

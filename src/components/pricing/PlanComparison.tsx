@@ -340,7 +340,7 @@ function PlanComparison() {
   };
   const enterprise: Column = {
     key: "enterprise",
-    name: "مؤسسي",
+    name: "مؤسسات",
     price: "حسب الطلب",
     popular: false,
     cta: (
