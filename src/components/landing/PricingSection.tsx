@@ -72,6 +72,29 @@ export const CATALOGUE = {
   },
 } as const;
 
+type CatalogueEntry = {
+  monthly: number;
+  quarterlyPercent: number;
+  yearlyPercent: number;
+  intro: IntroOffer;
+};
+
+/**
+ * The fallback numbers for a row: the catalogue for Basic and Grow, and the
+ * row itself for a plan made in the owner dashboard (such as the plan above
+ * Grow, which has no code).
+ */
+export function catalogueFor(row: any): CatalogueEntry {
+  const code = String(row?.code || "").toUpperCase();
+  if (code === "BASIC" || code === "PLUS") return CATALOGUE[code];
+  return {
+    monthly: Number(row?.monthly_price) || 0,
+    quarterlyPercent: Number(row?.quarterly_discount_percent) || 0,
+    yearlyPercent: Number(row?.yearly_discount_percent) || 0,
+    intro: { enabled: false, freeMonths: 0, discountMonths: 0, discountPercent: 0 },
+  };
+}
+
 export const formatIqd = (amount: number) => amount.toLocaleString("en-IQ");
 
 function monthsLabel(n: number) {
@@ -111,12 +134,12 @@ export const capLine = (
  * owner dashboard (`automaticFeatureLines`) and the merchant dashboard's plans
  * page keep copies of this builder; keep the three in sync.
  */
-function planFeatures(code: "BASIC" | "PLUS", row: any): string[] {
+function planFeatures(row: any): string[] {
   // The server builds the lines (wording, visibility and order set in admin,
   // numbers from the plan); this builder is only the fallback without a row
   // or with a server older than `card_lines`.
   if (Array.isArray(row?.card_lines)) return row.card_lines;
-  const basic = code === "BASIC";
+  const basic = String(row?.code || "BASIC").toUpperCase() === "BASIC";
   const lines = [
     capLine(row?.max_products, basic ? 50 : null, (n) => `حتى ${n} منتج`, "منتجات بلا حدود"),
     capLine(
@@ -163,11 +186,10 @@ function planFeatures(code: "BASIC" | "PLUS", row: any): string[] {
  */
 function priceCard(
   base: PlanCardModel,
-  code: "BASIC" | "PLUS",
+  fallback: CatalogueEntry,
   row: any,
   period: Period,
 ): PlanCardModel {
-  const fallback = CATALOGUE[code];
   const monthly =
     Number(row?.monthly_price) > 0 ? Number(row.monthly_price) : fallback.monthly;
 
@@ -438,94 +460,188 @@ function PlanCard({
 }
 
 /**
- * The Basic and Grow rows from `GET /plan` (undefined until they load, or
- * when the database has no enabled row for that code). The pricing cards and
- * the /pricing comparison table both read them, so the two never disagree.
+ * The plans on sale from `GET /plan`, in the owner dashboard's order (empty
+ * until they load), plus the Basic and Grow rows by code. The pricing cards
+ * and the /pricing comparison table both read them, so the two never
+ * disagree.
  */
-export function usePlanRows(): { basicRow: any; growRow: any } {
+export function usePlanRows(): { rows: any[]; basicRow: any; growRow: any } {
   const { data } = useFetchAllPlans();
   const raw = Array.isArray(data)
     ? data
     : (data as any)?.data || (data as any)?.plans || [];
+  const rows: any[] = (Array.isArray(raw) ? raw : [])
+    .filter(
+      (plan: any) =>
+        plan &&
+        plan.enabled !== false &&
+        plan.is_deleted !== true &&
+        plan.is_free !== true &&
+        Number(plan.monthly_price) > 0,
+    )
+    .sort(
+      (a: any, b: any) =>
+        Number(a.order_number ?? 0) - Number(b.order_number ?? 0) ||
+        Number(a.monthly_price) - Number(b.monthly_price),
+    );
   const rowFor = (code: string) =>
-    Array.isArray(raw)
-      ? raw.find(
-          (plan: any) =>
-            plan?.enabled !== false &&
-            String(plan?.code || "").toUpperCase() === code,
-        )
-      : undefined;
-  return { basicRow: rowFor("BASIC"), growRow: rowFor("PLUS") };
+    rows.find((plan: any) => String(plan?.code || "").toUpperCase() === code);
+  return { rows, basicRow: rowFor("BASIC"), growRow: rowFor("PLUS") };
 }
 
 /**
- * Landing pricing: Basic and Grow, the two plans on sale, with Enterprise
- * beside them, and a monthly / 3 months / yearly switch. `GET /plan` supplies
- * each plan's id (so checkout opens with it preselected), price, offer and
- * caps; the catalogue above stands in for a row that is not there.
+ * Stand-ins while `GET /plan` loads or when it fails: Basic and Grow from
+ * the catalogue, so the section never renders empty.
+ */
+const FALLBACK_ROWS = [
+  { id: "", code: "BASIC", name: BASIC_PLAN.name, description: BASIC_PLAN.blurb },
+  {
+    id: "",
+    code: "PLUS",
+    name: GROW_PLAN.name,
+    description: GROW_PLAN.blurb,
+    most_popular: true,
+  },
+];
+
+/**
+ * Which plan gets the raised, gradient-framed card: the one marked «الأكثر
+ * شيوعاً» in the owner dashboard, else Grow.
+ */
+export function featuredPlan(rows: any[]): any {
+  const popular = rows.find((row) => row.most_popular);
+  const grow = rows.find((row) => String(row.code || "").toUpperCase() === "PLUS");
+  return popular ?? grow;
+}
+
+/** Enterprise, below the plans: a wide card rather than a fourth column. */
+function EnterpriseStrip({
+  plan,
+  onContactRequest,
+}: {
+  plan: PlanCardModel;
+  onContactRequest: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div
+      data-reveal
+      className="card-hover w-full max-w-[1240px] rounded-3xl bg-gradient-to-r from-[#f5f6fa] via-[#7d26f7] to-[#f5f6fa] p-px dark:from-[#1b1841] dark:via-[#a68cf0] dark:to-[#1b1841]"
+    >
+      <div className="flex flex-col gap-7 rounded-[20px] bg-ink-panel px-6 py-7 lg:flex-row lg:items-center lg:gap-12 lg:px-8 lg:py-8 dark:bg-[#06051e]">
+        <div className="flex flex-col gap-3 text-right lg:w-[34%] lg:shrink-0">
+          <h3 className="text-3xl font-bold text-frost lg:text-4xl">{plan.name}</h3>
+          <p className="text-sm leading-7 text-prose">{plan.blurb}</p>
+          <p className="text-lg font-medium text-frost">{plan.priceLabel}</p>
+        </div>
+        <div className="flex flex-1 flex-col gap-4">
+          <ul className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
+            {plan.features.map((feature, i) => (
+              <li
+                key={feature}
+                className={`items-center gap-3 ${
+                  expanded || i < 4 ? "flex" : "hidden sm:flex"
+                }`}
+              >
+                <span className="flex-1 text-right text-[14px] leading-[1.43] text-frost">
+                  {feature}
+                </span>
+                <FeatureMarker />
+              </li>
+            ))}
+          </ul>
+          {plan.features.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setExpanded((open) => !open)}
+              aria-expanded={expanded}
+              className="self-start text-sm font-medium text-frost underline decoration-current/30 underline-offset-4 sm:hidden"
+            >
+              {expanded ? "إخفاء التفاصيل" : `عرض كل المزايا (${plan.features.length})`}
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onContactRequest}
+          className="relative inline-flex items-center self-end rounded-full bg-gradient-to-b from-[#4d4d4d] via-white to-transparent p-px shadow-[0_0_16px_rgba(57,115,233,0.25)] transition-opacity hover:opacity-90 lg:self-center"
+        >
+          <span className="flex items-center gap-[13px] rounded-full bg-ink-panel px-7 py-2.5 text-base leading-6 text-frost dark:bg-[#00031c]">
+            {plan.ctaLabel}
+            <ArrowUpLeft size={13} />
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Landing pricing: every plan on sale, side by side in the owner dashboard's
+ * order, with a monthly / 3 months / yearly switch, and Enterprise. With two
+ * plans on sale Enterprise takes the third column; with three it sits under
+ * them as a wide card. `GET /plan` supplies each plan's id (so checkout opens
+ * with it preselected), price, offer and lines; the catalogue stands in for
+ * Basic and Grow while it loads.
  */
 function PricingSection() {
-  const { basicRow, growRow } = usePlanRows();
+  const { rows } = usePlanRows();
   const [period, setPeriod] = useState<Period>("MONTHLY");
   const [institutionOpen, setInstitutionOpen] = useState(false);
 
   const checkoutHref = (row: any) =>
-    row
+    row?.id
       ? `/checkout?planId=${encodeURIComponent(String(row.id))}&period=${period}`
       : `/checkout?period=${period}`;
 
-  const basic = priceCard(
-    {
-      ...BASIC_PLAN,
-      name: basicRow?.name || BASIC_PLAN.name,
-      blurb: basicRow?.description?.trim() || BASIC_PLAN.blurb,
-      features: planFeatures("BASIC", basicRow),
-      href: checkoutHref(basicRow),
-      popular: Boolean(basicRow?.most_popular),
-    },
-    "BASIC",
-    basicRow,
-    period,
-  );
-  const grow = priceCard(
-    {
-      ...GROW_PLAN,
-      name: growRow?.name || GROW_PLAN.name,
-      blurb: growRow?.description?.trim() || GROW_PLAN.blurb,
-      features: planFeatures("PLUS", growRow),
-      href: checkoutHref(growRow),
-      // Grow is the one we push, so without its row it keeps the badge.
-      popular: growRow ? Boolean(growRow.most_popular) : true,
-    },
-    "PLUS",
-    growRow,
-    period,
-  );
-  // Stacked on phones, Grow, the featured plan, comes first. On desktop it
-  // takes the raised centre column, with Basic to its right (the first column
-  // in RTL) and Enterprise to its left.
-  const ordered: { plan: PlanCardModel; column: string }[] = [
-    { plan: grow, column: "lg:col-start-2" },
-    { plan: basic, column: "lg:col-start-1" },
-    { plan: enterprisePlan(grow.name), column: "lg:col-start-3" },
-  ];
+  const sold = rows.length > 0 ? rows : FALLBACK_ROWS;
+  const featuredRow = featuredPlan(sold);
+  const cards = sold.map((row: any, i: number) => {
+    const code = String(row.code || "").toUpperCase();
+    const stand = code === "BASIC" ? BASIC_PLAN : code === "PLUS" ? GROW_PLAN : null;
+    const featured = row === featuredRow;
+    return priceCard(
+      {
+        id: row.id || code || String(i),
+        name: row.name || stand?.name || "",
+        blurb: row.description?.trim() || stand?.blurb || "",
+        features: row.id ? planFeatures(row) : [],
+        price: null,
+        priceLabel: "/شهرياً",
+        featured,
+        href: checkoutHref(row),
+        popular: Boolean(row.most_popular),
+      },
+      catalogueFor(row),
+      row.id ? row : undefined,
+      period,
+    );
+  });
+  const topName = cards[cards.length - 1]?.name || GROW_PLAN.name;
+  const enterprise = enterprisePlan(topName);
+  const enterpriseInGrid = cards.length < 3;
+
+  // Phones stack the cards with the featured plan first; desktop keeps the
+  // dashboard's order, cheapest at the start (right, in RTL).
+  const gridCards = enterpriseInGrid ? [...cards, enterprise] : cards;
 
   /**
-   * The switch's «خصم N%», from the plans' own discount columns. The larger
-   * of the two when they differ, and no badge when neither has one.
+   * The switch's «خصم N%», from the plans' own discount columns. The largest
+   * when they differ, and no badge when none has one.
    */
   const periodBadge = (value: Period) => {
     if (value === "MONTHLY") return undefined;
     const key = value === "YEARLY" ? "yearly" : "quarterly";
-    const percents = (["BASIC", "PLUS"] as const).map((code) => {
-      const row = code === "BASIC" ? basicRow : growRow;
-      const fallback =
-        value === "YEARLY"
-          ? CATALOGUE[code].yearlyPercent
-          : CATALOGUE[code].quarterlyPercent;
-      return Number(row?.pricing?.[key]?.discountPercent ?? fallback) || 0;
+    const percents = sold.map((row: any) => {
+      const fallback = catalogueFor(row);
+      return (
+        Number(
+          row?.pricing?.[key]?.discountPercent ??
+            (value === "YEARLY" ? fallback.yearlyPercent : fallback.quarterlyPercent),
+        ) || 0
+      );
     });
-    const best = Math.max(...percents);
+    const best = Math.max(0, ...percents);
     return best > 0 ? `خصم ${best}%` : undefined;
   };
 
@@ -578,18 +694,25 @@ function PricingSection() {
         </div>
 
         <div className="grid w-full max-w-[1240px] gap-6 lg:grid-cols-3 lg:items-stretch lg:gap-3">
-          {ordered.map(({ plan, column }, i) => (
+          {gridCards.map((plan, i) => (
             <PlanCard
               key={plan.id}
               plan={plan}
               delay={i * 120}
-              className={`${column} h-full lg:row-start-1`}
+              className={`h-full ${plan.featured ? "order-first lg:order-none" : ""}`}
               onContactRequest={
                 plan.contactOnly ? () => setInstitutionOpen(true) : undefined
               }
             />
           ))}
         </div>
+
+        {!enterpriseInGrid && (
+          <EnterpriseStrip
+            plan={enterprise}
+            onContactRequest={() => setInstitutionOpen(true)}
+          />
+        )}
       </div>
 
       <InstitutionRequestModal

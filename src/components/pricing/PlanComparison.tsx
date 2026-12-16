@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import SectionEyebrow from "../landing/SectionEyebrow";
 import InstitutionRequestModal from "../landing/InstitutionRequestModal";
 import { trialLabel } from "../../utils/freeTrial";
 import {
   CATALOGUE,
+  catalogueFor,
+  featuredPlan,
   formatIqd,
   readIntro,
   usePlanRows,
@@ -13,7 +15,8 @@ import {
 /** A cell: included, not included, or a short value such as «حتى 50 منتج». */
 type Cell = boolean | string;
 
-type Row = { label: string; basic: Cell; grow: Cell; enterprise: Cell };
+/** One value per column: each plan on sale by its id, and `enterprise`. */
+type Row = { label: string; cells: Record<string, Cell> };
 
 type Group = { title: string; rows: Row[] };
 
@@ -32,19 +35,26 @@ function cap(
 const on = (value: unknown, fallback: boolean): boolean =>
   typeof value === "boolean" ? value : fallback;
 
+/** A plan column's key: the row's id, or its code before the rows load. */
+const planKey = (row: any): string => String(row?.id || row?.code || "");
+
 /**
  * The comparison, built only from the plan rows (limits and the switches the
  * backend enforces), with the same fallbacks as the pricing cards'
  * `planFeatures`, so the table cannot promise what a store is not given.
  * Enterprise is a custom build, so its column repeats the Enterprise card.
  */
-function buildGroups(basicRow: any, growRow: any): Group[] {
-  const both = (
-    make: (row: any, basic: boolean) => Cell,
-  ): Pick<Row, "basic" | "grow"> => ({
-    basic: make(basicRow, true),
-    grow: make(growRow, false),
-  });
+function buildGroups(plans: any[]): Group[] {
+  /** A row's value for each plan; `basic` picks Basic's fallbacks. */
+  const both = (make: (row: any, basic: boolean) => Cell) =>
+    Object.fromEntries(
+      plans.map((row) => [
+        planKey(row),
+        make(row, String(row?.code || "").toUpperCase() === "BASIC"),
+      ]),
+    );
+  /** The same value for every plan on sale. */
+  const every = (value: Cell) => Object.fromEntries(plans.map((row) => [planKey(row), value]));
 
   const aiStores = (row: any, basic: boolean): Cell => {
     const credits = Number(row?.ai_store_credits ?? (basic ? 0 : 3));
@@ -61,34 +71,27 @@ function buildGroups(basicRow: any, growRow: any): Group[] {
       rows: [
         {
           label: "المنتجات",
-          ...both((row, basic) =>
+          cells: { ...both((row, basic) =>
             cap(row?.max_products, basic ? 50 : null, (n) => `حتى ${n}`),
-          ),
-          enterprise: "بلا حدود",
+          ), enterprise: "بلا حدود" },
         },
         {
           label: "الأقسام",
-          ...both((row, basic) =>
+          cells: { ...both((row, basic) =>
             cap(row?.max_categories, basic ? 10 : null, (n) => `حتى ${n}`),
-          ),
-          enterprise: "بلا حدود",
+          ), enterprise: "بلا حدود" },
         },
         {
           label: "محرر المتجر",
-          basic: true,
-          grow: true,
-          enterprise: true,
+          cells: { ...every(true), enterprise: true },
         },
         {
           label: "نطاقك الخاص (yourstore.com)",
-          ...both((row, basic) => on(row?.has_custom_domain, !basic)),
-          enterprise: true,
+          cells: { ...both((row, basic) => on(row?.has_custom_domain, !basic)), enterprise: true },
         },
         {
           label: "تصميم واجهة وهوية خاصة بكم",
-          basic: false,
-          grow: false,
-          enterprise: true,
+          cells: { ...every(false), enterprise: true },
         },
       ],
     },
@@ -97,13 +100,11 @@ function buildGroups(basicRow: any, growRow: any): Group[] {
       rows: [
         {
           label: "إنشاء متجر بالذكاء الاصطناعي",
-          ...both(aiStores),
-          enterprise: "بلا حدود",
+          cells: { ...both(aiStores), enterprise: "بلا حدود" },
         },
         {
           label: "مساعد المحرر الذكي",
-          ...both(aiEditor),
-          enterprise: "بلا حدود",
+          cells: { ...both(aiEditor), enterprise: "بلا حدود" },
         },
       ],
     },
@@ -112,42 +113,33 @@ function buildGroups(basicRow: any, growRow: any): Group[] {
       rows: [
         {
           label: "الطلبات الشهرية",
-          ...both((row, basic) =>
+          cells: { ...both((row, basic) =>
             cap(row?.max_monthly_orders, basic ? 50 : null, (n) => `${n} طلب`),
-          ),
-          enterprise: "بلا حدود",
+          ), enterprise: "بلا حدود" },
         },
         {
           label: "الدفع عند الاستلام",
-          basic: true,
-          grow: true,
-          enterprise: true,
+          cells: { ...every(true), enterprise: true },
         },
         {
           label: "الدفع الإلكتروني: زين كاش وكي كارد",
-          ...both((row) => on(row?.has_online_payment, true)),
-          enterprise: true,
+          cells: { ...both((row) => on(row?.has_online_payment, true)), enterprise: true },
         },
         {
           label: "ربط شركات الشحن",
-          ...both((row) => on(row?.has_courier_integrations, true)),
-          enterprise: true,
+          cells: { ...both((row) => on(row?.has_courier_integrations, true)), enterprise: true },
         },
         {
           label: "نقطة البيع POS",
-          ...both((row, basic) => on(row?.has_pos, !basic)),
-          enterprise: true,
+          cells: { ...both((row, basic) => on(row?.has_pos, !basic)), enterprise: true },
         },
         {
           label: "تطبيق التاجر على الهاتف",
-          ...both((row) => on(row?.has_mobile_app, true)),
-          enterprise: true,
+          cells: { ...both((row) => on(row?.has_mobile_app, true)), enterprise: true },
         },
         {
           label: "إدارة فروع ومخازن متعددة",
-          basic: false,
-          grow: false,
-          enterprise: true,
+          cells: { ...every(false), enterprise: true },
         },
       ],
     },
@@ -156,26 +148,21 @@ function buildGroups(basicRow: any, growRow: any): Group[] {
       rows: [
         {
           label: "كوبونات الخصم",
-          ...both((row, basic) =>
+          cells: { ...both((row, basic) =>
             cap(row?.max_coupons, basic ? 5 : null, (n) => `${n} كوبونات`),
-          ),
-          enterprise: "بلا حدود",
+          ), enterprise: "بلا حدود" },
         },
         {
           label: "إحصائيات وتقارير متقدمة",
-          ...both((row) => on(row?.has_advanced_stats, true)),
-          enterprise: true,
+          cells: { ...both((row) => on(row?.has_advanced_stats, true)), enterprise: true },
         },
         {
           label: "بكسلات الإعلانات: ميتا، تيك توك، سناب",
-          ...both((row, basic) => on(row?.has_social_pixels, !basic)),
-          enterprise: true,
+          cells: { ...both((row, basic) => on(row?.has_social_pixels, !basic)), enterprise: true },
         },
         {
           label: "واجهات API وتكاملات مخصصة",
-          basic: false,
-          grow: false,
-          enterprise: true,
+          cells: { ...every(false), enterprise: true },
         },
       ],
     },
@@ -184,15 +171,11 @@ function buildGroups(basicRow: any, growRow: any): Group[] {
       rows: [
         {
           label: "صلاحيات وأدوار لفرق العمل الكبيرة",
-          basic: false,
-          grow: false,
-          enterprise: true,
+          cells: { ...every(false), enterprise: true },
         },
         {
           label: "مدير حساب خاص وتدريب الفريق",
-          basic: false,
-          grow: false,
-          enterprise: true,
+          cells: { ...every(false), enterprise: true },
         },
       ],
     },
@@ -253,23 +236,20 @@ function CellValue({ value, onBrand }: { value: Cell; onBrand?: boolean }) {
   );
 }
 
-type PlanKey = "enterprise" | "grow" | "basic";
-
-/** Column order from the start edge, as the Figma table has it. */
-const PLAN_ORDER: PlanKey[] = ["enterprise", "grow", "basic"];
-
 /**
  * A plan column. Phones show one plan at a time, picked with the tabs above
- * the table, at 42% of the width; from `sm` all three sit side by side.
+ * the table, at 42% of the width; from `sm` all of them sit side by side, at
+ * 200px, and at `xl` they share what the feature names leave of 1241px
+ * (`--xl-col`, set on the table's wrapper from the number of plans).
  */
 const planCol = (shown: boolean) =>
-  `${shown ? "table-cell" : "hidden"} w-[42%] sm:table-cell sm:w-[200px] xl:w-[287px]`;
+  `${shown ? "table-cell" : "hidden"} w-[42%] sm:table-cell sm:w-[200px] xl:w-[var(--xl-col)]`;
 /**
  * From `sm` the table keeps its full width and scrolls sideways under feature
  * names pinned at the start edge, until `xl` where it fits.
  */
 const FEATURE_COL =
-  "w-[58%] ps-3 sm:sticky sm:start-0 sm:z-[1] sm:w-[190px] sm:bg-white sm:ps-4 sm:dark:bg-ink xl:static xl:w-[380px] xl:bg-transparent! xl:ps-7 xl:dark:bg-transparent!";
+  "w-[58%] ps-3 sm:sticky sm:start-0 sm:z-[1] sm:w-[190px] sm:bg-white sm:ps-4 sm:dark:bg-ink xl:static xl:w-[var(--xl-feat)] xl:bg-transparent! xl:ps-7 xl:dark:bg-transparent!";
 
 /** True from Tailwind's `sm` breakpoint up. */
 function useWide() {
@@ -319,70 +299,98 @@ const WASH_BUTTON =
  * on the wash, beside the feature names.
  */
 function PlanComparison() {
-  const { basicRow, growRow } = usePlanRows();
+  const { rows, basicRow } = usePlanRows();
   const [institutionOpen, setInstitutionOpen] = useState(false);
-  const [picked, setPicked] = useState<PlanKey>("grow");
+  const [pickedKey, setPicked] = useState<string | null>(null);
   const wide = useWide();
 
-  const monthly = (row: any, code: "BASIC" | "PLUS") =>
+  // Before the rows load: Basic and Grow from the catalogue.
+  const sold: any[] =
+    rows.length > 0
+      ? rows
+      : [
+          { code: "BASIC", name: "أساسي" },
+          { code: "PLUS", name: "نمو", most_popular: true },
+        ];
+  const featuredKey = planKey(featuredPlan(sold) ?? sold[sold.length - 1]);
+
+  const monthly = (row: any) =>
     Number(row?.monthly_price) > 0
       ? Number(row.monthly_price)
-      : CATALOGUE[code].monthly;
+      : catalogueFor(row).monthly;
   const checkoutHref = (row: any) =>
-    row
+    row?.id
       ? `/checkout?planId=${encodeURIComponent(String(row.id))}&period=MONTHLY`
       : "/checkout?period=MONTHLY";
 
-  const basicName = basicRow?.name || "أساسي";
-  const growName = growRow?.name || "نمو";
-  const growPopular = growRow ? Boolean(growRow.most_popular) : true;
   const basicIntro = readIntro(basicRow, CATALOGUE.BASIC.intro);
   const trialDays = basicIntro.enabled ? basicIntro.trialDays || 0 : 0;
   const note = trialDays > 0 ? `${trialLabel(trialDays)} على كل الباقات` : "";
 
-  const plans: Record<
-    PlanKey,
-    { name: string; price: string; cta: ReactNode; ctaOnWash: ReactNode }
-  > = {
-    enterprise: {
-      name: "مؤسسي",
-      price: "حسب الطلب",
-      cta: (
-        <GhostButton onClick={() => setInstitutionOpen(true)}>اطلب عرضاً</GhostButton>
-      ),
-      ctaOnWash: (
-        <button type="button" onClick={() => setInstitutionOpen(true)} className={WASH_BUTTON}>
-          اطلب عرضاً
-        </button>
-      ),
-    },
-    grow: {
-      name: growName,
-      price: `${formatIqd(monthly(growRow, "PLUS"))} د.ع / شهرياً`,
-      cta: <GhostButton to={checkoutHref(growRow)}>ابدأ الآن</GhostButton>,
-      ctaOnWash: (
-        <Link to={checkoutHref(growRow)} className={WASH_BUTTON}>
-          ابدأ الآن
-        </Link>
-      ),
-    },
-    basic: {
-      name: basicName,
-      price: `${formatIqd(monthly(basicRow, "BASIC"))} د.ع / شهرياً`,
-      cta: <GhostButton to={checkoutHref(basicRow)}>ابدأ الآن</GhostButton>,
-      ctaOnWash: (
-        <Link to={checkoutHref(basicRow)} className={WASH_BUTTON}>
-          ابدأ الآن
-        </Link>
-      ),
-    },
+  type Column = {
+    key: string;
+    name: string;
+    price: string;
+    popular: boolean;
+    cta: ReactNode;
+    ctaOnWash: ReactNode;
   };
+  const enterprise: Column = {
+    key: "enterprise",
+    name: "مؤسسي",
+    price: "حسب الطلب",
+    popular: false,
+    cta: (
+      <GhostButton onClick={() => setInstitutionOpen(true)}>اطلب عرضاً</GhostButton>
+    ),
+    ctaOnWash: (
+      <button type="button" onClick={() => setInstitutionOpen(true)} className={WASH_BUTTON}>
+        اطلب عرضاً
+      </button>
+    ),
+  };
+  const planColumns: Column[] = sold.map((row) => ({
+    key: planKey(row),
+    name: row.name || "",
+    price: `${formatIqd(monthly(row))} د.ع / شهرياً`,
+    popular: Boolean(row.most_popular),
+    cta: <GhostButton to={checkoutHref(row)}>ابدأ الآن</GhostButton>,
+    ctaOnWash: (
+      <Link to={checkoutHref(row)} className={WASH_BUTTON}>
+        ابدأ الآن
+      </Link>
+    ),
+  }));
 
-  /** Which column sits on the wash: Grow on wide screens, the tab on phones. */
-  const onWash = (key: PlanKey) => (wide ? key === "grow" : key === picked);
-  const shown = (key: PlanKey) => key === picked;
+  /** From the start edge, as the Figma table has it: Enterprise, then the
+   *  plans from the dearest down. */
+  const columns: Column[] = [enterprise, ...[...planColumns].reverse()];
+  /** The phone tabs read cheapest first, Enterprise last. */
+  const tabs: Column[] = [...planColumns, enterprise];
 
-  const groups = buildGroups(basicRow, growRow);
+  const picked = columns.some((c) => c.key === pickedKey) ? pickedKey! : featuredKey;
+
+  /** Which column sits on the wash: the featured plan on wide screens, the tab on phones. */
+  const onWash = (key: string) => (wide ? key === featuredKey : key === picked);
+  const shown = (key: string) => key === picked;
+  const washIndex = Math.max(
+    0,
+    columns.findIndex((c) => c.key === (wide ? featuredKey : picked)),
+  );
+
+  // At `xl` the table is 1241px: with four or more columns the feature names
+  // give up some width so the plans keep room for their values.
+  const xlFeat = columns.length >= 4 ? 321 : 380;
+  const xlCol = Math.floor((1241 - xlFeat) / columns.length);
+  const tableVars = {
+    "--cols": columns.length,
+    "--wash": washIndex,
+    "--xl-feat": `${xlFeat}px`,
+    "--xl-col": `${xlCol}px`,
+  } as CSSProperties;
+
+  const groups = buildGroups(sold);
+  const names = planColumns.map((c) => c.name).join(" و");
 
   return (
     <section
@@ -418,7 +426,7 @@ function PlanComparison() {
             aria-label="الباقة"
             className="mx-auto flex w-full max-w-[360px] rounded-full bg-slate p-1 sm:hidden dark:bg-[#131331]"
           >
-            {(["basic", "grow", "enterprise"] as PlanKey[]).map((key) => (
+            {tabs.map(({ key, name }) => (
               <button
                 key={key}
                 type="button"
@@ -431,24 +439,27 @@ function PlanComparison() {
                     : "text-eyebrow"
                 }`}
               >
-                {plans[key].name}
+                {name}
               </button>
             ))}
           </div>
 
           <div className="w-full overflow-x-auto [scrollbar-width:thin]">
-            <div className="relative mx-auto w-full sm:w-[790px] xl:w-[1241px]">
+            <div
+              style={tableVars}
+              className="relative mx-auto w-full sm:w-[calc(190px_+_200px*var(--cols))] xl:w-[1241px]"
+            >
               {/* The wash, one piece behind the table so the gradient runs
                   unbroken from the header to the buttons. Wide: Grow's
                   column, third from the start edge after the feature names
                   and Enterprise. Phones: the one plan column shown. */}
               <div
                 aria-hidden
-                className="comparison-featured absolute inset-y-0 start-[58%] w-[42%] rounded-2xl sm:start-[390px] sm:w-[200px] sm:rounded-3xl xl:start-[667px] xl:w-[287px]"
+                className="comparison-featured absolute inset-y-0 start-[58%] w-[42%] rounded-2xl sm:start-[calc(190px_+_200px*var(--wash))] sm:w-[200px] sm:rounded-3xl xl:start-[calc(var(--xl-feat)_+_var(--xl-col)*var(--wash))] xl:w-[var(--xl-col)]"
               />
               <table className="relative w-full table-fixed border-collapse text-right">
                 <caption className="sr-only">
-                  مقارنة مزايا باقات {basicName} و{growName} ومؤسسي
+                  مقارنة مزايا باقات {names} ومؤسسي
                 </caption>
                 <thead>
                   <tr className="border-b border-[#0a0f29]/10 dark:border-white/8">
@@ -460,7 +471,7 @@ function PlanComparison() {
                         مقارنة تفصيلية
                       </span>
                     </th>
-                    {PLAN_ORDER.map((key) => {
+                    {columns.map(({ key, name, price, popular }) => {
                       const wash = onWash(key);
                       return (
                         <th
@@ -469,7 +480,7 @@ function PlanComparison() {
                           className={`${planCol(shown(key))} text-center`}
                         >
                           <span className="flex flex-col items-center gap-1 px-1">
-                            {key === "grow" && growPopular && (
+                            {popular && (
                               <span className="rounded-full bg-gradient-to-l from-[#00b7ff] to-[#7d26f7] px-2.5 py-0.5 text-[11px] font-bold text-white sm:text-xs dark:from-[#4f60f9] dark:to-[#7569ff]">
                                 الأكثر شيوعاً
                               </span>
@@ -479,14 +490,14 @@ function PlanComparison() {
                                 wash ? "text-white" : "text-frost"
                               }`}
                             >
-                              {plans[key].name}
+                              {name}
                             </span>
                             <span
                               className={`block text-xs font-normal sm:text-sm ${
                                 wash ? "text-[#d5e6ff]" : "text-prose"
                               }`}
                             >
-                              {plans[key].price}
+                              {price}
                             </span>
                           </span>
                         </th>
@@ -504,7 +515,7 @@ function PlanComparison() {
                       >
                         {group.title}
                       </th>
-                      {PLAN_ORDER.map((key) => (
+                      {columns.map(({ key }) => (
                         <td key={key} className={planCol(shown(key))} />
                       ))}
                     </tr>
@@ -519,13 +530,13 @@ function PlanComparison() {
                         >
                           {row.label}
                         </th>
-                        {PLAN_ORDER.map((key) => (
+                        {columns.map(({ key }) => (
                           <td
                             key={key}
                             className={`${planCol(shown(key))} px-2 text-center sm:px-4`}
                           >
                             <span className="flex justify-center">
-                              <CellValue value={row[key]} onBrand={onWash(key)} />
+                              <CellValue value={row.cells[key] ?? false} onBrand={onWash(key)} />
                             </span>
                           </td>
                         ))}
@@ -539,9 +550,9 @@ function PlanComparison() {
                     <td className={`${FEATURE_COL} h-22 text-xs text-prose sm:text-sm`}>
                       {note}
                     </td>
-                    {PLAN_ORDER.map((key) => (
+                    {columns.map(({ key, cta, ctaOnWash }) => (
                       <td key={key} className={`${planCol(shown(key))} text-center`}>
-                        {onWash(key) ? plans[key].ctaOnWash : plans[key].cta}
+                        {onWash(key) ? ctaOnWash : cta}
                       </td>
                     ))}
                   </tr>
