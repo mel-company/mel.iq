@@ -292,15 +292,25 @@ const enterprisePlan = (growName: string): PlanCardModel => ({
 /** How many feature lines a card shows on phones before «عرض كل المزايا». */
 const PHONE_FEATURES = 5;
 
-/** The bullet marker: a dark plate with a small brand dot centred on it. */
-function FeatureMarker() {
+/** The line marker: a thin outlined check, grey on the plain cards and
+ *  soft white on the featured wash. */
+function FeatureMarker({ onWash = false }: { onWash?: boolean }) {
   return (
-    <span
+    <svg
       aria-hidden
-      className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-[6px] bg-slate"
+      viewBox="0 0 16 16"
+      width={16}
+      height={16}
+      fill="none"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`mt-0.5 shrink-0 ${
+        onWash ? "stroke-white/80" : "stroke-[#6b7280] dark:stroke-[#a0a3b8]"
+      }`}
     >
-      <span className="size-[5px] rounded-full bg-brand-primary" />
-    </span>
+      <path d="M3.5 8.5l3 3 6-7" />
+    </svg>
   );
 }
 
@@ -425,7 +435,7 @@ function PlanCard({
                     expanded || i < PHONE_FEATURES ? "flex" : "hidden lg:flex"
                   }`}
                 >
-                  <FeatureMarker />
+                  <FeatureMarker onWash={plan.featured} />
                   <span className="flex-1 text-right text-[13px] leading-5 text-frost">
                     {feature}
                   </span>
