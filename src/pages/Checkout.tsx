@@ -1638,7 +1638,7 @@ function Checkout() {
                 slug={createdStore.slug}
                 storeName={createdStore.name}
                 planName={formData.plan?.name}
-                planNote={noPaymentNeeded ? `أول ${DEFAULT_TRIAL_DAYS} يوم ببلاش` : undefined}
+                planNote={noPaymentNeeded ? `أول ${planIntro(formData.plan)?.trialDays || DEFAULT_TRIAL_DAYS} يوم ببلاش` : undefined}
                 onHome={() => navigate("/", { replace: true, state: FOCUS_PROMPT_STATE })}
               />
             </div>

@@ -2,10 +2,9 @@
  * Shared landing FAQ — used by FaqSection UI and FAQPage JSON-LD.
  *
  * These answers are published as structured data, so a wrong one is indexed and
- * quotable. Two were: a 14-day trial that does not exist (the offer is one free
- * month, then six at half price — `MONTHLY_PROMO` in the server's
- * `plan-catalog.ts`), and credit cards and bank transfers the platform cannot
- * take. Only ZainCash and QiCard are implemented.
+ * quotable, so they never state the trial length (it comes from the plans API)
+ * or payment methods the platform cannot take. Only ZainCash and QiCard are
+ * implemented.
  */
 export const LANDING_FAQS = [
  
