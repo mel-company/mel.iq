@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useMerchantPlan } from "@/hooks/useMerchantPlan";
 import SectionEyebrow from "../landing/SectionEyebrow";
 import InstitutionRequestModal from "../landing/InstitutionRequestModal";
 import { trialLabel } from "../../utils/freeTrial";
@@ -299,6 +300,7 @@ const WASH_BUTTON =
  * on the wash, beside the feature names.
  */
 function PlanComparison() {
+  const { ctaFor } = useMerchantPlan();
   const { rows, basicRow } = usePlanRows();
   const [institutionOpen, setInstitutionOpen] = useState(false);
   const [pickedKey, setPicked] = useState<string | null>(null);
@@ -354,10 +356,14 @@ function PlanComparison() {
     name: row.name || "",
     price: `${formatIqd(monthly(row))} د.ع / شهرياً`,
     popular: Boolean(row.most_popular),
-    cta: <GhostButton to={checkoutHref(row)}>ابدأ الآن</GhostButton>,
+    cta: (
+      <GhostButton to={ctaFor(row, sold)?.href ?? checkoutHref(row)}>
+        {ctaFor(row, sold)?.label ?? "ابدأ الآن"}
+      </GhostButton>
+    ),
     ctaOnWash: (
-      <Link to={checkoutHref(row)} className={WASH_BUTTON}>
-        ابدأ الآن
+      <Link to={ctaFor(row, sold)?.href ?? checkoutHref(row)} className={WASH_BUTTON}>
+        {ctaFor(row, sold)?.label ?? "ابدأ الآن"}
       </Link>
     ),
   }));
