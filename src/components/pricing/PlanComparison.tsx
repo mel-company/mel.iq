@@ -278,7 +278,7 @@ function GhostButton({
   onClick?: () => void;
 }) {
   const className =
-    "inline-flex h-10 items-center whitespace-nowrap rounded-full border border-[#0a0f29]/22 px-4 text-sm font-medium text-frost transition-colors hover:bg-[#04111c]/5 sm:h-11 sm:px-5.5 dark:border-white/20 dark:hover:bg-white/6";
+    "inline-flex h-10 items-center whitespace-nowrap rounded-full border border-[#0a0f29]/22 px-4 text-sm font-semibold text-frost transition-colors hover:bg-[#04111c]/5 sm:h-11 sm:px-5.5 dark:border-white/20 dark:hover:bg-white/6";
   return to ? (
     <Link to={to} className={className}>
       {children}
@@ -291,7 +291,7 @@ function GhostButton({
 }
 
 const WASH_BUTTON =
-  "inline-flex h-10 items-center whitespace-nowrap rounded-full bg-white px-4 text-sm font-medium text-[#4a12b8] shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-opacity hover:opacity-90 sm:h-11 sm:px-5.5 dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-white dark:shadow-[0_0_16px_rgba(52,92,232,0.6)]";
+  "inline-flex h-10 items-center whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold text-[#4a12b8] shadow-[0_8px_20px_rgba(4,17,28,0.2)] transition-opacity hover:opacity-90 sm:h-11 sm:px-5.5 dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-white dark:shadow-[0_0_16px_rgba(52,92,232,0.6)]";
 
 /**
  * «قارن بين الباقات»: every line the plan cards list, side by side, with the
@@ -320,6 +320,7 @@ function PlanComparison() {
     Number(row?.monthly_price) > 0
       ? Number(row.monthly_price)
       : catalogueFor(row).monthly;
+  const merchantCta = (row: any) => ctaFor(row, sold);
   const checkoutHref = (row: any) =>
     row?.id
       ? `/checkout?planId=${encodeURIComponent(String(row.id))}&period=MONTHLY`
@@ -356,14 +357,18 @@ function PlanComparison() {
     name: row.name || "",
     price: `${formatIqd(monthly(row))} د.ع / شهرياً`,
     popular: Boolean(row.most_popular),
-    cta: (
-      <GhostButton to={ctaFor(row, sold)?.href ?? checkoutHref(row)}>
-        {ctaFor(row, sold)?.label ?? "ابدأ الآن"}
-      </GhostButton>
+    cta: merchantCta(row) ? (
+      <GhostButton onClick={merchantCta(row)!.open}>{merchantCta(row)!.label}</GhostButton>
+    ) : (
+      <GhostButton to={checkoutHref(row)}>ابدأ الآن</GhostButton>
     ),
-    ctaOnWash: (
-      <Link to={ctaFor(row, sold)?.href ?? checkoutHref(row)} className={WASH_BUTTON}>
-        {ctaFor(row, sold)?.label ?? "ابدأ الآن"}
+    ctaOnWash: merchantCta(row) ? (
+      <button type="button" onClick={merchantCta(row)!.open} className={WASH_BUTTON}>
+        {merchantCta(row)!.label}
+      </button>
+    ) : (
+      <Link to={checkoutHref(row)} className={WASH_BUTTON}>
+        ابدأ الآن
       </Link>
     ),
   }));

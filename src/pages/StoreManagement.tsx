@@ -1084,30 +1084,6 @@ function StoreManagement() {
     return normalized[0] || null;
   }, [subscriptionsData]);
 
-  // The pricing page sends a signed-in merchant here as
-  // ?tab=subscription&plan=<id>: open the tab, and the plan change with that
-  // plan picked once the subscription is known. Read once, then cleared.
-  const pricingLinkHandled = useRef(false);
-  useEffect(() => {
-    if (pricingLinkHandled.current) return;
-    const tab = searchParams.get("tab");
-    const planId = searchParams.get("plan");
-    if (tab !== "subscription" && !planId) return;
-    if (planId && subscriptionsLoading) return;
-    pricingLinkHandled.current = true;
-    setActiveTab("subscription");
-    const currentId = subscription?.plan?.id || subscription?.planId;
-    if (planId && subscription?.id && planId !== currentId) {
-      setPaymentProvider(null);
-      setSelectedPlanId(planId);
-      setShowUpgradeModal(true);
-    }
-    const next = new URLSearchParams(searchParams);
-    next.delete("tab");
-    next.delete("plan");
-    setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams, subscription, subscriptionsLoading]);
-
   /**
    * What the chosen renewal actually costs, asked of the server each time the
    * duration changes.

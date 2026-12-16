@@ -34,6 +34,8 @@ type PlanCardModel = {
   ctaLabel?: string;
   /** The plan the signed-in merchant is on: the button reads as a state. */
   current?: boolean;
+  /** For a signed-in merchant: opens their dashboard instead of a link. */
+  onSelect?: () => void;
 };
 
 /** The intro offer as the plans API reports it under `pricing.monthly.intro`. */
@@ -358,7 +360,7 @@ function PlanCard({
     : "relative inline-flex items-center rounded-full transition-opacity hover:opacity-90";
   const ctaInner = (
     <span
-      className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm leading-6 text-frost ${
+      className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm font-semibold leading-6 text-frost ${
         plan.featured
           ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
           : plan.current
@@ -449,7 +451,11 @@ function PlanCard({
           </p>
         </div>
 
-        {plan.comingSoon ? null : plan.contactOnly && onContactRequest ? (
+        {plan.comingSoon ? null : plan.onSelect ? (
+          <button type="button" onClick={plan.onSelect} className={`${ctaClass} w-full`}>
+            {ctaInner}
+          </button>
+        ) : plan.contactOnly && onContactRequest ? (
           <button type="button" onClick={onContactRequest} className={`${ctaClass} w-full`}>
             {ctaInner}
           </button>
@@ -600,13 +606,13 @@ function PricingSection() {
       period,
     );
     // A merchant with a store: no signup trial, a button for their plan.
-    const cta = ctaFor(row, sold);
+    const cta = ctaFor(row, sold, period);
     if (!cta) return card;
     return {
       ...card,
-      href: cta.href,
       ctaLabel: cta.label,
       current: cta.current,
+      onSelect: cta.open,
       offer: period === "MONTHLY" ? undefined : card.offer,
     };
   });

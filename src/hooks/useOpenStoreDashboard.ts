@@ -42,7 +42,7 @@ export function useOpenStoreDashboard() {
   const mutation = useValidateToStorefront();
 
   const openDashboard = useCallback(
-    (storeDomain: string | null | undefined) => {
+    (storeDomain: string | null | undefined, next?: string) => {
       const slug = toStoreSlug(storeDomain);
       if (!slug) {
         toast.error("تعذر تحديد المتجر");
@@ -58,8 +58,12 @@ export function useOpenStoreDashboard() {
               toast.error("تعذر فتح الداشبورد. حاول مرة أخرى.");
               return;
             }
+            // `next` is a dashboard path the bridge opens once signed in.
+            const target = next
+              ? `${redirectUrl}&next=${encodeURIComponent(next)}`
+              : redirectUrl;
             // Direct hand-off in this tab — what owners expect from mel.iq.
-            window.location.assign(redirectUrl);
+            window.location.assign(target);
           },
           onError: (error: unknown) => {
             const message =
