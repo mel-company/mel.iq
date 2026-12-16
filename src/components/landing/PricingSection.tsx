@@ -22,6 +22,8 @@ type PlanCardModel = {
   featured?: boolean;
   /** «الأكثر شيوعاً», from the row's `most_popular`. */
   popular?: boolean;
+  /** A plain grey chip beside the name, e.g. «الدفع سنوي». */
+  badge?: string;
   contactOnly?: boolean;
   /** Announced, not on sale: no price and no way to buy it yet. */
   comingSoon?: boolean;
@@ -297,6 +299,7 @@ const enterprisePlan = (growName: string): PlanCardModel => ({
   ],
   price: null,
   priceLabel: "حسب الطلب",
+  badge: "الدفع سنوي",
   contactOnly: true,
   ctaLabel: "اطلب عرضاً",
 });
@@ -434,6 +437,10 @@ function PlanCard({
             {plan.popular ? (
               <span className="rounded-full bg-gradient-to-l from-[#4f60f9] to-[#7569ff] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(52,92,232,0.6)]">
                 الأكثر شيوعاً
+              </span>
+            ) : plan.badge ? (
+              <span className="rounded-full bg-[#f1f2f6] px-2.5 py-0.5 text-[11px] font-bold text-[#0a0f29] dark:bg-white/10 dark:text-frost">
+                {plan.badge}
               </span>
             ) : null}
           </div>
