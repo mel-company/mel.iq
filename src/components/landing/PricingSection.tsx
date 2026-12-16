@@ -7,6 +7,7 @@ import { DEFAULT_TRIAL_DAYS, trialDaysOf, trialLabel } from "../../utils/freeTri
 import { useFetchAllPlans } from "@/api/wrappers/plan.wrappers";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { PLAN_ICONS, planIcon } from "@/utils/planIcons";
+import { useMerchantPlan } from "@/hooks/useMerchantPlan";
 
 type PlanCardModel = {
   id: string;
@@ -31,6 +32,10 @@ type PlanCardModel = {
   /** One line stating the intro offer, under the price. */
   offer?: string;
   ctaLabel?: string;
+  /** The plan the signed-in merchant is on: the button reads as a state. */
+  current?: boolean;
+  /** For a signed-in merchant: opens their dashboard instead of a link. */
+  onSelect?: () => void;
 };
 
 /** The intro offer as the plans API reports it under `pricing.monthly.intro`. */
@@ -319,6 +324,21 @@ function FeatureMarker({ onWash = false }: { onWash?: boolean }) {
   );
 }
 
+/** The tick on «باقتك الحالية». */
+function CheckMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none">
+      <path
+        d="M3.5 8.5l3 3 6-7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function PlanCard({
   plan,
   delay = 0,
@@ -340,14 +360,17 @@ function PlanCard({
     : "relative inline-flex items-center rounded-full transition-opacity hover:opacity-90";
   const ctaInner = (
     <span
-      className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm leading-6 text-frost ${
+      className={`flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2 text-sm font-semibold leading-6 text-frost ${
         plan.featured
           ? "bg-white text-[#4a12b8]! dark:bg-transparent dark:bg-gradient-to-l dark:from-[#4f60f9] dark:to-[#7569ff] dark:text-frost!"
-          : "bg-[#0a0f29] text-white! dark:bg-white dark:text-[#0a0f29]!"
+          : plan.current
+            ? "border border-[#0a0f29]/20 bg-transparent text-[#0a0f29]! dark:border-white/25 dark:text-frost!"
+            : "bg-[#0a0f29] text-white! dark:bg-white dark:text-[#0a0f29]!"
       }`}
     >
+      {plan.current ? <CheckMark /> : null}
       {ctaLabel}
-      <ArrowUpLeft size={13} />
+      {plan.current ? null : <ArrowUpLeft size={13} />}
     </span>
   );
 
@@ -428,7 +451,11 @@ function PlanCard({
           </p>
         </div>
 
-        {plan.comingSoon ? null : plan.contactOnly && onContactRequest ? (
+        {plan.comingSoon ? null : plan.onSelect ? (
+          <button type="button" onClick={plan.onSelect} className={`${ctaClass} w-full`}>
+            {ctaInner}
+          </button>
+        ) : plan.contactOnly && onContactRequest ? (
           <button type="button" onClick={onContactRequest} className={`${ctaClass} w-full`}>
             {ctaInner}
           </button>
@@ -546,6 +573,7 @@ export function featuredPlan(rows: any[]): any {
  */
 function PricingSection() {
   const { rows } = usePlanRows();
+  const { ctaFor } = useMerchantPlan();
   const [period, setPeriod] = useState<Period>("MONTHLY");
   const [institutionOpen, setInstitutionOpen] = useState(false);
 
@@ -560,7 +588,7 @@ function PricingSection() {
     const code = String(row.code || "").toUpperCase();
     const stand = code === "BASIC" ? BASIC_PLAN : code === "PLUS" ? GROW_PLAN : null;
     const featured = row === featuredRow;
-    return priceCard(
+    const card = priceCard(
       {
         id: row.id || code || String(i),
         name: row.name || stand?.name || "",
@@ -577,6 +605,16 @@ function PricingSection() {
       row.id ? row : undefined,
       period,
     );
+    // A merchant with a store: no signup trial, a button for their plan.
+    const cta = ctaFor(row, sold, period);
+    if (!cta) return card;
+    return {
+      ...card,
+      ctaLabel: cta.label,
+      current: cta.current,
+      onSelect: cta.open,
+      offer: period === "MONTHLY" ? undefined : card.offer,
+    };
   });
   const topName = cards[cards.length - 1]?.name || GROW_PLAN.name;
   const enterprise = enterprisePlan(topName);
