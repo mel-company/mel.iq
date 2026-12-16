@@ -280,7 +280,7 @@ const GROW_PLAN: PlanCardModel = {
 const enterprisePlan = (growName: string): PlanCardModel => ({
   id: "enterprise",
   icon: PLAN_ICONS.building,
-  name: "مؤسسي",
+  name: "مؤسسات",
   blurb:
     "نصمّم ونبرمج منصتكم كاملة حسب احتياجكم — من الهوية والواجهة حتى التشغيل متعدد الفروع.",
   features: [
@@ -412,7 +412,7 @@ function PlanCard({
         <div
           className={`flex flex-col gap-5 px-5 pb-5 pt-6 ${
             plan.featured ? "" : "bg-white dark:bg-[#0d0c2e]"
-          } ${wide ? "md:max-xl:w-[38%] md:max-xl:shrink-0 md:max-xl:justify-between" : ""}`}
+          } ${wide ? "md:max-xl:w-[36%] md:max-xl:shrink-0 md:max-xl:justify-center md:max-xl:gap-4 md:max-xl:p-7" : ""}`}
         >
         <div className="flex flex-col gap-2 text-right">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -438,7 +438,7 @@ function PlanCard({
             ) : null}
           </div>
           {plan.blurb ? (
-            <p className="min-h-12 text-[13px] leading-6 text-prose">{plan.blurb}</p>
+            <p className={`text-[13px] leading-6 text-prose ${wide ? "md:max-xl:min-h-0" : ""} min-h-12`}>{plan.blurb}</p>
           ) : null}
         </div>
 
@@ -458,21 +458,21 @@ function PlanCard({
               </span>
             )}
           </p>
-          <p className="min-h-5 text-right text-[13px] leading-5 text-eyebrow">
+          <p className={`min-h-5 text-right text-[13px] leading-5 text-eyebrow ${wide && !plan.offer ? "md:max-xl:hidden" : ""}`}>
             {plan.offer ?? ""}
           </p>
         </div>
 
         {plan.comingSoon ? null : plan.onSelect ? (
-          <button type="button" onClick={plan.onSelect} className={`${ctaClass} w-full`}>
+          <button type="button" onClick={plan.onSelect} className={`${ctaClass} w-full ${wide ? "md:max-xl:w-56" : ""}`}>
             {ctaInner}
           </button>
         ) : plan.contactOnly && onContactRequest ? (
-          <button type="button" onClick={onContactRequest} className={`${ctaClass} w-full`}>
+          <button type="button" onClick={onContactRequest} className={`${ctaClass} w-full ${wide ? "md:max-xl:w-56" : ""}`}>
             {ctaInner}
           </button>
         ) : (
-          <Link to={href} className={`${ctaClass} w-full`}>
+          <Link to={href} className={`${ctaClass} w-full ${wide ? "md:max-xl:w-56" : ""}`}>
             {ctaInner}
           </Link>
         )}
@@ -483,11 +483,11 @@ function PlanCard({
           <div
             className={`flex flex-1 flex-col gap-3 px-5 pb-6 pt-5 ${
               plan.featured ? "border-t border-white/20" : ""
-            }`}
+            } ${wide ? "md:max-xl:justify-center md:max-xl:px-8 md:max-xl:py-7" : ""}`}
           >
             <ul
               className={`flex flex-col gap-2.5 ${
-                wide ? "md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:gap-x-6" : ""
+                wide ? "md:max-xl:grid md:max-xl:grid-cols-2 md:max-xl:gap-x-8 md:max-xl:gap-y-3" : ""
               }`}
             >
               {plan.features.map((feature, i) => (
