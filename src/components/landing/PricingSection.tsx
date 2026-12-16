@@ -5,9 +5,13 @@ import SectionEyebrow from "./SectionEyebrow";
 import InstitutionRequestModal from "./InstitutionRequestModal";
 import { DEFAULT_TRIAL_DAYS, trialDaysOf, trialLabel } from "../../utils/freeTrial";
 import { useFetchAllPlans } from "@/api/wrappers/plan.wrappers";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { PLAN_ICONS, planIcon } from "@/utils/planIcons";
 
 type PlanCardModel = {
   id: string;
+  /** The glyph beside the name (picked per plan in the owner dashboard). */
+  icon?: IconSvgElement;
   name: string;
   blurb: string;
   features: string[];
@@ -268,6 +272,7 @@ const GROW_PLAN: PlanCardModel = {
 /** Not on sale: described here; CTA opens the institutions sales form. */
 const enterprisePlan = (growName: string): PlanCardModel => ({
   id: "enterprise",
+  icon: PLAN_ICONS.building,
   name: "مؤسسي",
   blurb:
     "نصمّم ونبرمج منصتكم كاملة حسب احتياجكم — من الهوية والواجهة حتى التشغيل متعدد الفروع.",
@@ -376,7 +381,21 @@ function PlanCard({
         >
         <div className="flex flex-col gap-2 text-right">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-2xl font-bold text-frost">{plan.name}</h3>
+            <div className="flex items-center gap-2.5">
+              {plan.icon ? (
+                <span
+                  aria-hidden
+                  className={`grid size-9 shrink-0 place-items-center rounded-xl ${
+                    plan.featured
+                      ? "bg-white/15 text-white"
+                      : "bg-[#f1f2f6] text-[#0a0f29] dark:bg-white/8 dark:text-frost"
+                  }`}
+                >
+                  <HugeiconsIcon icon={plan.icon} size={18} strokeWidth={1.75} />
+                </span>
+              ) : null}
+              <h3 className="text-lg font-bold text-frost">{plan.name}</h3>
+            </div>
             {plan.popular ? (
               <span className="rounded-full bg-gradient-to-l from-[#4f60f9] to-[#7569ff] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(52,92,232,0.6)]">
                 الأكثر شيوعاً
@@ -392,7 +411,7 @@ function PlanCard({
             card reads the same way whatever its list length. */}
         <div className="flex flex-col items-start gap-1">
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="whitespace-nowrap text-3xl font-medium tracking-[-0.03em] text-frost">
+            <span className="whitespace-nowrap text-[26px] font-medium tracking-[-0.03em] text-frost">
               {plan.price ? `${plan.price} د.ع` : plan.priceLabel}
             </span>
             {plan.price && (
@@ -552,6 +571,7 @@ function PricingSection() {
         featured,
         href: checkoutHref(row),
         popular: Boolean(row.most_popular),
+        icon: planIcon(row.icon, i),
       },
       catalogueFor(row),
       row.id ? row : undefined,
