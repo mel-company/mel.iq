@@ -453,6 +453,49 @@ function RatesCard({ me }: { me: Me }) {
   );
 }
 
+/** Ready messages a partner can paste into WhatsApp or a post, each with their link. */
+function ShareKit({ me }: { me: Me }) {
+  const [copiedAt, setCopiedAt] = useState<number | null>(null);
+  const messages = [
+    { title: "لصاحب محل", text: `السلام عليكم، تكدر تفتح متجر إلكتروني لمحلك على ميل خلال دقائق: رابط خاص بمتجرك، طلبات واتساب وتوصيل لكل العراق، وتبدي بتجربة مجانية.\nسجّل من هنا: ${me.link}` },
+    { title: "لمنشور أو مجموعة", text: `تريد تبيع أونلاين؟ ميل يسويلك متجر إلكتروني جاهز بالذكاء الاصطناعي، مع دفع إلكتروني وتوصيل. جرّبه مجاناً: ${me.link}` },
+  ];
+  return (
+    <Panel>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-frost">رسائل جاهزة للمشاركة</p>
+        <span className="text-xs text-muted">فيها رابطك</span>
+      </div>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        {messages.map((m, i) => (
+          <div key={m.title} className="flex flex-col rounded-[18px] border border-field-line bg-glass p-4">
+            <p className="text-xs font-semibold text-muted">{m.title}</p>
+            <p className="mt-2 flex-1 whitespace-pre-line text-sm leading-6 text-frost">{m.text}</p>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(m.text).catch(() => undefined);
+                  setCopiedAt(i);
+                  window.setTimeout(() => setCopiedAt(null), 1500);
+                }}
+                className="flex h-9 items-center gap-1.5 rounded-[12px] border border-field-line px-3 text-xs font-semibold text-frost hover:bg-glass-strong"
+              >
+                {copiedAt === i ? <Check size={14} /> : <Copy size={14} />}
+                {copiedAt === i ? "تم النسخ" : "نسخ"}
+              </button>
+              <a href={`https://wa.me/?text=${encodeURIComponent(m.text)}`} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-[12px] bg-[#25d366]/15 px-3 text-xs font-semibold text-[#128c4a] dark:text-[#4ade80]">
+                <Whatsapp size={14} />
+                إرسال
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 function HomeTab({ me, home }: { me: Me; home: Home }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -464,6 +507,9 @@ function HomeTab({ me, home }: { me: Me; home: Home }) {
         <MonthFunnel home={home} />
       </div>
       <MoneyCard home={home} />
+      <div className="lg:col-span-3">
+        <ShareKit me={me} />
+      </div>
       <div className="lg:col-span-3">
         <RatesCard me={me} />
       </div>
@@ -762,7 +808,8 @@ export default function Partners() {
   return (
     <div dir="rtl" className="relative min-h-screen overflow-x-clip bg-ink pb-28 font-setar text-right text-frost lg:pb-16">
       <div aria-hidden className="glow pointer-events-none absolute -top-48 end-[-10%] size-[560px] [--glow:#4f60f91a] [--glow-spread:220px] dark:[--glow:#4f60f940]" />
-      <header className="relative mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 pt-5 sm:px-6 sm:pt-7">
+      <header className="sticky top-0 z-30 border-b border-field-line/70 bg-ink/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <img src="/images/landing/mel-mark-light.svg" alt="" aria-hidden className="h-8 w-auto dark:hidden" />
           <img src="/images/landing/mel-mark-white.svg" alt="" aria-hidden className="hidden h-8 w-auto dark:block" />
@@ -784,6 +831,7 @@ export default function Partners() {
           <button type="button" onClick={signOut} className="rounded-full border border-field-line px-3.5 py-2 text-xs font-semibold text-muted transition-colors hover:text-frost">
             خروج
           </button>
+        </div>
         </div>
       </header>
 

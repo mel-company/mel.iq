@@ -54,52 +54,173 @@ const scrollToForm = () => document.getElementById("join-form")?.scrollIntoView(
 
 // ── Hero illustration (drawn in code) ─────────────────────────────────────
 
-/** A partner's link card and the journey a merchant takes from it. No figures: it is a picture, not data. */
+/** Bars for the phone's little month chart: a picture, not anyone's data. */
+const PHONE_BARS = [38, 52, 44, 66, 58, 80, 72];
+
+/**
+ * A phone showing the partner dashboard, with two notifications floating
+ * beside it. Drawn in code so it follows the theme; it holds no amounts.
+ */
 function HeroArt() {
-  const steps = [
-    { label: "فتح رابطك", bar: "w-full bg-gradient-to-l from-brand-violet to-brand-indigo opacity-60" },
-    { label: "أنشأ متجره", bar: "w-[72%] bg-gradient-to-l from-brand-violet to-brand-indigo" },
-    { label: "اشترك", bar: "w-[44%] bg-gradient-to-l from-mint to-brand-primary" },
-  ];
   return (
-    <div className="relative mx-auto w-full max-w-[440px]" aria-hidden>
-      <div className="glow absolute inset-10 [--glow:#5b5cf633] [--glow-spread:120px] dark:[--glow:#5b5cf655]" />
-      <div className="glow absolute -bottom-6 start-0 size-40 [--glow:#33c5ff26] [--glow-spread:80px]" />
-      <Glass className="relative p-5 shadow-[0_30px_80px_-40px_rgba(79,96,249,0.45)]">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-violet to-brand-indigo text-white">
-            <LinkIcon size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted">رابطك الخاص</p>
-            <p dir="ltr" className="truncate text-right text-sm font-semibold text-frost">mel.iq/?ref=•••••</p>
+    <div className="relative mx-auto h-[520px] w-full max-w-[460px] sm:h-[560px]" aria-hidden>
+      <div className="glow absolute inset-x-6 top-16 bottom-10 [--glow:#5b5cf62e] [--glow-spread:140px] dark:[--glow:#5b5cf666]" />
+      <div className="glow absolute bottom-4 start-4 size-44 [--glow:#00dfa826] [--glow-spread:90px] dark:[--glow:#00dfa833]" />
+
+      {/* Phone */}
+      <div className="absolute start-1/2 top-2 w-[264px] -translate-x-1/2 rotate-[-4deg] rounded-[44px] border border-field-line bg-[#0b0f2a] p-2.5 shadow-[0_50px_90px_-40px_rgba(30,40,120,0.55)] rtl:translate-x-1/2 sm:w-[284px]">
+        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-b from-[#0d1236] to-[#070a22] px-4 pb-6 pt-9 text-white">
+          <span className="absolute start-1/2 top-2.5 h-5 w-24 -translate-x-1/2 rounded-full bg-black rtl:translate-x-1/2" />
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-white/80">شركاء ميل</span>
+            <span className="size-6 rounded-full bg-gradient-to-br from-brand-violet to-brand-indigo" />
           </div>
-          <span className="rounded-full bg-mint/15 px-2.5 py-1 text-[11px] font-semibold text-mint">نشط</span>
-        </div>
-        <div className="mt-5 flex flex-col gap-3">
-          {steps.map((s) => (
-            <div key={s.label} className="flex items-center gap-3">
-              <span className="w-20 shrink-0 text-xs text-muted">{s.label}</span>
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-glass-strong">
-                <span className={`block h-full rounded-full ${s.bar}`} />
-              </span>
+          <div className="mt-4 rounded-[20px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-3.5">
+            <p className="text-[9px] text-white/70">رابطك الخاص</p>
+            <p dir="ltr" className="mt-1 text-right text-[13px] font-semibold">mel.iq/?ref=•••••</p>
+            <div className="mt-3 flex gap-1.5">
+              <span className="h-6 flex-1 rounded-lg bg-white" />
+              <span className="h-6 flex-1 rounded-lg bg-white/20" />
+              <span className="h-6 flex-1 rounded-lg bg-white/20" />
             </div>
+          </div>
+          <div className="mt-3 rounded-[18px] border border-white/10 bg-white/[0.04] p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-white/70">هذا الشهر</span>
+              <span className="h-1.5 w-10 rounded-full bg-white/15" />
+            </div>
+            <div className="mt-3 flex h-16 items-end gap-1.5">
+              {PHONE_BARS.map((h, i) => (
+                <span
+                  key={i}
+                  className={`flex-1 rounded-t-md ${i === PHONE_BARS.length - 2 ? "bg-gradient-to-t from-brand-indigo to-brand-primary" : "bg-white/15"}`}
+                  style={{ height: `${h}%` }}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="mt-3 flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.04] p-2.5">
+                <span className="flex size-7 items-center justify-center rounded-full bg-white/10 text-white/70">
+                  <StoreLocation size={13} />
+                </span>
+                <span className="flex-1">
+                  <span className="block h-1.5 w-20 rounded-full bg-white/30" />
+                  <span className="mt-1.5 block h-1.5 w-12 rounded-full bg-white/12" />
+                </span>
+                <span className={`h-4 w-10 rounded-full ${i === 0 ? "bg-mint/30" : i === 1 ? "bg-brand-primary/25" : "bg-amber/25"}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Floating notes */}
+      <div className="absolute end-0 top-24 flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(30,40,120,0.5)] backdrop-blur-xl sm:end-[-24px]">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo dark:bg-brand-primary/15 dark:text-brand-primary">
+          <StoreLocation size={18} />
+        </span>
+        <span>
+          <span className="block text-[13px] font-semibold text-frost">تاجر جديد من رابطك</span>
+          <span className="block text-[11px] text-muted">أنشأ متجره الآن</span>
+        </span>
+      </div>
+      <div className="absolute bottom-16 start-0 flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(0,140,110,0.5)] backdrop-blur-xl sm:start-[-28px]">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-mint/15 text-mint">
+          <Wallet size={18} />
+        </span>
+        <span>
+          <span className="block text-[13px] font-semibold text-frost">عمولة معتمدة</span>
+          <span className="block text-[11px] text-muted">تُضاف لدفعتك القادمة</span>
+        </span>
+        <Check size={16} className="ms-1 text-mint" />
+      </div>
+    </div>
+  );
+}
+
+// ── Who it's for ──────────────────────────────────────────────────────────
+
+const AUDIENCE: { type: JoinType; title: string; text: string; art: ReactNode }[] = [
+  {
+    type: "FIELD_REP",
+    title: "مندوب ميداني",
+    text: "تزور المحلات في منطقتك وتساعد أصحابها يفتحون متجرهم الإلكتروني خلال دقائق.",
+    art: (
+      <div className="grid grid-cols-3 gap-2">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <span key={i} className={`flex h-10 items-center justify-center rounded-xl border ${i === 4 ? "border-transparent bg-gradient-to-br from-brand-violet to-brand-indigo text-white" : "border-field-line bg-glass text-dim"}`}>
+            <StoreLocation size={16} />
+          </span>
+        ))}
+      </div>
+    ),
+  },
+  {
+    type: "AFFILIATE",
+    title: "مسوّق بالعمولة",
+    text: "تنشر رابطك في المجموعات والصفحات، وكل متجر يفتح منه يُحسب لك تلقائياً.",
+    art: (
+      <div className="flex flex-col gap-2">
+        <span className="flex h-10 items-center gap-2 rounded-xl border border-field-line bg-glass px-3">
+          <LinkIcon size={15} className="text-muted" />
+          <span dir="ltr" className="text-xs font-semibold text-frost">mel.iq/?ref=•••</span>
+        </span>
+        <div className="flex gap-2">
+          {[Megaphone, Rocket, Wallet].map((I, i) => (
+            <span key={i} className={`flex h-10 flex-1 items-center justify-center rounded-xl ${i === 0 ? "bg-gradient-to-br from-brand-violet to-brand-indigo text-white" : "border border-field-line bg-glass text-dim"}`}>
+              <I size={16} />
+            </span>
           ))}
         </div>
-      </Glass>
-      <Glass className="relative -mt-4 me-8 ms-auto w-[78%] p-4 shadow-[0_20px_60px_-36px_rgba(0,223,168,0.5)] sm:me-[-8px]">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-mint/15 text-mint">
-            <Wallet size={18} />
+      </div>
+    ),
+  },
+  {
+    type: "INFLUENCER",
+    title: "صانع محتوى",
+    text: "تعرّف جمهورك على ميل بمحتوى صادق، ونتفق معك على حملة أو عمولة تناسبك.",
+    art: (
+      <div className="flex items-center gap-3 rounded-xl border border-field-line bg-glass p-2.5">
+        <span className="flex size-[68px] shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-violet via-brand-indigo to-brand-primary text-white">
+          <Instagram size={22} />
+        </span>
+        <span className="flex-1">
+          <span className="block h-2 w-24 rounded-full bg-glass-strong" />
+          <span className="mt-2 block h-2 w-16 rounded-full bg-glass-strong" />
+          <span className="mt-3 flex gap-1.5">
+            <span className="h-5 w-10 rounded-full bg-brand-indigo/15 dark:bg-brand-primary/20" />
+            <span className="h-5 w-8 rounded-full bg-glass-strong" />
           </span>
-          <div className="flex-1">
-            <p className="text-xs text-muted">الدفعة الشهرية</p>
-            <span className="mt-1.5 block h-2 w-24 rounded-full bg-glass-strong" />
-          </div>
-          <Check size={18} className="text-mint" />
+        </span>
+      </div>
+    ),
+  },
+];
+
+function Audience({ onPick }: { onPick: (t: JoinType) => void }) {
+  return (
+    <section className="px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-[1120px]">
+        <div className="flex flex-col items-start gap-3 text-right">
+          <Eyebrow>لمن البرنامج</Eyebrow>
+          <h2 className="text-2xl font-semibold text-frost sm:text-[28px]">اختر الطريقة التي تناسبك</h2>
         </div>
-      </Glass>
-    </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {AUDIENCE.map((a) => (
+            <Glass key={a.type} className="group flex flex-col p-5 text-right transition-colors hover:border-brand-indigo/40 sm:p-6">
+              <div className="rounded-[20px] bg-glass p-4">{a.art}</div>
+              <p className="mt-5 text-base font-semibold text-frost">{a.title}</p>
+              <p className="mt-1.5 flex-1 text-sm leading-6 text-muted">{a.text}</p>
+              <button type="button" onClick={() => onPick(a.type)} className="mt-5 self-start rounded-full border border-field-line px-4 py-2 text-[13px] font-semibold text-frost transition-colors group-hover:bg-glass-strong">
+                قدّم كـ{a.title}
+              </button>
+            </Glass>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -268,10 +389,13 @@ function Questions({ rates }: { rates: PartnerRates | null }) {
 
 // ── The form ──────────────────────────────────────────────────────────────
 
-function JoinForm() {
+function JoinForm({ picked }: { picked: { type: JoinType; at: number } | null }) {
   const navigate = useNavigate();
   const [step, setStep] = useState<"form" | "code">("form");
   const [form, setForm] = useState({ name: "", phone: "", type: "FIELD_REP" as JoinType, governorate: "", area: "", note: "" });
+  useEffect(() => {
+    if (picked) setForm((f) => ({ ...f, type: picked.type }));
+  }, [picked]);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -470,6 +594,7 @@ function JoinForm() {
 
 export default function PartnersJoin() {
   const [rates, setRates] = useState<PartnerRates | null>(null);
+  const [picked, setPicked] = useState<{ type: JoinType; at: number } | null>(null);
   useEffect(() => {
     partnerCall<PartnerRates>("/join/terms").then(setRates).catch(() => undefined);
   }, []);
@@ -489,8 +614,16 @@ export default function PartnersJoin() {
   return (
     <MarketingShell>
       {/* Hero */}
-      <section className="relative overflow-hidden px-4 pb-10 pt-28 sm:px-6 lg:pb-16 lg:pt-36">
+      <section className="relative overflow-hidden px-4 pb-6 pt-28 sm:px-6 lg:pb-10 lg:pt-32">
         <div aria-hidden className="glow pointer-events-none absolute -top-40 end-[-10%] size-[620px] [--glow:#33c5ff14] [--glow-spread:260px] dark:[--glow:#1b5c8f38]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_30%,black,transparent)]"
+          style={{
+            backgroundImage: "linear-gradient(rgba(91,92,246,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(91,92,246,0.06) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
         <div className="relative mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div className="flex flex-col items-start gap-5 text-right">
             <Eyebrow>شركاء ميل</Eyebrow>
@@ -524,13 +657,19 @@ export default function PartnersJoin() {
         </div>
       </section>
 
+      <Audience
+        onPick={(type) => {
+          setPicked({ type, at: Date.now() });
+          scrollToForm();
+        }}
+      />
       <HowItWorks />
       <Estimate rates={rates} />
 
       {/* Form + questions */}
       <section id="join-form" className="scroll-mt-24 px-4 pb-24 pt-8 sm:px-6">
         <div className="mx-auto grid max-w-[1120px] items-start gap-8 lg:grid-cols-[1.35fr_1fr]">
-          <JoinForm />
+          <JoinForm picked={picked} />
           <div className="flex flex-col items-start gap-4 text-right lg:pt-4">
             <Eyebrow>أسئلة سريعة</Eyebrow>
             <div className="w-full">
