@@ -18,7 +18,6 @@ import {
 } from "@/components/icons";
 import OtpInputs from "@/components/auth/OtpInputs";
 import { Field, PhoneInput, SelectInput, TextInput } from "@/components/checkout/fields";
-import { MarketingShell } from "@/components/LandingNavbar";
 import { usePlanRows } from "@/components/landing/PricingSection";
 import {
   JOIN_TYPES,
@@ -31,6 +30,7 @@ import {
   type PartnerRates,
 } from "@/components/partners/partnerApi";
 import { Eyebrow, Glass, RangeSlider } from "@/components/partners/PartnerUi";
+import { PartnersShell } from "@/components/partners/PartnersShell";
 import { GOVERNORATES } from "@/utils/businessProfile";
 import { IQ_LOCAL_PHONE_LENGTH, iqPhoneError, toIqE164, toLocalDigits } from "@/utils/phone";
 
@@ -168,7 +168,7 @@ const AUDIENCE: { type: JoinType; icon: ComponentType<{ size?: number; className
 
 function Audience({ onPick }: { onPick: (t: JoinType) => void }) {
   return (
-    <section className="px-4 py-10 sm:px-6 lg:py-12">
+    <section id="audience" className="scroll-mt-20 px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-[1120px]">
         <div className="flex flex-col items-start gap-3 text-right">
           <Eyebrow>لمن البرنامج</Eyebrow>
@@ -221,7 +221,7 @@ function Estimate({ rates }: { rates: PartnerRates | null }) {
   const per = signup + first;
 
   return (
-    <section className="relative px-4 py-10 sm:px-6 lg:py-12">
+    <section id="estimate" className="relative scroll-mt-20 px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto grid max-w-[1120px] items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="flex flex-col items-start gap-4 text-right">
           <Eyebrow>احسب أرباحك</Eyebrow>
@@ -310,7 +310,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="px-4 py-10 sm:px-6 lg:py-12">
+    <section id="how" className="scroll-mt-20 px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-[1120px]">
         <div className="flex flex-col items-start gap-3 text-right">
           <Eyebrow>كيف يعمل</Eyebrow>
@@ -588,9 +588,9 @@ export default function PartnersJoin() {
   );
 
   return (
-    <MarketingShell>
+    <PartnersShell>
       {/* Hero */}
-      <section className="relative overflow-hidden px-4 pb-6 pt-28 sm:px-6 lg:pb-10 lg:pt-32">
+      <section className="relative flex min-h-svh items-center overflow-hidden px-4 pb-10 pt-24 sm:px-6 lg:pt-24">
         <div aria-hidden className="glow pointer-events-none absolute -top-40 end-[-10%] size-[620px] [--glow:#33c5ff14] [--glow-spread:260px] dark:[--glow:#1b5c8f38]" />
         <div
           aria-hidden
@@ -600,7 +600,7 @@ export default function PartnersJoin() {
             backgroundSize: "56px 56px",
           }}
         />
-        <div className="relative mx-auto grid max-w-[1120px] items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative mx-auto grid w-full max-w-[1120px] items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div className="flex flex-col items-start gap-5 text-right">
             <Eyebrow>شركاء ميل</Eyebrow>
             <h1 className="text-[28px] font-semibold leading-[1.4] text-frost sm:text-4xl sm:leading-[1.35]">
@@ -658,6 +658,6 @@ export default function PartnersJoin() {
           </div>
         </div>
       </section>
-    </MarketingShell>
+    </PartnersShell>
   );
 }
