@@ -1017,3 +1017,49 @@ html:not(.dark) .on-brand .composer-chip:hover {
     animation: pn-ping 2s ease-out infinite;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pn-flow {
+    from {
+      stroke-dashoffset: 126;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pn-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes pn-halo {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+  }
+  .pn-flow {
+    animation: pn-flow 2.4s linear var(--pn-delay, 0s) infinite;
+  }
+  .pn-fill {
+    transform-origin: right;
+    animation: pn-fill 1.4s cubic-bezier(0.22, 1, 0.36, 1) var(--pn-delay, 0ms) both;
+  }
+  .pn-halo {
+    animation: pn-halo 2.8s ease-out infinite;
+  }
+}
+/* Without motion the moving dashes would sit as stray dots: hide them. */
+@media (prefers-reduced-motion: reduce) {
+  .pn-flow,
+  .pn-halo {
+    display: none;
+  }
+}

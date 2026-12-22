@@ -54,94 +54,95 @@ const scrollToForm = () => document.getElementById("join-form")?.scrollIntoView(
 
 // ── Hero illustration (drawn in code) ─────────────────────────────────────
 
-/** Bars for the phone's little month chart: a picture, not anyone's data. */
-const PHONE_BARS = [38, 52, 44, 66, 58, 80, 72];
+/** Where the three store chips sit, and where their lines meet the link card (460×520 box). */
+const NODES = [
+  { x: 0, y: 6, w: 176, label: "متجر جديد", sub: "سجّل من رابطك", tone: "bg-brand-primary", from: [88, 64], to: [196, 262] },
+  { x: 284, y: 58, w: 176, label: "تفعيل المتجر", sub: "عمولة التفعيل", tone: "bg-amber", from: [372, 116], to: [276, 262] },
+  { x: 36, y: 160, w: 176, label: "أول اشتراك", sub: "عمولة الاشتراك", tone: "bg-mint", from: [124, 218], to: [232, 262] },
+];
+
+const curve = ([x1, y1]: number[], [x2, y2]: number[]) => `M${x1} ${y1} C${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`;
 
 /**
- * A phone showing the partner dashboard, with two notifications floating
- * beside it. Drawn in code so it follows the theme; it holds no amounts.
+ * Stores reached through the partner's link, flowing into the link card and
+ * on into the monthly payout. Drawn in code so it follows the theme; it
+ * holds no amounts.
  */
 function HeroArt() {
   return (
-    <div className="relative mx-auto h-[520px] w-full max-w-[460px] sm:h-[560px]" aria-hidden>
-      <div className="glow absolute inset-x-6 top-16 bottom-10 [--glow:#5b5cf62e] [--glow-spread:140px] dark:[--glow:#5b5cf666]" />
-      <div className="glow absolute bottom-4 start-4 size-44 [--glow:#00dfa826] [--glow-spread:90px] dark:[--glow:#00dfa833]" />
+    <div className="relative mx-auto h-[420px] w-full max-w-[460px] sm:h-[540px]" aria-hidden>
+      <div className="glow absolute inset-x-10 top-40 bottom-16 [--glow:#5b5cf62e] [--glow-spread:140px] dark:[--glow:#5b5cf655]" />
+      <div className="glow absolute bottom-0 start-1/3 size-40 [--glow:#00dfa822] [--glow-spread:90px] dark:[--glow:#00dfa82e]" />
 
-      {/* Phone */}
-      <div className="pn-pop absolute inset-0 [--pn-delay:150ms]">
-      <div className="pn-bob absolute start-1/2 top-2 w-[264px] -translate-x-1/2 rotate-[-4deg] rounded-[44px] border border-field-line bg-[#0b0f2a] p-2.5 shadow-[0_50px_90px_-40px_rgba(30,40,120,0.55)] rtl:translate-x-1/2 sm:w-[284px]">
-        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-b from-[#0d1236] to-[#070a22] px-4 pb-6 pt-9 text-white">
-          <span className="absolute start-1/2 top-2.5 h-5 w-24 -translate-x-1/2 rounded-full bg-black rtl:translate-x-1/2" />
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-white/80">شركاء ميل</span>
-            <span className="size-6 rounded-full bg-gradient-to-br from-brand-violet to-brand-indigo" />
+      <div dir="ltr" className="absolute left-1/2 top-0 h-[520px] w-[460px] -translate-x-1/2 origin-top max-sm:scale-[0.78]">
+        {/* Lines */}
+        <svg className="absolute inset-0 overflow-visible" width={460} height={520} viewBox="0 0 460 520" fill="none">
+          <defs>
+            <linearGradient id="pn-line" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7c5cff" stopOpacity="0.15" />
+              <stop offset="1" stopColor="#4f60f9" stopOpacity="0.7" />
+            </linearGradient>
+          </defs>
+          {[...NODES.map((n) => curve(n.from, n.to)), "M230 382 L230 420"].map((d, i) => (
+            <g key={i}>
+              <path d={d} stroke="url(#pn-line)" strokeWidth={1.5} />
+              <path d={d} className="pn-flow" stroke="#33c5ff" strokeWidth={2} strokeLinecap="round" strokeDasharray="6 120" style={{ ["--pn-delay" as string]: `${i * 0.5}s` }} />
+            </g>
+          ))}
+        </svg>
+
+        {/* Store chips */}
+        {NODES.map((n, i) => (
+          <div key={n.label} className="pn-pop absolute" style={{ left: n.x, top: n.y, width: n.w, ["--pn-delay" as string]: `${250 + i * 180}ms` }}>
+            <div dir="rtl" className="pn-bob flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 p-3 shadow-[0_20px_50px_-30px_rgba(30,40,120,0.55)] backdrop-blur-xl" style={{ ["--pn-bob-delay" as string]: `${-i * 1.7}s` }}>
+              <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-field-line bg-glass text-frost">
+                <StoreLocation size={17} />
+                <span className={`absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-ink-raised ${n.tone}`} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-frost">{n.label}</span>
+                <span className="block text-[11px] text-muted">{n.sub}</span>
+              </span>
+            </div>
           </div>
-          <div className="mt-4 rounded-[20px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-3.5">
-            <p className="text-[9px] text-white/70">رابطك الخاص</p>
-            <p dir="ltr" className="mt-1 text-right text-[13px] font-semibold">mel.iq/?ref=•••••</p>
+        ))}
+
+        {/* Link card */}
+        <div className="pn-pop absolute left-[85px] top-[262px] w-[290px] [--pn-delay:100ms]">
+          <span className="pn-halo absolute -inset-2 rounded-[30px] border border-brand-indigo/30" />
+          <div dir="rtl" className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-4 text-white shadow-[0_30px_70px_-30px_rgba(79,96,249,0.8)]">
+            <span className="pointer-events-none absolute -end-10 -top-12 size-36 rounded-full border border-white/15" />
+            <span className="pointer-events-none absolute -end-4 -top-6 size-20 rounded-full border border-white/15" />
+            <div className="flex items-center gap-2 text-[11px] text-white/75">
+              <LinkIcon size={14} />
+              رابطك الخاص
+            </div>
+            <p dir="ltr" className="mt-2 text-right text-lg font-semibold">mel.iq/?ref=•••••</p>
             <div className="mt-3 flex gap-1.5">
-              <span className="h-6 flex-1 rounded-lg bg-white" />
-              <span className="h-6 flex-1 rounded-lg bg-white/20" />
-              <span className="h-6 flex-1 rounded-lg bg-white/20" />
+              <span className="h-7 flex-1 rounded-lg bg-white/95" />
+              <span className="h-7 flex-1 rounded-lg bg-white/20" />
+              <span className="h-7 flex-1 rounded-lg bg-white/20" />
             </div>
-          </div>
-          <div className="mt-3 rounded-[18px] border border-white/10 bg-white/[0.04] p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] text-white/70">هذا الشهر</span>
-              <span className="h-1.5 w-10 rounded-full bg-white/15" />
-            </div>
-            <div className="mt-3 flex h-16 items-end gap-1.5">
-              {PHONE_BARS.map((h, i) => (
-                <span
-                  key={i}
-                  style={{ height: `${h}%`, ["--pn-delay" as string]: `${500 + i * 90}ms` }}
-                  className={`pn-bar flex-1 rounded-t-md ${i === PHONE_BARS.length - 2 ? "bg-gradient-to-t from-brand-indigo to-brand-primary" : "bg-white/15"}`}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="mt-3 flex flex-col gap-2">
-            {[0, 1, 2].map((i) => (
-              <div key={i} style={{ ["--pn-delay" as string]: `${900 + i * 140}ms` }} className="pn-row flex items-center gap-2.5 rounded-[14px] bg-white/[0.04] p-2.5">
-                <span className="flex size-7 items-center justify-center rounded-full bg-white/10 text-white/70">
-                  <StoreLocation size={13} />
-                </span>
-                <span className="flex-1">
-                  <span className="block h-1.5 w-20 rounded-full bg-white/30" />
-                  <span className="mt-1.5 block h-1.5 w-12 rounded-full bg-white/12" />
-                </span>
-                <span className={`h-4 w-10 rounded-full ${i === 0 ? "bg-mint/30" : i === 1 ? "bg-brand-primary/25" : "bg-amber/25"}`} />
-              </div>
-            ))}
           </div>
         </div>
-      </div>
 
-      </div>
-
-      {/* Floating notes */}
-      <div className="pn-pop absolute end-0 top-[250px] [--pn-delay:1100ms] sm:end-[-24px] sm:top-24">
-      <div className="pn-bob flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(30,40,120,0.5)] backdrop-blur-xl [--pn-bob-delay:-2s]">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo dark:bg-brand-primary/15 dark:text-brand-primary">
-          <StoreLocation size={18} />
-        </span>
-        <span>
-          <span className="block text-[13px] font-semibold text-frost">تاجر جديد من رابطك</span>
-          <span className="block text-[11px] text-muted">أنشأ متجره الآن</span>
-        </span>
-      </div>
-      </div>
-      <div className="pn-pop absolute bottom-16 start-0 [--pn-delay:1500ms] sm:start-[-28px]">
-      <div className="pn-bob flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(0,140,110,0.5)] backdrop-blur-xl [--pn-bob-delay:-4s]">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-mint/15 text-mint">
-          <Wallet size={18} />
-        </span>
-        <span>
-          <span className="block text-[13px] font-semibold text-frost">عمولة معتمدة</span>
-          <span className="block text-[11px] text-muted">تُضاف لدفعتك القادمة</span>
-        </span>
-        <Check size={16} className="ms-1 text-mint" />
-      </div>
+        {/* Payout card */}
+        <div className="pn-pop absolute left-[60px] top-[420px] w-[340px] [--pn-delay:900ms]">
+          <div dir="rtl" className="flex items-center gap-3.5 rounded-[22px] border border-field-line bg-ink-raised/90 p-4 shadow-[0_24px_60px_-30px_rgba(0,140,110,0.5)] backdrop-blur-xl">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-mint/15 text-mint">
+              <Wallet size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between">
+                <span className="text-[13px] font-semibold text-frost">دفعتك الشهرية</span>
+                <span className="text-[11px] text-muted">أول كل شهر</span>
+              </span>
+              <span className="mt-2.5 block h-2 overflow-hidden rounded-full bg-glass-strong">
+                <span className="pn-fill block h-full w-[72%] rounded-full bg-gradient-to-l from-mint to-brand-primary [--pn-delay:1300ms]" />
+              </span>
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
