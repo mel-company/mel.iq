@@ -61,6 +61,13 @@ import {
   TwitterIcon as HiTwitter,
   XIcon as HiX,
   YoutubeIcon as HiYoutube,
+  Wallet01Icon as HiWallet,
+  UserGroupIcon as HiUserGroup,
+  Search01Icon as HiSearch,
+  Link01Icon as HiLink,
+  WhatsappIcon as HiWhatsapp,
+  Megaphone01Icon as HiMegaphone,
+  StoreLocation01Icon as HiStoreLocation,
 } from "@hugeicons/core-free-icons";
 import { FaTiktok, FaXTwitter } from "react-icons/fa6";
 
@@ -156,3 +163,10 @@ export const X = icon(HiX, "X");
 /** Brand mark for X (the app formerly Twitter), not the close glyph. */
 export const XTwitter = FaXTwitter;
 export const Youtube = icon(HiYoutube, "Youtube");
+export const Wallet = icon(HiWallet, "Wallet");
+export const UserGroup = icon(HiUserGroup, "UserGroup");
+export const Search = icon(HiSearch, "Search");
+export const LinkIcon = icon(HiLink, "LinkIcon");
+export const Whatsapp = icon(HiWhatsapp, "Whatsapp");
+export const Megaphone = icon(HiMegaphone, "Megaphone");
+export const StoreLocation = icon(HiStoreLocation, "StoreLocation");
