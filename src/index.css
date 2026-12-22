@@ -940,14 +940,14 @@ html:not(.dark) .on-brand .composer-chip:hover {
  * ------------------------------------------------------------------------ */
 .partners-grid {
   background-image:
-    linear-gradient(rgba(91, 92, 246, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(91, 92, 246, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 .dark .partners-grid {
   background-image:
-    linear-gradient(rgba(149, 158, 254, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(149, 158, 254, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
