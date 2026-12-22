@@ -94,6 +94,8 @@ export function PartnersShell({ children }: { children: ReactNode }) {
   useScrollReveal();
   return (
     <div className="min-h-screen bg-ink font-setar font-light text-frost">
+      {/* The grid runs behind the whole page, fading towards the edges. */}
+      <div aria-hidden className="partners-grid pointer-events-none fixed inset-0 [mask-image:radial-gradient(140%_110%_at_50%_45%,black_60%,transparent)]" />
       <PartnersNav />
       <main className="relative">{children}</main>
       <SiteFooter />

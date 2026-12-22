@@ -933,3 +933,133 @@ html:not(.dark) .on-brand .composer-chip:hover {
     translate: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Partner join page: small loops for the hero phone and its notes, plus the
+ * page-wide grid. All motion sits behind `no-preference`.
+ * ------------------------------------------------------------------------ */
+.partners-grid {
+  background-image:
+    linear-gradient(rgba(91, 92, 246, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 92, 246, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.dark .partners-grid {
+  background-image:
+    linear-gradient(rgba(149, 158, 254, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(149, 158, 254, 0.045) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pn-pop {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+      scale: 0.94;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+      scale: none;
+    }
+  }
+  @keyframes pn-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes pn-bar {
+    from {
+      transform: scaleY(0.15);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes pn-ping {
+    0% {
+      box-shadow: 0 0 0 0 rgba(51, 197, 255, 0.55);
+    }
+    80%,
+    100% {
+      box-shadow: 0 0 0 7px rgba(51, 197, 255, 0);
+    }
+  }
+  @keyframes pn-row {
+    from {
+      opacity: 0;
+      translate: 12px 0;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+
+  .pn-pop {
+    animation: pn-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--pn-delay, 0ms) both;
+  }
+  .pn-bob {
+    animation: pn-bob 6s ease-in-out var(--pn-bob-delay, 0s) infinite;
+  }
+  .pn-bar {
+    transform-origin: bottom;
+    animation: pn-bar 1s cubic-bezier(0.22, 1, 0.36, 1) var(--pn-delay, 0ms) both;
+  }
+  .pn-row {
+    animation: pn-row 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--pn-delay, 0ms) both;
+  }
+  .pn-ping {
+    animation: pn-ping 2s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pn-flow {
+    from {
+      stroke-dashoffset: 126;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pn-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes pn-halo {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+  }
+  .pn-flow {
+    animation: pn-flow 2.4s linear var(--pn-delay, 0s) infinite;
+  }
+  .pn-fill {
+    transform-origin: right;
+    animation: pn-fill 1.4s cubic-bezier(0.22, 1, 0.36, 1) var(--pn-delay, 0ms) both;
+  }
+  .pn-halo {
+    animation: pn-halo 2.8s ease-out infinite;
+  }
+}
+/* Without motion the moving dashes would sit as stray dots: hide them. */
+@media (prefers-reduced-motion: reduce) {
+  .pn-flow,
+  .pn-halo {
+    display: none;
+  }
+}

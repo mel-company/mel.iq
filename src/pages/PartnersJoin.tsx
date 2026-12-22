@@ -29,7 +29,7 @@ import {
   type JoinType,
   type PartnerRates,
 } from "@/components/partners/partnerApi";
-import { Eyebrow, Glass, RangeSlider } from "@/components/partners/PartnerUi";
+import { Eyebrow, Glass, RangeSlider, reveal } from "@/components/partners/PartnerUi";
 import { PartnersShell } from "@/components/partners/PartnersShell";
 import { GOVERNORATES } from "@/utils/businessProfile";
 import { IQ_LOCAL_PHONE_LENGTH, iqPhoneError, toIqE164, toLocalDigits } from "@/utils/phone";
@@ -54,87 +54,95 @@ const scrollToForm = () => document.getElementById("join-form")?.scrollIntoView(
 
 // ── Hero illustration (drawn in code) ─────────────────────────────────────
 
-/** Bars for the phone's little month chart: a picture, not anyone's data. */
-const PHONE_BARS = [38, 52, 44, 66, 58, 80, 72];
+/** Where the three store chips sit, and where their lines meet the link card (460×520 box). */
+const NODES = [
+  { x: 0, y: 6, w: 176, label: "متجر جديد", sub: "سجّل من رابطك", tone: "bg-brand-primary", from: [88, 64], to: [196, 262] },
+  { x: 284, y: 58, w: 176, label: "تفعيل المتجر", sub: "عمولة التفعيل", tone: "bg-amber", from: [372, 116], to: [276, 262] },
+  { x: 36, y: 160, w: 176, label: "أول اشتراك", sub: "عمولة الاشتراك", tone: "bg-mint", from: [124, 218], to: [232, 262] },
+];
+
+const curve = ([x1, y1]: number[], [x2, y2]: number[]) => `M${x1} ${y1} C${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`;
 
 /**
- * A phone showing the partner dashboard, with two notifications floating
- * beside it. Drawn in code so it follows the theme; it holds no amounts.
+ * Stores reached through the partner's link, flowing into the link card and
+ * on into the monthly payout. Drawn in code so it follows the theme; it
+ * holds no amounts.
  */
 function HeroArt() {
   return (
-    <div className="relative mx-auto h-[520px] w-full max-w-[460px] sm:h-[560px]" aria-hidden>
-      <div className="glow absolute inset-x-6 top-16 bottom-10 [--glow:#5b5cf62e] [--glow-spread:140px] dark:[--glow:#5b5cf666]" />
-      <div className="glow absolute bottom-4 start-4 size-44 [--glow:#00dfa826] [--glow-spread:90px] dark:[--glow:#00dfa833]" />
+    <div className="relative mx-auto h-[420px] w-full max-w-[460px] sm:h-[540px]" aria-hidden>
+      <div className="glow absolute inset-x-10 top-40 bottom-16 [--glow:#5b5cf62e] [--glow-spread:140px] dark:[--glow:#5b5cf655]" />
+      <div className="glow absolute bottom-0 start-1/3 size-40 [--glow:#00dfa822] [--glow-spread:90px] dark:[--glow:#00dfa82e]" />
 
-      {/* Phone */}
-      <div className="absolute start-1/2 top-2 w-[264px] -translate-x-1/2 rotate-[-4deg] rounded-[44px] border border-field-line bg-[#0b0f2a] p-2.5 shadow-[0_50px_90px_-40px_rgba(30,40,120,0.55)] rtl:translate-x-1/2 sm:w-[284px]">
-        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-b from-[#0d1236] to-[#070a22] px-4 pb-6 pt-9 text-white">
-          <span className="absolute start-1/2 top-2.5 h-5 w-24 -translate-x-1/2 rounded-full bg-black rtl:translate-x-1/2" />
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-white/80">شركاء ميل</span>
-            <span className="size-6 rounded-full bg-gradient-to-br from-brand-violet to-brand-indigo" />
+      <div dir="ltr" className="absolute left-1/2 top-0 h-[520px] w-[460px] -translate-x-1/2 origin-top max-sm:scale-[0.78]">
+        {/* Lines */}
+        <svg className="absolute inset-0 overflow-visible" width={460} height={520} viewBox="0 0 460 520" fill="none">
+          <defs>
+            <linearGradient id="pn-line" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7c5cff" stopOpacity="0.15" />
+              <stop offset="1" stopColor="#4f60f9" stopOpacity="0.7" />
+            </linearGradient>
+          </defs>
+          {[...NODES.map((n) => curve(n.from, n.to)), "M230 382 L230 420"].map((d, i) => (
+            <g key={i}>
+              <path d={d} stroke="url(#pn-line)" strokeWidth={1.5} />
+              <path d={d} className="pn-flow" stroke="#33c5ff" strokeWidth={2} strokeLinecap="round" strokeDasharray="6 120" style={{ ["--pn-delay" as string]: `${i * 0.5}s` }} />
+            </g>
+          ))}
+        </svg>
+
+        {/* Store chips */}
+        {NODES.map((n, i) => (
+          <div key={n.label} className="pn-pop absolute" style={{ left: n.x, top: n.y, width: n.w, ["--pn-delay" as string]: `${250 + i * 180}ms` }}>
+            <div dir="rtl" className="pn-bob flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 p-3 shadow-[0_20px_50px_-30px_rgba(30,40,120,0.55)] backdrop-blur-xl" style={{ ["--pn-bob-delay" as string]: `${-i * 1.7}s` }}>
+              <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-field-line bg-glass text-frost">
+                <StoreLocation size={17} />
+                <span className={`absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-ink-raised ${n.tone}`} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-frost">{n.label}</span>
+                <span className="block text-[11px] text-muted">{n.sub}</span>
+              </span>
+            </div>
           </div>
-          <div className="mt-4 rounded-[20px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-3.5">
-            <p className="text-[9px] text-white/70">رابطك الخاص</p>
-            <p dir="ltr" className="mt-1 text-right text-[13px] font-semibold">mel.iq/?ref=•••••</p>
+        ))}
+
+        {/* Link card */}
+        <div className="pn-pop absolute left-[85px] top-[262px] w-[290px] [--pn-delay:100ms]">
+          <span className="pn-halo absolute -inset-2 rounded-[30px] border border-brand-indigo/30" />
+          <div dir="rtl" className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-4 text-white shadow-[0_30px_70px_-30px_rgba(79,96,249,0.8)]">
+            <span className="pointer-events-none absolute -end-10 -top-12 size-36 rounded-full border border-white/15" />
+            <span className="pointer-events-none absolute -end-4 -top-6 size-20 rounded-full border border-white/15" />
+            <div className="flex items-center gap-2 text-[11px] text-white/75">
+              <LinkIcon size={14} />
+              رابطك الخاص
+            </div>
+            <p dir="ltr" className="mt-2 text-right text-lg font-semibold">mel.iq/?ref=•••••</p>
             <div className="mt-3 flex gap-1.5">
-              <span className="h-6 flex-1 rounded-lg bg-white" />
-              <span className="h-6 flex-1 rounded-lg bg-white/20" />
-              <span className="h-6 flex-1 rounded-lg bg-white/20" />
+              <span className="h-7 flex-1 rounded-lg bg-white/95" />
+              <span className="h-7 flex-1 rounded-lg bg-white/20" />
+              <span className="h-7 flex-1 rounded-lg bg-white/20" />
             </div>
-          </div>
-          <div className="mt-3 rounded-[18px] border border-white/10 bg-white/[0.04] p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] text-white/70">هذا الشهر</span>
-              <span className="h-1.5 w-10 rounded-full bg-white/15" />
-            </div>
-            <div className="mt-3 flex h-16 items-end gap-1.5">
-              {PHONE_BARS.map((h, i) => (
-                <span
-                  key={i}
-                  className={`flex-1 rounded-t-md ${i === PHONE_BARS.length - 2 ? "bg-gradient-to-t from-brand-indigo to-brand-primary" : "bg-white/15"}`}
-                  style={{ height: `${h}%` }}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="mt-3 flex flex-col gap-2">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.04] p-2.5">
-                <span className="flex size-7 items-center justify-center rounded-full bg-white/10 text-white/70">
-                  <StoreLocation size={13} />
-                </span>
-                <span className="flex-1">
-                  <span className="block h-1.5 w-20 rounded-full bg-white/30" />
-                  <span className="mt-1.5 block h-1.5 w-12 rounded-full bg-white/12" />
-                </span>
-                <span className={`h-4 w-10 rounded-full ${i === 0 ? "bg-mint/30" : i === 1 ? "bg-brand-primary/25" : "bg-amber/25"}`} />
-              </div>
-            ))}
           </div>
         </div>
-      </div>
 
-      {/* Floating notes */}
-      <div className="absolute end-0 top-[250px] flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(30,40,120,0.5)] backdrop-blur-xl sm:end-[-24px] sm:top-24">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo dark:bg-brand-primary/15 dark:text-brand-primary">
-          <StoreLocation size={18} />
-        </span>
-        <span>
-          <span className="block text-[13px] font-semibold text-frost">تاجر جديد من رابطك</span>
-          <span className="block text-[11px] text-muted">أنشأ متجره الآن</span>
-        </span>
-      </div>
-      <div className="absolute bottom-16 start-0 flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(0,140,110,0.5)] backdrop-blur-xl sm:start-[-28px]">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-mint/15 text-mint">
-          <Wallet size={18} />
-        </span>
-        <span>
-          <span className="block text-[13px] font-semibold text-frost">عمولة معتمدة</span>
-          <span className="block text-[11px] text-muted">تُضاف لدفعتك القادمة</span>
-        </span>
-        <Check size={16} className="ms-1 text-mint" />
+        {/* Payout card */}
+        <div className="pn-pop absolute left-[60px] top-[420px] w-[340px] [--pn-delay:900ms]">
+          <div dir="rtl" className="flex items-center gap-3.5 rounded-[22px] border border-field-line bg-ink-raised/90 p-4 shadow-[0_24px_60px_-30px_rgba(0,140,110,0.5)] backdrop-blur-xl">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-mint/15 text-mint">
+              <Wallet size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center justify-between">
+                <span className="text-[13px] font-semibold text-frost">دفعتك الشهرية</span>
+                <span className="text-[11px] text-muted">أول كل شهر</span>
+              </span>
+              <span className="mt-2.5 block h-2 overflow-hidden rounded-full bg-glass-strong">
+                <span className="pn-fill block h-full w-[72%] rounded-full bg-gradient-to-l from-mint to-brand-primary [--pn-delay:1300ms]" />
+              </span>
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -170,13 +178,13 @@ function Audience({ onPick }: { onPick: (t: JoinType) => void }) {
   return (
     <section id="audience" className="scroll-mt-20 px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-[1120px]">
-        <div className="flex flex-col items-start gap-3 text-right">
+        <div {...reveal()} className="flex flex-col items-start gap-3 text-right">
           <Eyebrow>لمن البرنامج</Eyebrow>
           <h2 className="text-2xl font-semibold text-frost sm:text-[28px]">اختر الطريقة التي تناسبك</h2>
         </div>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {AUDIENCE.map((a) => (
-            <Glass key={a.type} className="group flex flex-col p-5 text-right transition-colors hover:border-brand-indigo/40 sm:p-6">
+          {AUDIENCE.map((a, i) => (
+            <Glass key={a.type} {...reveal(i + 1)} className="group flex flex-col hover:shadow-[0_18px_50px_-28px_rgba(79,96,249,0.55)] p-5 text-right transition-colors hover:border-brand-indigo/40 sm:p-6">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-violet to-brand-indigo text-white shadow-[0_12px_30px_-12px_rgba(79,96,249,0.7)]">
                 <a.icon size={22} />
               </span>
@@ -223,14 +231,14 @@ function Estimate({ rates }: { rates: PartnerRates | null }) {
   return (
     <section id="estimate" className="relative scroll-mt-20 px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto grid max-w-[1120px] items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
-        <div className="flex flex-col items-start gap-4 text-right">
+        <div {...reveal()} className="flex flex-col items-start gap-4 text-right">
           <Eyebrow>احسب أرباحك</Eyebrow>
           <h2 className="text-2xl font-semibold leading-10 text-frost sm:text-[28px]">كم تربح من كل تاجر</h2>
           <p className="max-w-[460px] text-[15px] leading-7 text-muted">
             مثال على أسعار الباقات الحالية: تاجر يفعّل متجره من رابطك ثم يدفع أول اشتراك شهري. الاشتراكات الأطول تعطيك عمولة على المبلغ الأكبر الذي دفعه.
           </p>
         </div>
-        <Glass className="p-5 sm:p-7">
+        <Glass {...reveal(1)} className="p-5 sm:p-7">
           {!ready ? (
             <div className="h-[260px] animate-pulse rounded-[20px] bg-glass" />
           ) : (
@@ -312,13 +320,13 @@ function HowItWorks() {
   return (
     <section id="how" className="scroll-mt-20 px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-[1120px]">
-        <div className="flex flex-col items-start gap-3 text-right">
+        <div {...reveal()} className="flex flex-col items-start gap-3 text-right">
           <Eyebrow>كيف يعمل</Eyebrow>
           <h2 className="text-2xl font-semibold text-frost sm:text-[28px]">من الطلب إلى أول دفعة</h2>
         </div>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <Glass key={s.title} className="relative flex items-start gap-4 p-4 text-right sm:block sm:p-5">
+            <Glass key={s.title} {...reveal(i + 1)} className="relative flex items-start gap-4 p-4 text-right sm:block sm:p-5">
               <div className="flex shrink-0 items-center justify-between">
                 <span className="flex size-10 items-center justify-center rounded-2xl border border-field-line bg-glass text-frost">
                   <s.icon size={20} />
@@ -437,7 +445,7 @@ function JoinForm({ picked }: { picked: { type: JoinType; at: number } | null })
   };
 
   return (
-    <Glass className="p-5 sm:p-8">
+    <Glass {...reveal()} className="p-5 sm:p-8">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 text-right">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -592,16 +600,8 @@ export default function PartnersJoin() {
       {/* Hero */}
       <section className="relative flex min-h-svh items-center overflow-hidden px-4 pb-10 pt-24 sm:px-6 lg:pt-24">
         <div aria-hidden className="glow pointer-events-none absolute -top-40 end-[-10%] size-[620px] [--glow:#33c5ff14] [--glow-spread:260px] dark:[--glow:#1b5c8f38]" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_30%,black,transparent)]"
-          style={{
-            backgroundImage: "linear-gradient(rgba(91,92,246,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(91,92,246,0.06) 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
         <div className="relative mx-auto grid w-full max-w-[1120px] items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
-          <div className="flex flex-col items-start gap-5 text-right">
+          <div className="pn-pop flex flex-col items-start gap-5 text-right">
             <Eyebrow>شركاء ميل</Eyebrow>
             <h1 className="text-[28px] font-semibold leading-[1.4] text-frost sm:text-4xl sm:leading-[1.35]">
               ساعد التجار يفتحون متاجرهم،
@@ -646,7 +646,7 @@ export default function PartnersJoin() {
       <section id="join-form" className="scroll-mt-24 px-4 pb-12 pt-10 sm:px-6 lg:pb-14 lg:pt-12">
         <div className="mx-auto grid max-w-[1120px] items-start gap-8 lg:grid-cols-[1.35fr_1fr]">
           <JoinForm picked={picked} />
-          <div className="flex flex-col items-start gap-4 text-right lg:pt-4">
+          <div {...reveal(1)} className="flex flex-col items-start gap-4 text-right lg:pt-4">
             <Eyebrow>أسئلة سريعة</Eyebrow>
             <div className="w-full">
               <Questions rates={rates} />
