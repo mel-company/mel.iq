@@ -28,6 +28,10 @@
       "destination": "/seo-pages/:page.html"
     },
     {
+      "source": "/partners/join",
+      "destination": "/seo-pages/partners/join.html"
+    },
+    {
       "source": "/((?!\\.well-known|assets/|api|agent|docs|auth\\.md|llms\\.txt|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }

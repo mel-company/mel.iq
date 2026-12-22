@@ -3,6 +3,17 @@ import { AlertCircle, Check, Copy, Loader2, Share2, Store, FileText, LayoutDashb
 import AuthShell from "@/components/auth/AuthShell";
 import OtpInputs from "@/components/auth/OtpInputs";
 import { IQ_LOCAL_PHONE_LENGTH, iqPhoneError, toIqE164, toLocalDigits } from "@/utils/phone";
+import { Link } from "react-router-dom";
+import {
+  JOIN_TYPES,
+  PARTNER_CODE_LENGTH,
+  PARTNER_PATHS,
+  PARTNER_TOKEN_KEY,
+  Unauthorized,
+  money,
+  partnerCall,
+  type PartnerRates,
+} from "@/components/partners/partnerApi";
 
 /**
  * MEL Partners dashboard (mel.iq/partners): a rep signs in with a WhatsApp
@@ -11,30 +22,9 @@ import { IQ_LOCAL_PHONE_LENGTH, iqPhoneError, toIqE164, toLocalDigits } from "@/
  * orders, customers and sales are never shown.
  */
 
-const API = import.meta.env.VITE_API_BASE_URL || "https://api.mel.iq/api/v1";
-const TOKEN_KEY = "mel_partner_token";
-const CODE_LENGTH = 4;
-
-class Unauthorized extends Error {}
-
-async function call<T>(path: string, init: { body?: unknown; token?: string | null } = {}): Promise<T> {
-  const response = await fetch(`${API}/partner${path}`, {
-    method: init.body === undefined ? "GET" : "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}),
-    },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (response.status === 401) throw new Unauthorized();
-  if (!response.ok) {
-    const message = Array.isArray(data?.message) ? data.message[0] : data?.message;
-    const readable = typeof message === "string" && /[؀-ۿ]/.test(message) ? message : null;
-    throw new Error(readable ?? (response.status === 429 ? "محاولات كثيرة، حاول بعد قليل" : "حدث خطأ، حاول مرة أخرى"));
-  }
-  return data as T;
-}
+const TOKEN_KEY = PARTNER_TOKEN_KEY;
+const CODE_LENGTH = PARTNER_CODE_LENGTH;
+const call = partnerCall;
 
 // ── Types ────────────────────────────────────────────────────────────────
 
@@ -48,19 +38,10 @@ interface Me {
   monthlySalary: number;
   payoutMethod: string | null;
   payoutAccount: string | null;
-  rates: {
-    legacy: boolean;
-    signupPercent: number;
-    monthlyPercent?: number;
-    quarterlyPercent?: number;
-    yearlyPercent?: number;
-    subscriptionPercent?: number;
-    unpaidSignupAmount?: number;
-    eligibilityDays?: number;
-    trialDays?: number;
-    minProducts?: number;
-    payoutMinimum?: number;
-  };
+  type: string;
+  homeGovernorate: string | null;
+  workArea: string | null;
+  rates: PartnerRates;
 }
 
 interface Home {
@@ -116,7 +97,6 @@ interface Entry {
 
 // ── Formatting ───────────────────────────────────────────────────────────
 
-const money = (n: number) => `${Math.round(n).toLocaleString("en-US")} د.ع`;
 const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
 const monthLabel = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 const day = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 3 * 3600_000).toISOString().slice(0, 10) : "—");
@@ -270,10 +250,17 @@ function SignIn({ onToken }: { onToken: (token: string) => void }) {
           >
             {busy ? <Loader2 size={18} className="animate-spin" /> : step === "phone" ? "إرسال الرمز" : "دخول"}
           </button>
-          {step === "code" && (
+          {step === "code" ? (
             <button type="button" className="text-[13px] text-muted hover:text-frost" onClick={() => setStep("phone")}>
               تغيير الرقم
             </button>
+          ) : (
+            <p className="text-center text-[13px] text-muted">
+              لست شريكاً بعد؟{" "}
+              <Link to={PARTNER_PATHS.join} className="font-bold text-frost underline-offset-4 hover:underline">
+                قدّم طلب انضمام
+              </Link>
+            </p>
           )}
         </form>
       </div>
@@ -475,6 +462,45 @@ function StatementsTab({ statements, entries }: { statements: Statement[]; entri
   );
 }
 
+/** A join request Mel has not approved yet: no link to share, nothing earned. */
+function PendingView({ me }: { me: Me }) {
+  const type = JOIN_TYPES.find((t) => t.value === me.type);
+  return (
+    <div className="flex flex-col gap-4">
+      <Panel>
+        <span className="inline-flex items-center gap-2 rounded-full bg-amber/15 px-2.5 py-1 text-xs font-bold text-amber">
+          <span aria-hidden className="size-1.5 rounded-full bg-amber" />
+          قيد المراجعة
+        </span>
+        <p className="mt-3 text-base font-bold text-frost">وصلنا طلبك</p>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          يراجع فريق ميل الطلب ويتواصل معك. عند القبول يصلك رابطك على واتساب ويظهر هنا لتبدأ المشاركة.
+        </p>
+      </Panel>
+      <Panel>
+        <p className="text-sm font-bold text-frost">بيانات الطلب</p>
+        <ul className="mt-2 divide-y divide-field-line text-sm">
+          {(
+            [
+              ["الاسم", me.name],
+              ["النوع", type?.label ?? me.type],
+              ["المحافظة", me.homeGovernorate],
+              [type?.area ?? "المنطقة", me.workArea],
+            ] as [string, string | null][]
+          )
+            .filter(([, v]) => v)
+            .map(([label, v]) => (
+              <li key={label} className="flex justify-between gap-4 py-2.5">
+                <span className="shrink-0 text-muted">{label}</span>
+                <span className="truncate font-bold text-frost">{v}</span>
+              </li>
+            ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
 type Tab = "home" | "merchants" | "statements";
 const TABS: { key: Tab; label: string; icon: ReactNode }[] = [
   { key: "home", label: "الرئيسية", icon: <LayoutDashboard size={18} /> },
@@ -547,6 +573,8 @@ export default function Partners() {
           <div className="flex justify-center py-20 text-muted">
             <Loader2 size={24} className="animate-spin" />
           </div>
+        ) : data.me.status === "PENDING" ? (
+          <PendingView me={data.me} />
         ) : tab === "home" ? (
           <HomeTab me={data.me} home={data.home} />
         ) : tab === "merchants" ? (
@@ -555,6 +583,7 @@ export default function Partners() {
           <StatementsTab statements={data.statements} entries={data.entries} />
         )}
       </main>
+      {data?.me.status !== "PENDING" && (
       <nav className="fixed inset-x-0 bottom-0 border-t border-field-line bg-ink-raised/95 backdrop-blur">
         <div className="mx-auto flex max-w-[560px]">
           {TABS.map((t) => (
@@ -571,6 +600,7 @@ export default function Partners() {
           ))}
         </div>
       </nav>
+      )}
     </div>
   );
 }

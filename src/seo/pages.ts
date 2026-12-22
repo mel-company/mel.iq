@@ -69,6 +69,16 @@ export const TERMS_PAGE: SeoPage = {
   priority: 0.3,
 };
 
+/** Public MEL Partners join page (the partner dashboard itself is noindex). */
+export const PARTNERS_JOIN_PAGE: SeoPage = {
+  path: "/partners/join",
+  title: "انضم إلى شركاء ميل | ميل IQ",
+  description:
+    "اربح عمولة عن كل متجر يفتح على ميل من رابطك. قدّم طلب انضمام كمندوب ميداني أو مسوّق بالعمولة أو صانع محتوى.",
+  ogTitle: "انضم إلى شركاء ميل",
+  priority: 0.6,
+};
+
 export const TOPIC_PAGES: SeoPage[] = SEO_TOPICS.map((topic) => ({
   path: `/${topic.slug}`,
   title: topic.documentTitle,
@@ -83,6 +93,7 @@ export const SEO_PAGES: SeoPage[] = [
   GUIDES_PAGE,
   ...TOPIC_PAGES,
   CONTACT_PAGE,
+  PARTNERS_JOIN_PAGE,
   PRIVACY_PAGE,
   TERMS_PAGE,
 ];

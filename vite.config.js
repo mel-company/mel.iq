@@ -38,10 +38,12 @@ function seoPagesPlugin() {
       const vercel = readFileSync(resolve(__dirname, "vercel.json"), "utf8");
       const rewrite = vercel.match(/"\/:page\(([^)]*)\)"/);
       const rewritten = new Set(rewrite ? rewrite[1].split("|") : []);
+      // Nested paths (/partners/join) get their own explicit rewrite.
+      for (const m of vercel.matchAll(/"source":\s*"\/([a-z0-9-]+(?:\/[a-z0-9-]+)+)"/g)) rewritten.add(m[1]);
       for (const page of SEO_PAGES) {
         if (page.path !== "/" && !rewritten.has(page.path.slice(1))) {
           throw new Error(
-            `[mel-seo-pages] add "${page.path.slice(1)}" to the /:page(...) rewrite in vercel.json`,
+            `[mel-seo-pages] add "${page.path.slice(1)}" to the /:page(...) rewrite in vercel.json (nested paths: their own rewrite)`,
           );
         }
       }
