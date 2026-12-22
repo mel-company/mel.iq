@@ -550,7 +550,7 @@ function MerchantsTab({ merchants }: { merchants: Merchant[] }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {(["ALL", "REGISTERED", "SETTING_UP", "ACTIVE", "PAID", "REJECTED"] as const)
             .filter((k) => k === "ALL" || counts[k])
             .map((k) => (

@@ -30,7 +30,7 @@ import {
   type JoinType,
   type PartnerRates,
 } from "@/components/partners/partnerApi";
-import { Eyebrow, Glass } from "@/components/partners/PartnerUi";
+import { Eyebrow, Glass, RangeSlider } from "@/components/partners/PartnerUi";
 import { GOVERNORATES } from "@/utils/businessProfile";
 import { IQ_LOCAL_PHONE_LENGTH, iqPhoneError, toIqE164, toLocalDigits } from "@/utils/phone";
 
@@ -117,7 +117,7 @@ function HeroArt() {
       </div>
 
       {/* Floating notes */}
-      <div className="absolute end-0 top-24 flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(30,40,120,0.5)] backdrop-blur-xl sm:end-[-24px]">
+      <div className="absolute end-0 top-[250px] flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 px-3.5 py-3 shadow-[0_24px_60px_-30px_rgba(30,40,120,0.5)] backdrop-blur-xl sm:end-[-24px] sm:top-24">
         <span className="flex size-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo dark:bg-brand-primary/15 dark:text-brand-primary">
           <StoreLocation size={18} />
         </span>
@@ -142,66 +142,33 @@ function HeroArt() {
 
 // ── Who it's for ──────────────────────────────────────────────────────────
 
-const AUDIENCE: { type: JoinType; title: string; text: string; art: ReactNode }[] = [
+const AUDIENCE: { type: JoinType; icon: ComponentType<{ size?: number; className?: string }>; title: string; text: string; points: string[] }[] = [
   {
     type: "FIELD_REP",
+    icon: StoreLocation,
     title: "مندوب ميداني",
     text: "تزور المحلات في منطقتك وتساعد أصحابها يفتحون متجرهم الإلكتروني خلال دقائق.",
-    art: (
-      <div className="grid grid-cols-3 gap-2">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <span key={i} className={`flex h-10 items-center justify-center rounded-xl border ${i === 4 ? "border-transparent bg-gradient-to-br from-brand-violet to-brand-indigo text-white" : "border-field-line bg-glass text-dim"}`}>
-            <StoreLocation size={16} />
-          </span>
-        ))}
-      </div>
-    ),
+    points: ["تعمل في منطقتك وبوقتك", "تفتح المتجر مع التاجر من موبايله", "راتب ممكن حسب الاتفاق"],
   },
   {
     type: "AFFILIATE",
+    icon: Megaphone,
     title: "مسوّق بالعمولة",
     text: "تنشر رابطك في المجموعات والصفحات، وكل متجر يفتح منه يُحسب لك تلقائياً.",
-    art: (
-      <div className="flex flex-col gap-2">
-        <span className="flex h-10 items-center gap-2 rounded-xl border border-field-line bg-glass px-3">
-          <LinkIcon size={15} className="text-muted" />
-          <span dir="ltr" className="text-xs font-semibold text-frost">mel.iq/?ref=•••</span>
-        </span>
-        <div className="flex gap-2">
-          {[Megaphone, Rocket, Wallet].map((I, i) => (
-            <span key={i} className={`flex h-10 flex-1 items-center justify-center rounded-xl ${i === 0 ? "bg-gradient-to-br from-brand-violet to-brand-indigo text-white" : "border border-field-line bg-glass text-dim"}`}>
-              <I size={16} />
-            </span>
-          ))}
-        </div>
-      </div>
-    ),
+    points: ["رابط خاص ورمز تكتبه للتاجر", "تتابع كل تاجر من لوحتك", "عمولة على التفعيل وأول اشتراك"],
   },
   {
     type: "INFLUENCER",
+    icon: Instagram,
     title: "صانع محتوى",
     text: "تعرّف جمهورك على ميل بمحتوى صادق، ونتفق معك على حملة أو عمولة تناسبك.",
-    art: (
-      <div className="flex items-center gap-3 rounded-xl border border-field-line bg-glass p-2.5">
-        <span className="flex size-[68px] shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-violet via-brand-indigo to-brand-primary text-white">
-          <Instagram size={22} />
-        </span>
-        <span className="flex-1">
-          <span className="block h-2 w-24 rounded-full bg-glass-strong" />
-          <span className="mt-2 block h-2 w-16 rounded-full bg-glass-strong" />
-          <span className="mt-3 flex gap-1.5">
-            <span className="h-5 w-10 rounded-full bg-brand-indigo/15 dark:bg-brand-primary/20" />
-            <span className="h-5 w-8 rounded-full bg-glass-strong" />
-          </span>
-        </span>
-      </div>
-    ),
+    points: ["حملة أو عمولة أو الاثنين", "مواد جاهزة عن ميل", "رابط خاص لكل حملة"],
   },
 ];
 
 function Audience({ onPick }: { onPick: (t: JoinType) => void }) {
   return (
-    <section className="px-4 py-14 sm:px-6">
+    <section className="px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-[1120px]">
         <div className="flex flex-col items-start gap-3 text-right">
           <Eyebrow>لمن البرنامج</Eyebrow>
@@ -210,10 +177,26 @@ function Audience({ onPick }: { onPick: (t: JoinType) => void }) {
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {AUDIENCE.map((a) => (
             <Glass key={a.type} className="group flex flex-col p-5 text-right transition-colors hover:border-brand-indigo/40 sm:p-6">
-              <div className="rounded-[20px] bg-glass p-4">{a.art}</div>
-              <p className="mt-5 text-base font-semibold text-frost">{a.title}</p>
-              <p className="mt-1.5 flex-1 text-sm leading-6 text-muted">{a.text}</p>
-              <button type="button" onClick={() => onPick(a.type)} className="mt-5 self-start rounded-full border border-field-line px-4 py-2 text-[13px] font-semibold text-frost transition-colors group-hover:bg-glass-strong">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-violet to-brand-indigo text-white shadow-[0_12px_30px_-12px_rgba(79,96,249,0.7)]">
+                <a.icon size={22} />
+              </span>
+              <p className="mt-5 text-lg font-semibold text-frost">{a.title}</p>
+              <p className="mt-1.5 text-sm leading-6 text-muted">{a.text}</p>
+              <ul className="mt-4 flex flex-1 flex-col gap-2.5 border-t border-field-line pt-4">
+                {a.points.map((pt) => (
+                  <li key={pt} className="flex items-center gap-2.5 text-sm text-frost">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-mint/15 text-mint">
+                      <Check size={12} />
+                    </span>
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => onPick(a.type)}
+                className="mt-6 flex h-11 items-center justify-center rounded-[14px] border border-field-line text-sm font-semibold text-frost transition-colors group-hover:border-transparent group-hover:bg-gradient-to-l group-hover:from-brand-violet group-hover:to-brand-indigo group-hover:text-white"
+              >
                 قدّم كـ{a.title}
               </button>
             </Glass>
@@ -238,7 +221,7 @@ function Estimate({ rates }: { rates: PartnerRates | null }) {
   const per = signup + first;
 
   return (
-    <section className="relative px-4 py-16 sm:px-6 lg:py-20">
+    <section className="relative px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto grid max-w-[1120px] items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="flex flex-col items-start gap-4 text-right">
           <Eyebrow>احسب أرباحك</Eyebrow>
@@ -253,71 +236,60 @@ function Estimate({ rates }: { rates: PartnerRates | null }) {
           ) : (
             <div className="flex flex-col gap-6">
               {rows.length > 1 && (
-                <div role="radiogroup" aria-label="الباقة" className="flex flex-wrap gap-2">
-                  {rows.map((r) => {
-                    const on = (plan?.id ?? "") === r.id;
-                    return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => setPlanId(r.id)}
-                        className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${on ? "border-transparent bg-frost text-ink" : "border-field-line text-muted hover:text-frost"}`}
-                      >
-                        {r.name}
-                        <span className={`ms-1.5 font-normal ${on ? "opacity-70" : ""}`}>{money(Number(r.monthly_price))}</span>
-                      </button>
-                    );
-                  })}
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-muted">باقة التاجر</p>
+                  <div role="radiogroup" aria-label="باقة التاجر" className="grid gap-1 rounded-[18px] bg-glass p-1" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}>
+                    {rows.map((r) => {
+                      const on = (plan?.id ?? "") === r.id;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => setPlanId(r.id)}
+                          className={`rounded-[14px] px-2 py-2.5 text-center transition-colors ${on ? "bg-ink-raised shadow-[0_6px_20px_-10px_rgba(30,40,120,0.45)] ring-1 ring-field-line" : "hover:bg-glass"}`}
+                        >
+                          <span className={`block text-[13px] font-semibold ${on ? "text-frost" : "text-muted"}`}>{r.name}</span>
+                          <span className="mt-0.5 block text-[11px] tabular-nums text-dim">{money(Number(r.monthly_price))}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-[18px] bg-glass p-4">
-                  <p className="text-xs text-muted">عند تفعيل المتجر · {rates.signupPercent}%</p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-frost">{money(signup)}</p>
-                </div>
-                <div className="rounded-[18px] bg-glass p-4">
-                  <p className="text-xs text-muted">أول اشتراك شهري · {rates.monthlyPercent}%</p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-frost">{money(first)}</p>
-                </div>
-              </div>
               <div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted">تجار في الشهر</span>
-                  <span className="flex items-center gap-2">
-                    <button type="button" aria-label="أقل" onClick={() => setCount((c) => Math.max(1, c - 1))} className="flex size-8 items-center justify-center rounded-full border border-field-line text-frost">
-                      <Minus size={14} />
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold text-muted">كم تاجر تجلب في الشهر؟</p>
+                  <span className="flex items-center gap-1.5">
+                    <button type="button" aria-label="أقل" onClick={() => setCount((c) => Math.max(1, c - 1))} className="flex size-7 items-center justify-center rounded-full border border-field-line text-frost transition-colors hover:bg-glass">
+                      <Minus size={13} />
                     </button>
-                    <span className="w-8 text-center text-base font-semibold tabular-nums text-frost">{count}</span>
-                    <button type="button" aria-label="أكثر" onClick={() => setCount((c) => Math.min(100, c + 1))} className="flex size-8 items-center justify-center rounded-full border border-field-line text-frost">
-                      <Plus size={14} />
+                    <button type="button" aria-label="أكثر" onClick={() => setCount((c) => Math.min(50, c + 1))} className="flex size-7 items-center justify-center rounded-full border border-field-line text-frost transition-colors hover:bg-glass">
+                      <Plus size={13} />
                     </button>
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min={1}
-                  max={100}
-                  value={count}
-                  onChange={(e) => setCount(Number(e.target.value))}
-                  aria-label="عدد التجار في الشهر"
-                  className="mt-3 w-full accent-[#4f60f9]"
-                />
+                <RangeSlider value={count} min={1} max={50} marks={[1, 10, 20, 30, 40, 50]} label="عدد التجار في الشهر" format={(v) => `${v} تاجر`} onChange={setCount} />
               </div>
-              <div className="flex items-end justify-between gap-4 rounded-[20px] bg-gradient-to-l from-brand-violet to-brand-indigo p-5 text-white">
-                <div>
-                  <p className="text-xs text-white/75">تقدير الشهر</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums">{money(per * count)}</p>
+              <div className="overflow-hidden rounded-[22px] bg-gradient-to-l from-brand-violet to-brand-indigo text-white">
+                <div className="p-5">
+                  <p className="text-xs text-white/75">أرباحك المتوقعة هذا الشهر</p>
+                  <p className="mt-1 text-[32px] font-semibold leading-tight tabular-nums">{money(per * count)}</p>
                 </div>
-                <p className="text-end text-xs leading-5 text-white/75">
-                  {money(per)} عن كل تاجر
-                  <br />
-                  بالإضافة لأي راتب متفق عليه
-                </p>
+                <div className="grid grid-cols-2 border-t border-white/15 text-xs">
+                  <div className="p-4">
+                    <p className="text-white/70">تفعيل المتجر · {rates.signupPercent}%</p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums">{money(signup)} × {count}</p>
+                  </div>
+                  <div className="border-s border-white/15 p-4">
+                    <p className="text-white/70">أول اشتراك شهري · {rates.monthlyPercent}%</p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums">{money(first)} × {count}</p>
+                  </div>
+                </div>
               </div>
               <p className="text-xs leading-5 text-dim">
-                تقدير فقط: يُحسب الاشتراك إذا دُفع خلال {rates.eligibilityDays} يوماً من التسجيل. التاجر الذي تنتهي تجربته ({rates.trialDays} يوماً) بلا دفع تكون عمولته {money(rates.unpaidSignupAmount ?? 0)}.
+                تقدير فقط، ولا يشمل أي راتب متفق عليه. يُحسب الاشتراك إذا دُفع خلال {rates.eligibilityDays} يوماً من التسجيل. التاجر الذي تنتهي تجربته ({rates.trialDays} يوماً) بلا دفع تكون عمولته {money(rates.unpaidSignupAmount ?? 0)}.
               </p>
             </div>
           )}
@@ -338,9 +310,13 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="px-4 py-12 sm:px-6">
+    <section className="px-4 py-10 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-[1120px]">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col items-start gap-3 text-right">
+          <Eyebrow>كيف يعمل</Eyebrow>
+          <h2 className="text-2xl font-semibold text-frost sm:text-[28px]">من الطلب إلى أول دفعة</h2>
+        </div>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <Glass key={s.title} className="relative flex items-start gap-4 p-4 text-right sm:block sm:p-5">
               <div className="flex shrink-0 items-center justify-between">
@@ -470,7 +446,7 @@ function JoinForm({ picked }: { picked: { type: JoinType; at: number } | null })
               {step === "form" ? "سنرسل رمزاً على واتساب لتأكيد رقمك." : `أدخل الرمز الذي أرسلناه إلى 0${toLocalDigits(form.phone).replace(/^0/, "")}`}
             </p>
           </div>
-          <span className="shrink-0 rounded-full border border-field-line px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">{step === "form" ? "1 / 2" : "2 / 2"}</span>
+          <span className="shrink-0 rounded-full border border-field-line px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">{step === "form" ? "الخطوة 1 من 2" : "الخطوة 2 من 2"}</span>
         </div>
 
         {step === "form" ? (
@@ -667,7 +643,7 @@ export default function PartnersJoin() {
       <Estimate rates={rates} />
 
       {/* Form + questions */}
-      <section id="join-form" className="scroll-mt-24 px-4 pb-24 pt-8 sm:px-6">
+      <section id="join-form" className="scroll-mt-24 px-4 pb-12 pt-10 sm:px-6 lg:pb-14 lg:pt-12">
         <div className="mx-auto grid max-w-[1120px] items-start gap-8 lg:grid-cols-[1.35fr_1fr]">
           <JoinForm picked={picked} />
           <div className="flex flex-col items-start gap-4 text-right lg:pt-4">
