@@ -15,6 +15,7 @@ import {
   PRICING_PAGE,
   PRIVACY_PAGE,
   TERMS_PAGE,
+  PARTNERS_JOIN_PAGE,
 } from "./seo/pages";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 
@@ -39,6 +40,7 @@ const DomainConnectDone = lazy(() => import("./pages/DomainConnectDone"));
 const OTPVerification = lazy(() => import("./pages/Otp"));
 const ShopperSignIn = lazy(() => import("./pages/ShopperSignIn"));
 const Partners = lazy(() => import("./pages/Partners"));
+const PartnersJoin = lazy(() => import("./pages/PartnersJoin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AuthRedirectError = lazy(() => import("./pages/AuthRedirectError"));
 const PublicTicketChat = lazy(() => import("./pages/PublicTicketChat"));
@@ -110,6 +112,15 @@ function App() {
               <>
                 <SeoHead title="شركاء ميل" description="لوحة شركاء ميل." path="/partners" noindex />
                 <Partners />
+              </>
+            }
+          />
+          <Route
+            path="/partners/join"
+            element={
+              <>
+                <SeoHead {...PARTNERS_JOIN_PAGE} />
+                <PartnersJoin />
               </>
             }
           />
