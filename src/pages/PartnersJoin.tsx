@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Check,
   Clock,
+  CreditCard,
   Instagram,
   LinkIcon,
   Loader2,
@@ -56,9 +57,9 @@ const scrollToForm = () => document.getElementById("join-form")?.scrollIntoView(
 
 /** Where the three store chips sit, and where their lines meet the link card (460×520 box). */
 const NODES = [
-  { x: 0, y: 6, w: 176, label: "متجر جديد", sub: "سجّل من رابطك", tone: "bg-brand-primary", from: [88, 64], to: [196, 262] },
-  { x: 284, y: 58, w: 176, label: "تفعيل المتجر", sub: "عمولة التفعيل", tone: "bg-amber", from: [372, 116], to: [276, 262] },
-  { x: 36, y: 160, w: 176, label: "أول اشتراك", sub: "عمولة الاشتراك", tone: "bg-mint", from: [124, 218], to: [232, 262] },
+  { x: 0, y: 6, w: 176, icon: StoreLocation, label: "متجر جديد", sub: "سجّل من رابطك", tone: "bg-brand-primary", from: [88, 64], to: [196, 262] },
+  { x: 284, y: 58, w: 176, icon: Rocket, label: "تفعيل المتجر", sub: "عمولة التفعيل", tone: "bg-amber", from: [372, 116], to: [276, 262] },
+  { x: 36, y: 160, w: 176, icon: CreditCard, label: "أول اشتراك", sub: "عمولة الاشتراك", tone: "bg-mint", from: [124, 218], to: [232, 262] },
 ];
 
 const curve = ([x1, y1]: number[], [x2, y2]: number[]) => `M${x1} ${y1} C${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`;
@@ -71,15 +72,15 @@ const curve = ([x1, y1]: number[], [x2, y2]: number[]) => `M${x1} ${y1} C${x1} $
 function HeroArt() {
   return (
     <div className="relative mx-auto h-[420px] w-full max-w-[460px] sm:h-[540px]" aria-hidden>
-      <div className="glow absolute inset-x-10 top-40 bottom-16 [--glow:#5b5cf62e] [--glow-spread:140px] dark:[--glow:#5b5cf655]" />
-      <div className="glow absolute bottom-0 start-1/3 size-40 [--glow:#00dfa822] [--glow-spread:90px] dark:[--glow:#00dfa82e]" />
+      <div className="glow absolute inset-x-10 top-40 bottom-16 [--glow:#3b82f61f] [--glow-spread:140px] dark:[--glow:#4f60f955]" />
+      <div className="glow absolute bottom-0 start-1/3 size-40 [--glow:#00dfa818] [--glow-spread:90px] dark:[--glow:#00dfa82e]" />
 
       <div dir="ltr" className="absolute left-1/2 top-0 h-[520px] w-[460px] -translate-x-1/2 origin-top max-sm:scale-[0.78]">
         {/* Lines */}
         <svg className="absolute inset-0 overflow-visible" width={460} height={520} viewBox="0 0 460 520" fill="none">
           <defs>
             <linearGradient id="pn-line" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7c5cff" stopOpacity="0.15" />
+              <stop offset="0" stopColor="#94a3b8" stopOpacity="0.25" />
               <stop offset="1" stopColor="#4f60f9" stopOpacity="0.7" />
             </linearGradient>
           </defs>
@@ -96,7 +97,7 @@ function HeroArt() {
           <div key={n.label} className="pn-pop absolute" style={{ left: n.x, top: n.y, width: n.w, ["--pn-delay" as string]: `${250 + i * 180}ms` }}>
             <div dir="rtl" className="pn-bob flex items-center gap-3 rounded-[18px] border border-field-line bg-ink-raised/90 p-3 shadow-[0_20px_50px_-30px_rgba(30,40,120,0.55)] backdrop-blur-xl" style={{ ["--pn-bob-delay" as string]: `${-i * 1.7}s` }}>
               <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-field-line bg-glass text-frost">
-                <StoreLocation size={17} />
+                <n.icon size={17} />
                 <span className={`absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-ink-raised ${n.tone}`} />
               </span>
               <span className="min-w-0">
