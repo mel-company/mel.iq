@@ -84,7 +84,7 @@ function HeroArt() {
               <stop offset="1" stopColor="#4f60f9" stopOpacity="0.7" />
             </linearGradient>
           </defs>
-          {[...NODES.map((n) => curve(n.from, n.to)), "M230 382 L230 420"].map((d, i) => (
+          {[...NODES.map((n) => curve(n.from, n.to)), "M230 360 L230 420"].map((d, i) => (
             <g key={i}>
               <path d={d} stroke="url(#pn-line)" strokeWidth={1.5} />
               <path d={d} className="pn-flow" stroke="#33c5ff" strokeWidth={2} strokeLinecap="round" strokeDasharray="6 120" style={{ ["--pn-delay" as string]: `${i * 0.5}s` }} />
@@ -119,11 +119,7 @@ function HeroArt() {
               رابطك الخاص
             </div>
             <p dir="ltr" className="mt-2 text-right text-lg font-semibold">mel.iq/?ref=•••••</p>
-            <div className="mt-3 flex gap-1.5">
-              <span className="h-7 flex-1 rounded-lg bg-white/95" />
-              <span className="h-7 flex-1 rounded-lg bg-white/20" />
-              <span className="h-7 flex-1 rounded-lg bg-white/20" />
-            </div>
+            <p className="mt-1 text-[11px] text-white/70">كل متجر يفتح منه يُحسب لك</p>
           </div>
         </div>
 
