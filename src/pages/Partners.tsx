@@ -303,46 +303,28 @@ function useCopied() {
 /** The partner's link: the one thing they come back for, so it leads the page. */
 function LinkCard({ me }: { me: Me }) {
   const [copied, copy] = useCopied();
-  const shown = me.link.replace(/^https?:\/\//, "");
-  const cut = shown.lastIndexOf(me.code);
-  const base = cut > 0 ? shown.slice(0, cut) : shown;
-  const tail = cut > 0 ? shown.slice(cut) : "";
   return (
-    <Panel className="relative flex h-full flex-col overflow-hidden">
-      <div aria-hidden className="glow pointer-events-none absolute -top-28 start-[-40px] size-56 [--glow:rgba(51,197,255,0.14)] [--glow-spread:70px]" />
-      <div className="relative flex items-center justify-between">
-        <div>
-          <p className="text-sm font-semibold text-frost">رابطك الخاص</p>
-          <p className="mt-1 text-xs text-muted">كل تاجر يسجّل من رابطك يُحسب لك.</p>
-        </div>
-        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-primary/15 text-brand-primary">
-          <LinkIcon size={18} />
-        </span>
+    <Glass className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] p-2 ps-4 sm:flex-nowrap">
+      <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-auto">
+        <LinkIcon size={18} className="shrink-0 text-muted" />
+        <span className="shrink-0 text-sm text-muted">رابطك</span>
+        <p dir="ltr" className="min-w-0 flex-1 truncate text-right text-[15px] font-semibold text-frost">{me.link.replace(/^https?:\/\//, "")}</p>
       </div>
-
-      <div aria-hidden className="min-h-5 flex-1" />
-      <div className="relative flex items-center gap-2 rounded-[16px] border border-field-line bg-glass-strong p-1.5 ps-4">
-        <p dir="ltr" className="min-w-0 flex-1 truncate text-right text-[15px] font-medium tabular-nums sm:text-base">
-          <span className="text-muted">{base}</span>
-          <span className="text-frost">{tail}</span>
-        </p>
-        <button
-          type="button"
-          onClick={() => void copy(me.link)}
-          aria-label="نسخ الرابط"
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-frost px-4 text-[13px] font-semibold text-ink transition-opacity hover:opacity-90"
-        >
-          {copied ? <Check size={15} /> : <Copy size={15} />}
-          {copied ? "تم النسخ" : "نسخ"}
-        </button>
-      </div>
-
-      <div aria-hidden className="min-h-5 flex-1" />
-      <div className="relative flex items-center justify-between gap-3 border-t border-field-line pt-4">
-        <p className="text-xs leading-5 text-muted">أو يكتب التاجر رمزك عند التسجيل</p>
-        <span dir="ltr" className="shrink-0 rounded-lg border border-field-line bg-glass px-2.5 py-1 text-[13px] font-semibold tracking-wide text-frost">{me.code}</span>
-      </div>
-    </Panel>
+      <span className="hidden h-6 w-px shrink-0 bg-field-line sm:block" />
+      <p className="flex shrink-0 items-center gap-2 text-sm text-muted">
+        الرمز
+        <span dir="ltr" className="font-semibold text-frost">{me.code}</span>
+      </p>
+      <button
+        type="button"
+        onClick={() => void copy(me.link)}
+        aria-label="نسخ الرابط"
+        className="ms-auto flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-frost px-4 text-[13px] font-semibold text-ink transition-opacity hover:opacity-90"
+      >
+        {copied ? <Check size={15} /> : <Copy size={15} />}
+        {copied ? "تم النسخ" : "نسخ الرابط"}
+      </button>
+    </Glass>
   );
 }
 
@@ -508,17 +490,17 @@ function ShareKit({ me }: { me: Me }) {
 function HomeTab({ me, home }: { me: Me; home: Home }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <div className="lg:col-span-2">
+      <div className="lg:col-span-3">
         <LinkCard me={me} />
       </div>
       <BalanceCard me={me} home={home} />
-      <div className="lg:col-span-2">
+      <div className="lg:col-span-2 [&>*]:h-full">
         <MonthFunnel home={home} />
       </div>
-      <MoneyCard home={home} />
-      <div className="lg:col-span-3">
+      <div className="lg:col-span-2 [&>*]:h-full">
         <ShareKit me={me} />
       </div>
+      <MoneyCard home={home} />
       <div className="lg:col-span-3">
         <RatesCard me={me} />
       </div>
