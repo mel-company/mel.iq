@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 import { SEO_TOPICS } from "../../seo/topics";
 
 /** In RTL reading order — Instagram is the first one an Arabic reader meets. */
-const SOCIALS = [
+export const SOCIALS = [
   { label: "إنستغرام", Icon: Instagram, href: "https://www.instagram.com/melappcom" },
   { label: "فيسبوك", Icon: Facebook, href: "https://www.facebook.com/melappcom" },
   { label: "تيكتوك", Icon: Tiktok, href: "https://www.tiktok.com/@melappcom" },
@@ -13,7 +13,7 @@ const SOCIALS = [
   { label: "يوتيوب", Icon: Youtube, href: "https://www.youtube.com/@Melappcom" },
 ];
 
-const LEGAL = [
+export const LEGAL = [
   { label: "سياسة الخصوصية", to: "/privacy-policy" },
   { label: "شروط الاستخدام", to: "/terms-of-use" },
   { label: "حذف الحساب", to: "/delete-account" },
