@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   Loader2,
   Search,
-  Share2,
   ShieldCheck,
   Store,
   UserGroup,
@@ -289,7 +288,6 @@ function SignIn({ onToken }: { onToken: (token: string) => void }) {
 
 // ── Dashboard ────────────────────────────────────────────────────────────
 
-const shareText = (link: string) => `افتح متجرك الإلكتروني على ميل خلال دقائق، وابدأ بتجربة مجانية:\n${link}`;
 
 function useCopied() {
   const [copied, setCopied] = useState(false);
@@ -304,34 +302,26 @@ function useCopied() {
 /** The partner's link: the one thing they come back for, so it leads the page. */
 function LinkCard({ me }: { me: Me }) {
   const [copied, copy] = useCopied();
-  const share = async () => {
-    if (navigator.share) await navigator.share({ title: "ميل", text: shareText(""), url: me.link }).catch(() => undefined);
-    else await copy(me.link);
-  };
-  const btn = "flex h-11 flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-semibold transition-colors";
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-5 text-white shadow-[0_30px_70px_-40px_rgba(79,96,249,0.8)] sm:p-6">
+    <section className="relative flex h-full flex-col justify-center overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-5 text-white shadow-[0_30px_70px_-40px_rgba(79,96,249,0.8)] sm:p-6">
       <div aria-hidden className="glow absolute -top-24 end-[-60px] size-56 [--glow:#33c5ff55] [--glow-spread:60px]" />
       <div className="relative">
         <p className="text-xs font-semibold text-white/75">رابطك الخاص</p>
-        <p dir="ltr" className="mt-2 truncate text-right text-xl font-semibold sm:text-2xl">{me.link.replace("https://", "")}</p>
-        <p className="mt-1.5 text-xs text-white/75">
-          أو يكتب التاجر رمزك عند التسجيل: <span dir="ltr" className="rounded-md bg-white/15 px-1.5 py-0.5 font-semibold text-white">{me.code}</span>
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => void copy(me.link)} className={`${btn} bg-white text-[#2b2f8f] hover:bg-white/90`}>
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? "تم النسخ" : "نسخ الرابط"}
-          </button>
-          <a href={`https://wa.me/?text=${encodeURIComponent(shareText(me.link))}`} target="_blank" rel="noreferrer" className={`${btn} bg-white/15 hover:bg-white/25`}>
-            <Whatsapp size={16} />
-            واتساب
-          </a>
-          <button type="button" onClick={() => void share()} className={`${btn} bg-white/15 hover:bg-white/25`}>
-            <Share2 size={16} />
-            مشاركة
+        <div className="mt-2 flex items-center gap-3">
+          <p dir="ltr" className="min-w-0 flex-1 truncate text-right text-xl font-semibold sm:text-2xl">{me.link.replace("https://", "")}</p>
+          <button
+            type="button"
+            onClick={() => void copy(me.link)}
+            aria-label="نسخ الرابط"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-white px-3.5 text-[13px] font-semibold text-[#2b2f8f] transition-colors hover:bg-white/90"
+          >
+            {copied ? <Check size={15} /> : <Copy size={15} />}
+            {copied ? "تم النسخ" : "نسخ"}
           </button>
         </div>
+        <p className="mt-2 text-xs text-white/75">
+          أو يكتب التاجر رمزك عند التسجيل: <span dir="ltr" className="rounded-md bg-white/15 px-1.5 py-0.5 font-semibold text-white">{me.code}</span>
+        </p>
       </div>
     </section>
   );
