@@ -6,6 +6,7 @@ import {
   Copy,
   FileText,
   LayoutDashboard,
+  LinkIcon,
   Loader2,
   Search,
   ShieldCheck,
@@ -302,28 +303,46 @@ function useCopied() {
 /** The partner's link: the one thing they come back for, so it leads the page. */
 function LinkCard({ me }: { me: Me }) {
   const [copied, copy] = useCopied();
+  const shown = me.link.replace(/^https?:\/\//, "");
+  const cut = shown.lastIndexOf(me.code);
+  const base = cut > 0 ? shown.slice(0, cut) : shown;
+  const tail = cut > 0 ? shown.slice(cut) : "";
   return (
-    <section className="relative flex h-full flex-col justify-center overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-violet via-brand-indigo to-[#2f49d8] p-5 text-white shadow-[0_30px_70px_-40px_rgba(79,96,249,0.8)] sm:p-6">
-      <div aria-hidden className="glow absolute -top-24 end-[-60px] size-56 [--glow:#33c5ff55] [--glow-spread:60px]" />
-      <div className="relative">
-        <p className="text-xs font-semibold text-white/75">رابطك الخاص</p>
-        <div className="mt-2 flex items-center gap-3">
-          <p dir="ltr" className="min-w-0 flex-1 truncate text-right text-xl font-semibold sm:text-2xl">{me.link.replace("https://", "")}</p>
-          <button
-            type="button"
-            onClick={() => void copy(me.link)}
-            aria-label="نسخ الرابط"
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-white px-3.5 text-[13px] font-semibold text-[#2b2f8f] transition-colors hover:bg-white/90"
-          >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? "تم النسخ" : "نسخ"}
-          </button>
+    <Panel className="relative flex h-full flex-col overflow-hidden">
+      <div aria-hidden className="glow pointer-events-none absolute -top-28 start-[-40px] size-56 [--glow:rgba(51,197,255,0.14)] [--glow-spread:70px]" />
+      <div className="relative flex items-center justify-between">
+        <div>
+          <p className="text-sm font-semibold text-frost">رابطك الخاص</p>
+          <p className="mt-1 text-xs text-muted">كل تاجر يسجّل من رابطك يُحسب لك.</p>
         </div>
-        <p className="mt-2 text-xs text-white/75">
-          أو يكتب التاجر رمزك عند التسجيل: <span dir="ltr" className="rounded-md bg-white/15 px-1.5 py-0.5 font-semibold text-white">{me.code}</span>
-        </p>
+        <span className="flex size-9 items-center justify-center rounded-xl bg-brand-primary/15 text-brand-primary">
+          <LinkIcon size={18} />
+        </span>
       </div>
-    </section>
+
+      <div aria-hidden className="min-h-5 flex-1" />
+      <div className="relative flex items-center gap-2 rounded-[16px] border border-field-line bg-glass-strong p-1.5 ps-4">
+        <p dir="ltr" className="min-w-0 flex-1 truncate text-right text-[15px] font-medium tabular-nums sm:text-base">
+          <span className="text-muted">{base}</span>
+          <span className="text-frost">{tail}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => void copy(me.link)}
+          aria-label="نسخ الرابط"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-frost px-4 text-[13px] font-semibold text-ink transition-opacity hover:opacity-90"
+        >
+          {copied ? <Check size={15} /> : <Copy size={15} />}
+          {copied ? "تم النسخ" : "نسخ"}
+        </button>
+      </div>
+
+      <div aria-hidden className="min-h-5 flex-1" />
+      <div className="relative flex items-center justify-between gap-3 border-t border-field-line pt-4">
+        <p className="text-xs leading-5 text-muted">أو يكتب التاجر رمزك عند التسجيل</p>
+        <span dir="ltr" className="shrink-0 rounded-lg border border-field-line bg-glass px-2.5 py-1 text-[13px] font-semibold tracking-wide text-frost">{me.code}</span>
+      </div>
+    </Panel>
   );
 }
 
