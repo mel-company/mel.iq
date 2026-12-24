@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
-import SiteFooter from "@/components/landing/SiteFooter";
+import { LEGAL, SOCIALS } from "@/components/landing/SiteFooter";
 import { PARTNER_PATHS } from "./partnerApi";
 
 /**
@@ -90,6 +90,43 @@ function PartnersNav() {
   );
 }
 
+/** A short footer for the partner pages: mark, a few links, socials. */
+function PartnersFooter() {
+  const links = [{ label: "ميل", to: "/" }, { label: "تواصل معنا", to: "/contact" }, ...LEGAL.slice(0, 2)];
+  return (
+    <footer className="relative border-t border-field-line px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link to="/" className="flex items-center gap-2" aria-label="ميل — الصفحة الرئيسية">
+            <img src="/images/landing/mel-mark-light.svg" alt="" aria-hidden className="h-6 w-auto dark:hidden" />
+            <img src="/images/landing/mel-mark-white.svg" alt="" aria-hidden className="hidden h-6 w-auto dark:block" />
+            <span className="text-sm font-semibold text-frost">شركاء ميل</span>
+          </Link>
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+            {links.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="transition-colors hover:text-frost">{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
+          <ul className="flex items-center gap-1">
+            {SOCIALS.map(({ label, Icon, href }) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noreferrer noopener" aria-label={label} className="flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-glass hover:text-frost">
+                  <Icon size={15} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p dir="ltr" className="text-xs text-dim">© 2026 mel.iq</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export function PartnersShell({ children }: { children: ReactNode }) {
   useScrollReveal();
   return (
@@ -98,7 +135,7 @@ export function PartnersShell({ children }: { children: ReactNode }) {
       <div aria-hidden className="partners-grid pointer-events-none fixed inset-0 [mask-image:radial-gradient(140%_110%_at_50%_45%,black_60%,transparent)]" />
       <PartnersNav />
       <main className="relative">{children}</main>
-      <SiteFooter />
+      <PartnersFooter />
     </div>
   );
 }
