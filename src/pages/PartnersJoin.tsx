@@ -584,6 +584,16 @@ export default function PartnersJoin() {
     partnerCall<PartnerRates>("/join/terms").then(setRates).catch(() => undefined);
   }, []);
 
+  // `?type=FIELD_REP` (from the landing page's partners section) opens the
+  // form with that type picked.
+  useEffect(() => {
+    const type = new URLSearchParams(window.location.search).get("type");
+    if (!JOIN_TYPES.some((t) => t.value === type)) return;
+    setPicked({ type: type as JoinType, at: Date.now() });
+    const id = window.setTimeout(scrollToForm, 300);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const facts = useMemo(
     () =>
       rates && !rates.legacy

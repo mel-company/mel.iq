@@ -16,6 +16,7 @@ const FeaturesSection = lazy(() => import("../components/landing/FeaturesSection
 const WebBuilderSection = lazy(() => import("../components/landing/WebBuilderSection"));
 const ProductShowcase = lazy(() => import("../components/landing/ProductShowcase"));
 const PricingSection = lazy(() => import("../components/landing/PricingSection"));
+const PartnersSection = lazy(() => import("../components/landing/PartnersSection"));
 const FaqSection = lazy(() => import("../components/landing/FaqSection"));
 const AppDownloadSection = lazy(() => import("../components/landing/AppDownloadSection"));
 const ContactSection = lazy(() => import("../components/landing/ContactSection"));
@@ -28,7 +29,8 @@ const LANDING_SCHEMAS = [faqSchema([...LANDING_FAQS])];
 /**
  * The landing page, in the order the Figma frame stacks it: hero, partner
  * strip, the "about" manifesto with its stat bar, the benefits bento, the
- * platform and features blocks, the two product decks, pricing, the FAQ,
+ * platform and features blocks, the two product decks, pricing, the
+ * partners program, the FAQ,
  * the app download CTA, and the contact block. The footer comes from
  * MarketingShell, which every marketing route shares.
  */
@@ -54,6 +56,7 @@ function Landing() {
           {/* <ProductShowcase /> */}
           <AppDownloadSection />
           <PricingSection />
+          <PartnersSection />
           <FaqSection />
           <ContactSection />
         </Suspense>
