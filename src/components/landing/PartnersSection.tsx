@@ -108,7 +108,7 @@ function PartnersSection() {
       >
         <div className="flex flex-col items-start gap-4 text-right">
           <SectionEyebrow align="start" as="p">شركاء ميل</SectionEyebrow>
-          <h2 className="text-section-title">تحب تعرّف الناس على ميل؟</h2>
+          <h2 className="text-section-title" style={{ fontSize: "clamp(1.75rem, 2.4vw, 2.125rem)" }}>تحب تعرّف الناس على ميل؟</h2>
           <p className="max-w-[460px] text-[15px] leading-7 text-muted sm:text-base">
             انضم لبرنامج شركاء ميل، وشارك رابطك مع أصحاب المحلات.
           </p>
