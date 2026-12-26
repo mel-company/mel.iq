@@ -26,6 +26,7 @@ export const LEGAL = [
 const FOOTER_PRODUCT = [
   { label: "الباقات", to: "/pricing" },
   { label: "الأدلة", to: "/guides" },
+  { label: "برنامج الشركاء", to: "/partners/join" },
   { label: "تواصل معنا", to: "/contact" },
   { label: "من نحن", to: "/#about", hash: "#about" },
 ];
