@@ -79,8 +79,8 @@ function PartnersArt({ rates }: { rates: PartnerRates | null | undefined }) {
           </div>
         </div>
 
-        <Chip x={230} icon={Rocket} tone="bg-amber" label="لما يفعّل متجره" value={pct(rates?.signupPercent)} />
-        <Chip x={0} icon={CreditCard} tone="bg-mint" label="لما يدفع أول اشتراك" value={pct(rates?.monthlyPercent)} />
+        <Chip x={230} icon={Rocket} tone="bg-amber" label="عند تفعيل المتجر" value={pct(rates?.signupPercent)} />
+        <Chip x={0} icon={CreditCard} tone="bg-mint" label="من أول اشتراك" value={pct(rates?.monthlyPercent)} />
 
         {/* Payout card */}
         <div className="absolute left-[40px] top-[238px] w-[340px]">
@@ -91,7 +91,7 @@ function PartnersArt({ rates }: { rates: PartnerRates | null | undefined }) {
             <span className="min-w-0 flex-1">
               <span className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-frost">أرباحك</span>
-                <span className="text-[11px] text-muted">توصلك أول كل شهر</span>
+                <span className="text-[11px] text-muted">أول كل شهر</span>
               </span>
               <span className="mt-2 block h-2 overflow-hidden rounded-full bg-glass-strong">
                 <span className="block h-full w-[72%] rounded-full bg-gradient-to-l from-mint to-brand-primary" />
@@ -125,15 +125,15 @@ function PartnersSection() {
       >
         <div className="flex flex-col items-start gap-4 text-right">
           <SectionEyebrow align="start" as="p">شركاء ميل</SectionEyebrow>
-          <h2 className="text-2xl font-bold leading-[1.4] text-frost sm:text-[32px]">تعرف أحد عنده محل؟</h2>
+          <h2 className="text-2xl font-bold leading-[1.4] text-frost sm:text-[32px]">اربح مع ميل</h2>
           <p className="max-w-[460px] text-[15px] leading-7 text-muted sm:text-base">
-            ساعده يفتح متجره على ميل، وإنت تاخذ نصيبك. كل تاجر يسجّل من رابطك تربح منه، وأرباحك توصلك أول كل شهر.
+            شارك رابطك مع التجار، وخذ نسبتك من كل متجر يفتح منه.
           </p>
           <Link
             to={PARTNER_PATHS.join}
             className="mt-2 inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-gradient-to-l from-[#00b7ff] to-[#7d26f7] px-6 text-[15px] font-bold text-white transition-opacity hover:opacity-90 dark:from-brand-violet dark:to-brand-indigo max-sm:w-full"
           >
-            صير شريك ويانا
+            انضم الآن
             <ArrowLeftIcon size={18} />
           </Link>
         </div>
